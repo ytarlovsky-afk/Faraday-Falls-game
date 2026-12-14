@@ -1,6 +1,7 @@
 (function (global) {
   const FW = (global.FaradayWeb = global.FaradayWeb || {});
-  const IMG_BASE = global.FARADAY_IMG_BASE || './app/src/main/res/drawable-nodpi';
+  const IMG_BASE = global.FARADAY_IMG_BASE || './public/assets/aistudio';
+  const IMG_FALLBACK_BASE = global.FARADAY_IMG_FALLBACK_BASE || './app/src/main/res/drawable-nodpi';
   const imgPath = (filename) => `${IMG_BASE}/${filename}`;
 
   const ITEMS = {
@@ -684,6 +685,8 @@
   ];
 
   FW.data = {
+    IMG_BASE,
+    IMG_FALLBACK_BASE,
     imgPath,
     ITEMS,
     MUDROOM_ZONES,

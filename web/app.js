@@ -20,6 +20,7 @@
     ROOMS,
     WORLD_DISCOVERIES,
     WORLD_PINS,
+    IMG_FALLBACK_BASE,
     imgPath,
   } = FW.data;
   const soundFx = FW.soundFx;
@@ -1246,10 +1247,17 @@
         }
       });
       imgEl.addEventListener('error', () => {
+        const failedSrc = imgEl.getAttribute('src') || '';
+        const filename = failedSrc.split('/').pop()?.split('?')[0] || '';
+        if (filename && !imgEl.dataset.fallbackTried && IMG_FALLBACK_BASE) {
+          imgEl.dataset.fallbackTried = '1';
+          imgEl.src = `${IMG_FALLBACK_BASE}/${filename}`;
+          return;
+        }
         errEl.innerHTML = `
           <strong>Scene Artwork Not Found</strong>
-          <div>Could not load <code>${imgEl.getAttribute('src') || ''}</code>.</div>
-          <div>Keep <code>index.html</code>, <code>web/</code>, and <code>app/src/main/res/drawable-nodpi/</code> together in the same folder when opening locally or hosting on the web.</div>
+          <div>Could not load <code>${failedSrc}</code>.</div>
+          <div>Keep <code>index.html</code>, <code>web/</code>, and <code>public/assets/aistudio/</code> together when deploying or hosting on Netlify.</div>
         `;
         errEl.style.display = 'flex';
       });
@@ -1335,6 +1343,7 @@
     const sceneImg = document.getElementById('scene-img');
     if (sceneImg && lastSceneImageSrc !== meta.image) {
       lastSceneImageSrc = meta.image;
+      sceneImg.dataset.fallbackTried = '';
       sceneImg.src = meta.image;
       sceneImg.alt = meta.title;
     }
