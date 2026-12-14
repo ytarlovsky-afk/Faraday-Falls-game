@@ -4,6 +4,7 @@
   const EXPRESS_REGIONS = [
     { id: 'MEXICO', label: 'México', accent: '#E57373', basePhase: 0.72 },
     { id: 'ITALIA', label: 'Italia', accent: '#66BB6A', basePhase: 0.56 },
+    { id: 'IRISH_PUB', label: 'Irish Pub', accent: '#2E9B5F', basePhase: 0.42 },
     { id: 'PARIS', label: 'Paris', accent: '#64B5F6', basePhase: 0.84 },
     { id: 'CHINA', label: 'China', accent: '#FFB74D', basePhase: 0.64 },
   ];
@@ -19,6 +20,7 @@
   const TRACK_GEOM = {
     MEXICO: { tunnelIn: [0.255, 0.45], frontLeft: [0.082, 0.702], uApex: [0.14, 0.746], frontRight: [0.2, 0.702], tunnelOut: [0.264, 0.45] },
     ITALIA: { tunnelIn: [0.405, 0.45], frontLeft: [0.308, 0.704], uApex: [0.362, 0.746], frontRight: [0.416, 0.704], tunnelOut: [0.414, 0.45] },
+    IRISH_PUB: { tunnelIn: [0.494, 0.468], frontLeft: [0.460, 0.706], uApex: [0.500, 0.750], frontRight: [0.540, 0.706], tunnelOut: [0.506, 0.468] },
     PARIS: { tunnelIn: [0.61, 0.45], frontLeft: [0.584, 0.704], uApex: [0.638, 0.746], frontRight: [0.692, 0.704], tunnelOut: [0.619, 0.45] },
     CHINA: { tunnelIn: [0.738, 0.45], frontLeft: [0.8, 0.702], uApex: [0.86, 0.746], frontRight: [0.918, 0.702], tunnelOut: [0.747, 0.45] },
   };
@@ -381,9 +383,73 @@
     ctx.restore();
   }
 
+  function drawIrishPubBooth(ctx, w, h) {
+    // Cozy dark-oak & emerald central counter island along the center runner
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(w * 0.486, h * 0.472);
+    ctx.lineTo(w * 0.514, h * 0.472);
+    ctx.lineTo(w * 0.548, h * 0.715);
+    ctx.quadraticCurveTo(w * 0.500, h * 0.778, w * 0.452, h * 0.715);
+    ctx.closePath();
+    const deckGrad = ctx.createLinearGradient(0, h * 0.47, 0, h * 0.78);
+    deckGrad.addColorStop(0, 'rgba(30, 56, 38, 0.86)');
+    deckGrad.addColorStop(0.65, 'rgba(20, 68, 44, 0.92)');
+    deckGrad.addColorStop(1, 'rgba(46, 30, 20, 0.96)');
+    ctx.fillStyle = deckGrad;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(230, 192, 102, 0.85)';
+    ctx.lineWidth = Math.max(1.5, w * 0.0022);
+    ctx.stroke();
+
+    // Subtle gleaming twin brass rails on the Irish Pub loop
+    ctx.strokeStyle = 'rgba(242, 212, 136, 0.55)';
+    ctx.lineWidth = Math.max(1.1, w * 0.0014);
+    ctx.beginPath();
+    for (let step = 0; step <= 32; step++) {
+      const pt = sampleTrackPoint('IRISH_PUB', step / 32);
+      if (step === 0) ctx.moveTo(pt.x * w, pt.y * h);
+      else ctx.lineTo(pt.x * w, pt.y * h);
+    }
+    ctx.stroke();
+
+    // Front brass-framed emerald "IRISH PUB" crest plaque at nose of center booth
+    const pw = w * 0.088;
+    const ph = h * 0.052;
+    const px = w * 0.50 - pw / 2;
+    const py = h * 0.768;
+    ctx.fillStyle = '#144d31';
+    ctx.strokeStyle = '#e8c468';
+    ctx.lineWidth = Math.max(1.4, w * 0.002);
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(px, py, pw, ph, 6) : ctx.rect(px, py, pw, ph);
+    ctx.fill();
+    ctx.stroke();
+
+    // Tiny golden shamrock emblem + "IRISH PUB" label
+    ctx.fillStyle = '#69f0ae';
+    const sx = w * 0.50;
+    const sy = py + ph * 0.34;
+    const sr = Math.max(2, w * 0.0034);
+    ctx.beginPath();
+    ctx.arc(sx - sr * 0.9, sy, sr, 0, Math.PI * 2);
+    ctx.arc(sx + sr * 0.9, sy, sr, 0, Math.PI * 2);
+    ctx.arc(sx, sy - sr * 0.9, sr, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#fdf5e4';
+    ctx.font = `800 ${Math.max(8, Math.round(w * 0.0105))}px Cinzel, Georgia, serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('IRISH PUB', sx, py + ph * 0.74);
+    ctx.restore();
+  }
+
   function drawWhistleStopTrains(ctx, w, h, trainPhase, expressState) {
     const aspect = h > 0 ? w / h : 16 / 9;
     const plateArmed = !!(expressState && expressState.isActive && expressState.selectedPlate);
+
+    drawIrishPubBooth(ctx, w, h);
 
     if (expressState && expressState.isActive) {
       EXPRESS_REGIONS.forEach((reg) => {

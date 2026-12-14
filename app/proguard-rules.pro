@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Preserve enum values()/valueOf() used by GameProgressStore JSON persistence
+-keepclassmembers enum com.example.model.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}

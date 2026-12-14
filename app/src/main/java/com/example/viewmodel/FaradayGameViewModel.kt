@@ -4,7 +4,10 @@ import androidx.lifecycle.ViewModel
 import com.example.data.ExpressHighScoreStore
 import com.example.data.FaradayStoryData
 import com.example.data.FaradayWorldData
+import com.example.data.GameProgressStore
 import com.example.data.InMemoryExpressHighScoreStore
+import com.example.data.InMemoryGameProgressStore
+import com.example.data.SavedGameProgress
 import com.example.model.ActiveOverlay
 import com.example.model.ApothecaryActionType
 import com.example.model.BedrockCircuitPuzzleState
@@ -56,6 +59,7 @@ class FaradayGameViewModel : ViewModel() {
     private var nextExpressFxId = 1L
     private var expressOrderCycle = 0
     private var highScoreStore: ExpressHighScoreStore = InMemoryExpressHighScoreStore()
+    private var progressStore: GameProgressStore = InMemoryGameProgressStore()
 
     private val _uiState = MutableStateFlow(
         GameUiState(
@@ -63,6 +67,49 @@ class FaradayGameViewModel : ViewModel() {
         )
     )
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
+
+    fun attachProgressStore(store: GameProgressStore) {
+        progressStore = store
+        val saved = store.loadProgress() ?: return
+        _uiState.update { state ->
+            val persistedHigh = maxOf(
+                state.whistleStopExpress.highScore,
+                highScoreStore.getHighScore(),
+                saved.expressHighScore
+            )
+            if (persistedHigh > highScoreStore.getHighScore()) {
+                highScoreStore.saveHighScore(persistedHigh)
+            }
+            if (state.screenMode == ScreenMode.TITLE && state.journal.isEmpty() && !state.hasSavedProgress) {
+                val restored = saved.applyToState(state)
+                restored.copy(
+                    whistleStopExpress = restored.whistleStopExpress.copy(highScore = persistedHigh)
+                )
+            } else {
+                state.copy(
+                    hasSavedProgress = true,
+                    whistleStopExpress = state.whistleStopExpress.copy(highScore = persistedHigh)
+                )
+            }
+        }
+    }
+
+    private fun persistProgress() {
+        val current = _uiState.value
+        val mergedHigh = maxOf(current.whistleStopExpress.highScore, highScoreStore.getHighScore())
+        if (mergedHigh > highScoreStore.getHighScore()) {
+            highScoreStore.saveHighScore(mergedHigh)
+        }
+        val toSave = if (!current.hasSavedProgress || mergedHigh != current.whistleStopExpress.highScore) {
+            current.copy(
+                hasSavedProgress = true,
+                whistleStopExpress = current.whistleStopExpress.copy(highScore = mergedHigh)
+            ).also { updated -> _uiState.value = updated }
+        } else {
+            current
+        }
+        progressStore.saveProgress(SavedGameProgress.fromState(toSave))
+    }
 
     fun attachHighScoreStore(store: ExpressHighScoreStore) {
         highScoreStore = store
@@ -86,6 +133,7 @@ class FaradayGameViewModel : ViewModel() {
     fun startNewAdventure() {
         val firstRoom = FaradayStoryData.roomFor(RoomId.EXTERIOR)
         val savedHigh = maxOf(_uiState.value.whistleStopExpress.highScore, highScoreStore.getHighScore())
+        progressStore.clearProgress()
         _uiState.value = GameUiState(
             screenMode = ScreenMode.PLAYING,
             currentRoomId = RoomId.EXTERIOR,
@@ -93,6 +141,7 @@ class FaradayGameViewModel : ViewModel() {
             visitedRooms = setOf(RoomId.EXTERIOR),
             viewingBuildingExterior = false,
             fluffRescued = false,
+            hasSavedProgress = true,
             storyBannerText = firstRoom.introStory,
             debugHotspots = _uiState.value.debugHotspots,
             whistleStopExpress = WhistleStopExpressState(highScore = savedHigh),
@@ -105,6 +154,7 @@ class FaradayGameViewModel : ViewModel() {
                 )
             )
         )
+        persistProgress()
     }
 
     fun toggleDebugHotspots() {
@@ -158,6 +208,7 @@ class FaradayGameViewModel : ViewModel() {
                 )
             )
         }
+        persistProgress()
     }
 
     fun updateWorldPlayerPosition(x: Float, y: Float, facingRight: Boolean) {
@@ -219,6 +270,7 @@ class FaradayGameViewModel : ViewModel() {
                 )
             )
         }
+        persistProgress()
     }
 
     fun enterBuildingInterior() {
@@ -233,6 +285,7 @@ class FaradayGameViewModel : ViewModel() {
                 lastSoundEvent = nextSound(SoundEffectType.CHIME)
             )
         }
+        persistProgress()
     }
 
     fun exitBuildingToExterior() {
@@ -414,7 +467,7 @@ class FaradayGameViewModel : ViewModel() {
                     emptyPlatesRemaining = 3,
                     emptyPlatesReturned = 0,
                     selectedPlateFromTray = false,
-                    cars = WhistleStopExpressState.defaultExpressCars(),
+                    cars = WhistleStopExpressState.carsForOrder(targets, cycle),
                     rewardClaimed = cur.rewardClaimed,
                     lastFeedback = "Order #$nextOrderNum (${targets.size} dishes • $multText speed)! Tap matching golden cloches & return 3 empty plates!"
                 )
@@ -434,9 +487,10 @@ class FaradayGameViewModel : ViewModel() {
         _uiState.update { state ->
             val cur = state.whistleStopExpress
             val savedHigh = maxOf(cur.highScore, highScoreStore.getHighScore())
+            val cycle = expressOrderCycle++
             val targets = WhistleStopExpressState.generateOrderDishes(
                 orderNumber = 1,
-                seed = expressOrderCycle++
+                seed = cycle
             )
             val feedback = "New Run! Order #1 (${targets.size} dishes • 1.00x speed) — Best record: $savedHigh."
             state.copy(
@@ -453,7 +507,7 @@ class FaradayGameViewModel : ViewModel() {
                     emptyPlatesRemaining = 3,
                     emptyPlatesReturned = 0,
                     selectedPlateFromTray = false,
-                    cars = WhistleStopExpressState.defaultExpressCars(),
+                    cars = WhistleStopExpressState.carsForOrder(targets, cycle),
                     rewardClaimed = cur.rewardClaimed,
                     lastFeedback = feedback
                 ),
@@ -665,6 +719,7 @@ class FaradayGameViewModel : ViewModel() {
                 )
             }
         }
+        persistProgress()
     }
 
     fun navigateToSterlingRoom(
@@ -711,6 +766,7 @@ class FaradayGameViewModel : ViewModel() {
                 lastSoundEvent = nextSound(SoundEffectType.CHIME)
             )
         }
+        persistProgress()
     }
 
     fun checkFluffForHint() {
@@ -756,6 +812,7 @@ class FaradayGameViewModel : ViewModel() {
     }
 
     fun onHotspotTapped(hotspot: Hotspot) {
+        try {
         if (_uiState.value.hintTargetHotspotId == hotspot.id) {
             _uiState.update { it.copy(hintTargetHotspotId = null) }
         }
@@ -1053,6 +1110,11 @@ class FaradayGameViewModel : ViewModel() {
                 }
             }
         }
+        } finally {
+            if (_uiState.value.screenMode != ScreenMode.TITLE) {
+                persistProgress()
+            }
+        }
     }
 
     fun selectMudroomTrayItem(itemId: MudroomItemId) {
@@ -1134,6 +1196,7 @@ class FaradayGameViewModel : ViewModel() {
                 storyBannerText = banner
             )
         }
+        persistProgress()
     }
 
     fun dropInventoryItemOnHotspot(itemId: ItemId, hotspotId: String) {
@@ -1719,6 +1782,7 @@ class FaradayGameViewModel : ViewModel() {
                 activeOverlay = nextOverlay
             )
         }
+        persistProgress()
     }
 
     fun makeStoryChoice(choiceId: ChoiceId, option: StoryChoiceOption) {
@@ -1741,6 +1805,7 @@ class FaradayGameViewModel : ViewModel() {
                 )
             )
         }
+        persistProgress()
     }
 
     // --- Puzzle 0 (Chapter 1): The Benevolent Overlord's Smart House Panel ---
@@ -1985,6 +2050,7 @@ class FaradayGameViewModel : ViewModel() {
                 )
             )
         }
+        persistProgress()
     }
 
     fun travelToRoom(roomId: RoomId, startAtExterior: Boolean = true) {
@@ -2006,6 +2072,7 @@ class FaradayGameViewModel : ViewModel() {
                 lastSoundEvent = nextSound(SoundEffectType.CHIME)
             )
         }
+        persistProgress()
     }
 
     fun advanceToNextRoomOrFinale() {

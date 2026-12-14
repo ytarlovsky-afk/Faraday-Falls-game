@@ -6,8 +6,10 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.data.FaradayStoryData
 import com.example.data.FaradayWorldData
 import com.example.data.SharedPrefsExpressHighScoreStore
+import com.example.data.SharedPrefsGameProgressStore
 import com.example.model.ActiveOverlay
 import com.example.model.ChoiceId
+import com.example.model.ExpressDish
 import com.example.model.ExpressRegion
 import com.example.model.ExpressSpeed
 import com.example.model.GeneralGroceryAisle
@@ -448,7 +450,7 @@ class ExampleRobolectricTest {
         vm.enterBuildingInterior()
 
         val gravyRoom = FaradayStoryData.roomFor(RoomId.GRAVY_TRAIN)
-        val trackIds = listOf("track_mexico", "track_italia", "track_paris", "track_china")
+        val trackIds = listOf("track_mexico", "track_italia", "track_irish_pub", "track_paris", "track_china")
         trackIds.forEach { trackId ->
             val spot = gravyRoom.hotspots.firstOrNull { it.id == trackId }
             assertNotNull("Expected clickable track hotspot $trackId", spot)
@@ -495,7 +497,7 @@ class ExampleRobolectricTest {
 
         // Loading 3 empty plates onto outbound return flatcars increments Empty Plates Returned to 3/3
         val outboundCars = vm.uiState.value.whistleStopExpress.cars.filter { it.isOutboundFlatcar }
-        assertEquals(4, outboundCars.size)
+        assertEquals(5, outboundCars.size)
         val energyBefore = vm.uiState.value.quarkEnergy
         assertFalse(vm.uiState.value.dessertWorldClueUnlocked)
 
@@ -636,5 +638,118 @@ class ExampleRobolectricTest {
         assertTrue(TrainConsistOffsets.DISH_CAR_1 < TrainConsistOffsets.DISH_CAR_2)
         assertTrue(TrainConsistOffsets.DISH_CAR_2 < TrainConsistOffsets.RETURN_FLATCAR)
         assertTrue(TrainConsistOffsets.RETURN_FLATCAR < TrainConsistOffsets.CABOOSE)
+    }
+
+    @Test
+    fun `Whistle-Stop World Kitchen includes expanded 7-dish Mexican menu and 6-dish Irish Pub booth`() {
+        assertTrue(ExpressRegion.IRISH_PUB in ExpressRegion.entries)
+        assertEquals(5, ExpressRegion.entries.size)
+
+        val mexicanDishes = ExpressDish.entries.filter { it.region == ExpressRegion.MEXICO }.toSet()
+        assertEquals(
+            setOf(
+                ExpressDish.ENCHILADAS,
+                ExpressDish.SOPES,
+                ExpressDish.QUESADILLAS,
+                ExpressDish.TACOS,
+                ExpressDish.TAMALES,
+                ExpressDish.ELOTE,
+                ExpressDish.CHURROS
+            ),
+            mexicanDishes
+        )
+
+        val irishDishes = ExpressDish.entries.filter { it.region == ExpressRegion.IRISH_PUB }.toSet()
+        assertEquals(
+            setOf(
+                ExpressDish.SHEPHERDS_PIE,
+                ExpressDish.FISH_AND_CHIPS,
+                ExpressDish.BANGERS_AND_MASH,
+                ExpressDish.IRISH_STEW,
+                ExpressDish.IRISH_SODA_BREAD,
+                ExpressDish.BOXTY_PANCAKES
+            ),
+            irishDishes
+        )
+
+        // Verify orders across multiple cycles always spawn 100% of their required target dishes on active cars
+        for (cycle in 0..10) {
+            val orderNum = (cycle % 6) + 1
+            val targets = WhistleStopExpressState.generateOrderDishes(orderNumber = orderNum, seed = cycle)
+            val cars = WhistleStopExpressState.carsForOrder(targets, seed = cycle)
+            val spawned = cars.filter { !it.isOutboundFlatcar }.mapNotNull { it.dish }.toSet()
+            assertTrue("Cycle $cycle order $orderNum must be 100% solvable", targets.all { it in spawned })
+            assertEquals(5, cars.count { it.isOutboundFlatcar })
+        }
+    }
+
+    @Test
+    fun `Save and Continue automatically persists unlocked buildings, Quark energy, oven puzzle, and Whistle-Stop high score`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences(SharedPrefsGameProgressStore.PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().clear().commit()
+        context.getSharedPreferences(SharedPrefsExpressHighScoreStore.PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().clear().commit()
+
+        val progressStore = SharedPrefsGameProgressStore(context)
+        val highScoreStore = SharedPrefsExpressHighScoreStore(context)
+
+        val vm1 = FaradayGameViewModel()
+        vm1.attachHighScoreStore(highScoreStore)
+        vm1.attachProgressStore(progressStore)
+        assertFalse(vm1.uiState.value.hasSavedProgress)
+
+        // Start a game, visit The Rising Spoon, solve the Opinionated Oven puzzle, and complete a Whistle-Stop order (+20 Quark)
+        vm1.startNewAdventure()
+        vm1.travelToRoom(RoomId.RISING_SPOON, startAtExterior = false)
+        // Solve oven dial lock using the story's canonical ovenDialSolution
+        FaradayStoryData.ovenDialSolution.forEachIndexed { dialIndex, targetSymbol ->
+            val currentVal = vm1.uiState.value.ovenDialState.dials[dialIndex]
+            val steps = (targetSymbol - currentVal + FaradayStoryData.ovenDialSymbols.size) % FaradayStoryData.ovenDialSymbols.size
+            repeat(steps) { vm1.cycleOvenDial(dialIndex, 1) }
+        }
+        vm1.submitOvenDialCode()
+        assertTrue(PuzzleType.OVEN_DIAL_LOCK in vm1.uiState.value.solvedPuzzles)
+
+        // Visit Whistle-Stop World Kitchen and finish Order #1 so Quark energy climbs +20 and high score becomes 1
+        vm1.travelToRoom(RoomId.GRAVY_TRAIN, startAtExterior = false)
+        vm1.openWhistleStopExpress(resetOrder = false)
+        val orderTargets = vm1.uiState.value.whistleStopExpress.targetDishes
+        orderTargets.forEach { dish ->
+            val car = vm1.uiState.value.whistleStopExpress.cars.first { !it.isOutboundFlatcar && it.dish == dish }
+            vm1.tapExpressTrainCar(car.id, 0.50f, 0.62f)
+        }
+        val returnCars = vm1.uiState.value.whistleStopExpress.cars.filter { it.isOutboundFlatcar }
+        vm1.loadEmptyPlateOntoFlatcar(returnCars[0].id)
+        vm1.loadEmptyPlateOntoFlatcar(returnCars[1].id)
+        vm1.loadEmptyPlateOntoFlatcar(returnCars[2].id)
+        assertEquals(80, vm1.uiState.value.quarkEnergy)
+        assertEquals(1, vm1.uiState.value.whistleStopExpress.highScore)
+
+        // Fresh ViewModel session restores saved progress onto the Title Screen ready for Continue
+        val vm2 = FaradayGameViewModel()
+        vm2.attachHighScoreStore(SharedPrefsExpressHighScoreStore(context))
+        vm2.attachProgressStore(SharedPrefsGameProgressStore(context))
+        val restored = vm2.uiState.value
+        assertEquals(ScreenMode.TITLE, restored.screenMode)
+        assertTrue(restored.hasSavedProgress)
+        assertEquals(RoomId.GRAVY_TRAIN, restored.currentRoomId)
+        assertTrue(RoomId.RISING_SPOON in restored.visitedRooms)
+        assertTrue(RoomId.GRAVY_TRAIN in restored.visitedRooms)
+        assertTrue(PuzzleType.OVEN_DIAL_LOCK in restored.solvedPuzzles)
+        assertEquals(80, restored.quarkEnergy)
+        assertEquals(1, restored.whistleStopExpress.highScore)
+
+        // Continue resumes right where the player left off
+        vm2.resumeAdventure()
+        assertEquals(ScreenMode.PLAYING, vm2.uiState.value.screenMode)
+        assertEquals(RoomId.GRAVY_TRAIN, vm2.uiState.value.currentRoomId)
+
+        // New Game resets story progress cleanly while preserving the Whistle-Stop high score
+        vm2.startNewAdventure()
+        assertEquals(RoomId.EXTERIOR, vm2.uiState.value.currentRoomId)
+        assertTrue(vm2.uiState.value.solvedPuzzles.isEmpty())
+        assertEquals(60, vm2.uiState.value.quarkEnergy)
+        assertEquals(1, vm2.uiState.value.whistleStopExpress.highScore)
     }
 }

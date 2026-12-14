@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.audio.SoundEffectPlayer
 import com.example.data.SharedPrefsExpressHighScoreStore
+import com.example.data.SharedPrefsGameProgressStore
 import com.example.model.ScreenMode
 import com.example.ui.screens.EscapeRoomScreen
 import com.example.ui.screens.FaradayWorldScreen
@@ -116,6 +117,7 @@ fun FaradayFallsApp(
 
     LaunchedEffect(viewModel) {
         viewModel.attachHighScoreStore(SharedPrefsExpressHighScoreStore(context))
+        viewModel.attachProgressStore(SharedPrefsGameProgressStore(context))
     }
 
     LaunchedEffect(uiState.lastSoundEvent?.id) {
@@ -131,7 +133,11 @@ fun FaradayFallsApp(
     ) { screen ->
         when (screen) {
             ScreenMode.TITLE -> TitleScreen(
-                hasProgress = uiState.journal.isNotEmpty(),
+                hasProgress = uiState.hasSavedProgress || uiState.journal.isNotEmpty(),
+                savedRoomTitle = uiState.currentRoom.title,
+                quarkEnergy = uiState.quarkEnergy,
+                solvedPuzzlesCount = uiState.solvedPuzzles.size,
+                expressHighScore = uiState.whistleStopExpress.highScore,
                 onExploreWorld = { viewModel.openPlayableWorld() },
                 onStartNew = { viewModel.startNewAdventure() },
                 onContinue = { viewModel.resumeAdventure() },

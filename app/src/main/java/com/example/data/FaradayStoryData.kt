@@ -766,10 +766,10 @@ object FaradayStoryData {
             id = RoomId.GRAVY_TRAIN,
             number = 7,
             title = "The Whistle-Stop World Kitchen",
-            subtitle = "México, Italia, Paris & China Toy-Train Loops + Dessert World",
+            subtitle = "México, Italia, Irish Pub, Paris & China Toy-Train Loops + Dessert World",
             imageRes = R.drawable.img_room_gravy_train,
             imageAspectRatio = 1670f / 942f,
-            introStory = "All aboard Walt & Sylvie's Whistle-Stop World Kitchen! Four U-shaped steel tracks loop around miniature dioramas of México, Italia, Paris, and China as steaming brass locomotives deliver domed dishes from the central open kitchen—and through the glowing back-right arch sparkles Dessert World's tiered chocolate fountain!",
+            introStory = "All aboard Walt & Sylvie's Whistle-Stop World Kitchen! Five U-shaped steel tracks loop around miniature dioramas of México, Italia, the new emerald-and-oak Irish Pub booth, Paris, and China as steaming brass locomotives deliver domed dishes from the central open kitchen—and through the glowing back-right arch sparkles Dessert World's tiered chocolate fountain!",
             exitLabel = "Follow Crumbs to Secret Lab",
             puzzleType = PuzzleType.TRAIN_CHIMES,
             hotspots = listOf(
@@ -862,6 +862,15 @@ object FaradayStoryData {
                     normY = 0.54f,
                     normWidth = 0.14f,
                     normHeight = 0.14f,
+                    kind = HotspotKind.GravyTrainAction(GravyTrainActionType.LAUNCH_EXPRESS)
+                ),
+                Hotspot(
+                    id = "track_irish_pub",
+                    label = "Irish Pub Booth Train Track",
+                    normX = 0.50f,
+                    normY = 0.62f,
+                    normWidth = 0.14f,
+                    normHeight = 0.18f,
                     kind = HotspotKind.GravyTrainAction(GravyTrainActionType.LAUNCH_EXPRESS)
                 ),
                 Hotspot(

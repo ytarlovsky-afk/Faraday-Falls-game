@@ -24,7 +24,10 @@
   const { drawSceneEffect } = FW.effects;
   const {
     DISH_BY_ID,
+    renderDishSvg,
     regionById,
+    loadExpressHighScore,
+    saveExpressHighScore,
     createInitialExpressState,
     getCarPose,
     resetExpressRun,
@@ -43,6 +46,8 @@
     return {
       screen: 'TITLE', // TITLE | WORLD_MAP | PLAYING | FINALE
       roomId: 'EXTERIOR',
+      unlockedBuildings: ['EXTERIOR', 'PORCH', 'MUDROOM'],
+      visitedRooms: ['EXTERIOR'],
       viewingExterior: false,
       smartHouseView: 'GREAT_ROOM',
       kidsWingView: 'AURORA_LAB',
@@ -93,14 +98,30 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       const base = createFreshState();
+      const mergedHigh = Math.max(
+        base.express.highScore || 0,
+        parsed.express?.highScore || 0,
+        loadExpressHighScore()
+      );
       return {
         ...base,
         ...parsed,
+        unlockedBuildings: Array.isArray(parsed.unlockedBuildings) && parsed.unlockedBuildings.length
+          ? [...new Set(parsed.unlockedBuildings)]
+          : base.unlockedBuildings,
+        visitedRooms: Array.isArray(parsed.visitedRooms) && parsed.visitedRooms.length
+          ? [...new Set(parsed.visitedRooms)]
+          : [parsed.roomId || 'EXTERIOR'],
         screen: 'TITLE',
         dialogue: null,
         modal: null,
         toast: null,
-        express: { ...base.express, ...(parsed.express || {}), isActive: false },
+        express: {
+          ...base.express,
+          ...(parsed.express || {}),
+          highScore: mergedHigh,
+          isActive: false,
+        },
         mudroom: { ...base.mudroom, ...(parsed.mudroom || {}) },
         puzzles: { ...base.puzzles, ...(parsed.puzzles || {}) },
       };
@@ -119,8 +140,13 @@
 
   function persistState() {
     try {
+      const mergedHigh = Math.max(state.express.highScore || 0, loadExpressHighScore());
+      state.express.highScore = mergedHigh;
+      saveExpressHighScore(mergedHigh);
       const snapshot = {
         roomId: state.roomId,
+        unlockedBuildings: [...new Set(state.unlockedBuildings || ['EXTERIOR'])],
+        visitedRooms: [...new Set(state.visitedRooms || [state.roomId])],
         viewingExterior: state.viewingExterior,
         smartHouseView: state.smartHouseView,
         kidsWingView: state.kidsWingView,
@@ -141,9 +167,10 @@
         mudroom: state.mudroom,
         puzzles: state.puzzles,
         express: {
-          highScore: state.express.highScore,
+          highScore: mergedHigh,
           rewardClaimed: state.express.rewardClaimed,
         },
+        savedAt: Date.now(),
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
       hasExistingSave = true;
@@ -324,6 +351,8 @@
     if (!room) return;
     state.screen = 'PLAYING';
     state.roomId = roomId;
+    if (!state.unlockedBuildings.includes(roomId)) state.unlockedBuildings.push(roomId);
+    if (!state.visitedRooms.includes(roomId)) state.visitedRooms.push(roomId);
     state.viewingExterior = showExterior && !!room.exterior;
     state.selectedItemId = null;
     state.hintTargetId = null;
@@ -782,6 +811,9 @@
     }
 
     const room = ROOMS[state.roomId];
+    if (room.nextRoomId && ROOMS[room.nextRoomId] && !state.unlockedBuildings.includes(room.nextRoomId)) {
+      state.unlockedBuildings.push(room.nextRoomId);
+    }
     const msg = hotspot?.solvedMessage || 'Contraption calibrated!';
     addJournal(room.title, `${room.title}: Puzzle Solved!`, msg);
 
@@ -851,6 +883,8 @@
     mountedScreenMode = 'TITLE';
     lastSceneImageSrc = '';
     lastExpressCarKey = '';
+    const savedRoomTitle = ROOMS[state.roomId]?.title || 'Sterling Smart House';
+    const unlockedCount = (state.unlockedBuildings || []).length;
     appEl.innerHTML = `
       <div class="title-screen">
         <img class="title-bg" src="${imgPath('img_scene_01_house_exterior.jpg')}" alt="Faraday Falls Sterling Smart House" />
@@ -864,16 +898,20 @@
         <div class="title-card">
           ${
             hasExistingSave
-              ? `<button class="btn-primary" data-title="continue">▶ Continue Adventure</button>
+              ? `<div class="save-summary-pill">
+                   <div class="save-summary-top">💾 Saved: ${savedRoomTitle}</div>
+                   <div class="save-summary-meta">⚡ Quark ${state.quarkEnergy}% • 🏛️ ${unlockedCount} Unlocked • 🧩 ${state.solvedPuzzles.length}/6 Puzzles • 🏆 Express ${state.express.highScore}</div>
+                 </div>
+                 <button class="btn-primary" data-title="continue">▶ Continue</button>
                  <div class="title-row">
                    <button class="btn-secondary" data-title="new">✨ New Game</button>
                    <button class="btn-accent-green" data-title="world">🗺️ Valley Map</button>
                  </div>`
-              : `<button class="btn-primary" data-title="new">✨ Start Adventure</button>
+              : `<button class="btn-primary" data-title="new">✨ New Game</button>
                  <button class="btn-accent-green" data-title="world">🗺️ Explore Valley Map</button>`
           }
           <button class="btn-secondary" data-title="express">🚂 Quick Play: Whistle-Stop Express (Best: ${state.express.highScore})</button>
-          <p class="title-foot-note">1-finger drag to pan • Pinch or double-tap to zoom • Works offline & in any phone browser</p>
+          <p class="title-foot-note">Auto-saves progress locally • 1-finger drag to pan • Pinch or double-tap to zoom</p>
         </div>
       </div>
     `;
@@ -1364,8 +1402,10 @@
           : car.clocheLifted
           ? 'Served'
           : DISH_BY_ID[car.dish].label;
+        const iconHtml = !car.isOutbound && !car.clocheLifted && car.dish ? renderDishSvg(car.dish, 15) : '';
         return `
           <button class="${cls.join(' ')}" data-express-car="${car.id}" style="left:-200px;top:-200px">
+            ${iconHtml}
             <span class="express-car-dot" style="background:${
               car.isOutbound ? (car.plateLoaded ? '#69f0ae' : '#40e8ff') : reg.accent
             }"></span>

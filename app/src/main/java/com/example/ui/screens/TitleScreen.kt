@@ -75,6 +75,10 @@ import com.example.ui.theme.WoodMid
 @Composable
 fun TitleScreen(
     hasProgress: Boolean,
+    savedRoomTitle: String = "",
+    quarkEnergy: Int = 60,
+    solvedPuzzlesCount: Int = 0,
+    expressHighScore: Int = 0,
     onExploreWorld: () -> Unit = {},
     onStartNew: () -> Unit,
     onContinue: () -> Unit,
@@ -197,6 +201,10 @@ fun TitleScreen(
 
                         TitleActionButtons(
                             hasProgress = hasProgress,
+                            savedRoomTitle = savedRoomTitle,
+                            quarkEnergy = quarkEnergy,
+                            solvedPuzzlesCount = solvedPuzzlesCount,
+                            expressHighScore = expressHighScore,
                             onExploreWorld = onExploreWorld,
                             onStartNew = onStartNew,
                             onContinue = onContinue
@@ -357,6 +365,10 @@ fun TitleScreen(
 
                     TitleActionButtons(
                         hasProgress = hasProgress,
+                        savedRoomTitle = savedRoomTitle,
+                        quarkEnergy = quarkEnergy,
+                        solvedPuzzlesCount = solvedPuzzlesCount,
+                        expressHighScore = expressHighScore,
                         onExploreWorld = onExploreWorld,
                         onStartNew = onStartNew,
                         onContinue = onContinue
@@ -393,22 +405,89 @@ fun TitleScreen(
 @Composable
 private fun TitleActionButtons(
     hasProgress: Boolean,
+    savedRoomTitle: String,
+    quarkEnergy: Int,
+    solvedPuzzlesCount: Int,
+    expressHighScore: Int,
     onExploreWorld: () -> Unit,
     onStartNew: () -> Unit,
     onContinue: () -> Unit
 ) {
+    if (hasProgress) {
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = SlateDeep.copy(alpha = 0.92f),
+            border = BorderStroke(1.2.dp, BrassMid),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("saved_progress_summary")
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                if (savedRoomTitle.isNotBlank()) {
+                    Text(
+                        text = "Saved Progress: $savedRoomTitle",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = BrassLight,
+                        textAlign = TextAlign.Center
+                    )
+                }
+                Text(
+                    text = "Quark $quarkEnergy% • $solvedPuzzlesCount/6 Puzzles • Express Best: $expressHighScore",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ChampagneText,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = onContinue,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp)
+                .testTag("continue_adventure_button"),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = EvergreenPine,
+                contentColor = ChampagneText
+            ),
+            border = BorderStroke(2.dp, BrassLight),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.PlayArrow,
+                contentDescription = null,
+                tint = FestivePalette.WarmLanternGlow,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(modifier = Modifier.size(8.dp))
+            Text(
+                text = "Continue",
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+
     Button(
         onClick = onExploreWorld,
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(50.dp)
             .testTag("explore_world_button"),
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = EvergreenPine,
+            containerColor = if (hasProgress) SlateDeep else EvergreenPine,
             contentColor = ChampagneText
         ),
-        border = BorderStroke(2.dp, BrassLight),
+        border = BorderStroke(if (hasProgress) 1.5.dp else 2.dp, BrassLight),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
     ) {
         Icon(
@@ -426,40 +505,11 @@ private fun TitleActionButtons(
 
     Spacer(modifier = Modifier.height(8.dp))
 
-    if (hasProgress) {
-        Button(
-            onClick = onContinue,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .testTag("continue_adventure_button"),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = SlateDeep,
-                contentColor = ChampagneText
-            ),
-            border = BorderStroke(1.5.dp, BrassLight)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.PlayArrow,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.size(8.dp))
-            Text(
-                text = stringResource(R.string.action_continue_adventure),
-                style = MaterialTheme.typography.labelLarge
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-    }
-
     Button(
         onClick = onStartNew,
         modifier = Modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .height(48.dp)
             .testTag("begin_adventure_button"),
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
@@ -477,7 +527,7 @@ private fun TitleActionButtons(
         )
         Spacer(modifier = Modifier.size(8.dp))
         Text(
-            text = if (hasProgress) "Start Fresh Adventure" else stringResource(R.string.action_begin_adventure),
+            text = if (hasProgress) "New Game" else stringResource(R.string.action_begin_adventure),
             style = MaterialTheme.typography.labelLarge
         )
     }

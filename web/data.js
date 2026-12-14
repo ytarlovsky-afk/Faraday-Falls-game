@@ -309,7 +309,7 @@
       ],
     },
     GRAVY_TRAIN: {
-      id: 'GRAVY_TRAIN', title: 'Whistle-Stop World Kitchen', subtitle: '4 Moving Train Loops & Whistle-Stop Express',
+      id: 'GRAVY_TRAIN', title: 'Whistle-Stop World Kitchen', subtitle: '5 Cuisine Train Loops (México, Italia, Irish Pub, Paris & China)',
       image: imgPath('img_room_gravy_train.jpg'), aspect: 1670 / 942, effectId: 'WHISTLE_STOP', puzzleType: 'TRAIN_CHIMES',
       exterior: {
         title: 'Whistle-Stop World Kitchen — Exterior', subtitle: 'Tap the glowing double entrance to step inside',
@@ -320,13 +320,14 @@
           { id: 'ext_ws_sign', label: 'Steaming Locomotive Sign', x: 0.51, y: 0.46, w: 0.24, h: 0.16, kind: 'LORE', title: "Walt & Sylvie's Sign", story: 'Crowned with a miniature steaming locomotive, the carved timber sign puffs real curls of warm steam into the twilight!' },
         ],
       },
-      introStory: "All aboard! Tap any of the 4 miniature train tracks (or the Play Express button above) to play the Whistle-Stop Express dining mini-game—and find Walt's Conductor Key & Sylvie's Route Schedule to harmonize the railway bells!",
+      introStory: "All aboard! Tap any of the 5 miniature train booths (México, Italia, Irish Pub, Paris, or China) to play Whistle-Stop Express with expanded Mexican & Irish Pub dishes—and find Walt's Conductor Key & Sylvie's Route Schedule!",
       nextRoomId: 'SECRET_LAB', exitLabel: 'Explore Secret Rock Lab',
       hotspots: [
-        { id: 'track_mexico', label: 'Play Express (México)', x: 0.16, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
-        { id: 'track_italia', label: 'Play Express (Italia)', x: 0.37, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
-        { id: 'track_paris', label: 'Play Express (Paris)', x: 0.63, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
-        { id: 'track_china', label: 'Play Express (China)', x: 0.84, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'track_mexico', label: 'Play Express (México)', x: 0.16, y: 0.56, w: 0.15, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'track_italia', label: 'Play Express (Italia)', x: 0.36, y: 0.56, w: 0.14, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'track_irish_pub', label: 'Play Express (Irish Pub)', x: 0.50, y: 0.62, w: 0.14, h: 0.20, kind: 'LAUNCH_EXPRESS' },
+        { id: 'track_paris', label: 'Play Express (Paris)', x: 0.64, y: 0.56, w: 0.14, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'track_china', label: 'Play Express (China)', x: 0.84, y: 0.56, w: 0.15, h: 0.18, kind: 'LAUNCH_EXPRESS' },
         { id: 'train_shelves', label: 'México Brass Locomotive', x: 0.14, y: 0.74, w: 0.18, h: 0.20, kind: 'FIND_ITEM', itemId: 'CONDUCTOR_KEY', title: "Found: Walt's Conductor Key!", story: "Tucked behind the brass steam dome of the México Express locomotive on the left track is Walt Bellwether's gleaming Conductor Key!" },
         { id: 'train_diorama', label: 'Paris Eiffel Diorama', x: 0.63, y: 0.74, w: 0.18, h: 0.20, kind: 'FIND_ITEM', itemId: 'TRAIN_SCHEDULE', title: "Found: Sylvie's Route Schedule!", story: "Nestled beside the miniature Eiffel Tower is Sylvie's route card listing the 4-chime dispatch sequence: Tuscan Red, Dessert Gold, Irish Pine, then Frost Blue!" },
         { id: 'train_walt_zoey', label: 'Central Open Kitchen', x: 0.50, y: 0.38, w: 0.20, h: 0.22, kind: 'CHOICE', choiceId: 'GRAVY_TRAIN_TEST' },

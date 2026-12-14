@@ -72,6 +72,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.model.ExpressDish
 import com.example.model.ExpressRegion
 import com.example.model.ExpressSpeed
 import com.example.model.ExpressTrainCar
@@ -180,7 +181,10 @@ fun WhistleStopExpressTracksLayer(
             val h = size.height
             if (w <= 0f || h <= 0f) return@Canvas
 
-            // Subtle curved U-bend rail highlights aligned directly to the 4 painted tracks
+            // Emerald-and-oak central Irish Pub booth deck seated between Italia & Paris
+            drawIrishPubBoothDeck()
+
+            // Subtle curved U-bend rail highlights aligned directly to all 5 painted tracks
             ExpressRegion.entries.forEach { region ->
                 val accent = Color(region.accentHex)
                 val fullLoop = Path().apply {
@@ -351,9 +355,10 @@ fun WhistleStopExpressTracksLayer(
                     )
                 } else {
                     FlatcarLabelPill(
-                        label = if (car.clocheLifted) "Served" else (car.dish?.label ?: ""),
+                        label = if (car.clocheLifted) "Served" else (car.dish?.shortLabel ?: ""),
                         accent = if (car.clocheLifted) BrassMid else accent,
-                        highlighted = !car.clocheLifted
+                        highlighted = !car.clocheLifted,
+                        dish = if (car.clocheLifted) null else car.dish
                     )
                 }
             }
@@ -365,24 +370,32 @@ fun WhistleStopExpressTracksLayer(
 private fun FlatcarLabelPill(
     label: String,
     accent: Color,
-    highlighted: Boolean
+    highlighted: Boolean,
+    dish: ExpressDish? = null
 ) {
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = WoodVoid.copy(alpha = if (highlighted) 0.86f else 0.66f),
+        color = WoodVoid.copy(alpha = if (highlighted) 0.88f else 0.66f),
         border = BorderStroke(if (highlighted) 1.2.dp else 0.8.dp, accent.copy(alpha = 0.92f)),
         shadowElevation = if (highlighted) 4.dp else 1.dp
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(5.dp)
-                    .background(accent, CircleShape)
-            )
+            if (dish != null) {
+                ExpressDishIcon(
+                    dish = dish,
+                    modifier = Modifier.size(13.dp)
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(5.dp)
+                        .background(accent, CircleShape)
+                )
+            }
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall.copy(
@@ -652,10 +665,9 @@ fun WhistleStopExpressHudOverlay(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 modifier = Modifier.weight(1f, fill = false)
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(7.dp)
-                                        .background(Color(dish.region.accentHex), CircleShape)
+                                ExpressDishIcon(
+                                    dish = dish,
+                                    modifier = Modifier.size(15.dp)
                                 )
                                 Text(
                                     text = "${dish.region.label}: ${dish.label}",
@@ -816,14 +828,30 @@ fun WhistleStopExpressHudOverlay(
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Icon(
-                                    imageVector = if (collected) Icons.Rounded.CheckCircle else Icons.Rounded.LocalDining,
-                                    contentDescription = dish.label,
-                                    tint = if (collected) BrassLight else accent.copy(alpha = 0.65f),
-                                    modifier = Modifier.size(13.dp)
-                                )
+                                if (collected) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        ExpressDishIcon(
+                                            dish = dish,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Rounded.CheckCircle,
+                                            contentDescription = "Collected ${dish.label}",
+                                            tint = BrassLight,
+                                            modifier = Modifier.size(11.dp)
+                                        )
+                                    }
+                                } else {
+                                    ExpressDishIcon(
+                                        dish = dish,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                }
                                 Text(
-                                    text = dish.label.take(6),
+                                    text = dish.shortLabel,
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontSize = 8.sp,
                                         fontWeight = FontWeight.Bold

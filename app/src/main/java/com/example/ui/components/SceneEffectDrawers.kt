@@ -142,11 +142,14 @@ internal fun DrawScope.drawWhistleStopEffects(
     val w = size.width
     val h = size.height
 
+    // Emerald-and-oak central Irish Pub booth deck seated cleanly between Italia & Paris
+    drawIrishPubBoothDeck()
+
     // Full coupled miniature trains (vintage locomotive with puffing smokestack + 4 coupled cars)
-    // gliding smoothly around the 4 curved U-bend booth tracks in perspective
+    // gliding smoothly around all 5 curved U-bend booth tracks in perspective
     if (!hideAmbientTrains) {
         val aspect = if (h > 0f) w / h else 16f / 9f
-        clipRect(left = 0f, top = h * 0.42f, right = w, bottom = h * 0.80f) {
+        clipRect(left = 0f, top = h * 0.42f, right = w, bottom = h * 0.82f) {
             ExpressRegion.entries.forEach { region ->
                 val accent = Color(region.accentHex)
                 val headT = (trainBasePhaseFor(region) + phase) % 1f

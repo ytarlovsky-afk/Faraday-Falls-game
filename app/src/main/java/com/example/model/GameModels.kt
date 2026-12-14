@@ -106,22 +106,40 @@ enum class GeneralGroceryAisle(val label: String, val summary: String) {
 enum class ExpressRegion(val label: String, val accentHex: Long) {
     MEXICO("México", 0xFFE57373),
     ITALIA("Italia", 0xFF66BB6A),
+    IRISH_PUB("Irish Pub", 0xFF2E9B5F),
     PARIS("Paris", 0xFF64B5F6),
     CHINA("China", 0xFFFFB74D)
 }
 
 enum class ExpressDish(
     val region: ExpressRegion,
-    val label: String
+    val label: String,
+    val shortLabel: String = label.take(7)
 ) {
-    TACOS(ExpressRegion.MEXICO, "Tacos"),
-    CHURROS(ExpressRegion.MEXICO, "Churros"),
-    RAVIOLI(ExpressRegion.ITALIA, "Ravioli"),
-    BRUSCHETTA(ExpressRegion.ITALIA, "Bruschetta"),
-    CROISSANTS(ExpressRegion.PARIS, "Croissants"),
-    MACARONS(ExpressRegion.PARIS, "Macarons"),
-    DUMPLINGS(ExpressRegion.CHINA, "Dumplings"),
-    BAO(ExpressRegion.CHINA, "Bao")
+    // Expanded Mexican Cuisine Pool (7 visually distinct dishes)
+    ENCHILADAS(ExpressRegion.MEXICO, "Enchiladas", "Enchil."),
+    SOPES(ExpressRegion.MEXICO, "Sopes", "Sopes"),
+    QUESADILLAS(ExpressRegion.MEXICO, "Quesadillas", "Quesad."),
+    TACOS(ExpressRegion.MEXICO, "Street Tacos", "Tacos"),
+    TAMALES(ExpressRegion.MEXICO, "Tamales", "Tamales"),
+    ELOTE(ExpressRegion.MEXICO, "Elote", "Elote"),
+    CHURROS(ExpressRegion.MEXICO, "Churros", "Churros"),
+    // Italia Cuisine Pool
+    RAVIOLI(ExpressRegion.ITALIA, "Ravioli", "Ravioli"),
+    BRUSCHETTA(ExpressRegion.ITALIA, "Bruschetta", "Brusch."),
+    // Irish Pub Cuisine Booth Pool (6 visually distinct dishes)
+    SHEPHERDS_PIE(ExpressRegion.IRISH_PUB, "Shepherd's Pie", "Shep.Pie"),
+    FISH_AND_CHIPS(ExpressRegion.IRISH_PUB, "Fish & Chips", "Fish&Chp"),
+    BANGERS_AND_MASH(ExpressRegion.IRISH_PUB, "Bangers & Mash", "Bangers"),
+    IRISH_STEW(ExpressRegion.IRISH_PUB, "Irish Stew", "Stew"),
+    IRISH_SODA_BREAD(ExpressRegion.IRISH_PUB, "Irish Soda Bread", "Soda Brd"),
+    BOXTY_PANCAKES(ExpressRegion.IRISH_PUB, "Boxty Pancakes", "Boxty"),
+    // Paris Cuisine Pool
+    CROISSANTS(ExpressRegion.PARIS, "Croissants", "Croiss."),
+    MACARONS(ExpressRegion.PARIS, "Macarons", "Macaron"),
+    // China Cuisine Pool
+    DUMPLINGS(ExpressRegion.CHINA, "Dumplings", "Dumpl."),
+    BAO(ExpressRegion.CHINA, "Bao", "Bao")
 }
 
 enum class ExpressSpeed(val label: String, val loopDurationMs: Int) {
@@ -165,9 +183,9 @@ data class WhistleStopExpressState(
     val emptyPlatesRemaining: Int = 3,
     val emptyPlatesReturned: Int = 0,
     val selectedPlateFromTray: Boolean = false,
-    val cars: List<ExpressTrainCar> = defaultExpressCars(),
+    val cars: List<ExpressTrainCar> = carsForOrder(generateOrderDishes(orderNumber = 1, seed = 0), seed = 0),
     val rewardClaimed: Boolean = false,
-    val lastFeedback: String = "Order #1 up! Tap matching golden cloches & load 3 empty plates onto outbound flatcars!",
+    val lastFeedback: String = "Order #1 up! Tap matching golden cloches across all 5 booths & return 3 empty plates!",
     val flyingDish: ExpressFlyingDish? = null,
     val steamPuff: ExpressSteamPuff? = null
 ) {
@@ -211,45 +229,79 @@ data class WhistleStopExpressState(
         }
 
         /**
-         * Deterministically picks [targetItemCountForOrder] distinct dishes spread across regions.
-         * All 8 [ExpressDish] entries spawn continuously on the 4 moving regional trains, so every
-         * generated order (1–6 items) is guaranteed 100% solvable.
+         * Deterministically picks [targetItemCountForOrder] visually distinct dishes spread across
+         * all 5 cuisine booths (highlighting México & Irish Pub early and cycling through all 19 dishes).
          */
         fun generateOrderDishes(orderNumber: Int, seed: Int): List<ExpressDish> {
             val count = targetItemCountForOrder(orderNumber).coerceIn(1, MAX_ORDER_ITEMS)
             val safeSeed = (seed % 1024 + 1024) % 1024
-            val orderedRegions = List(ExpressRegion.entries.size) { idx ->
-                ExpressRegion.entries[(safeSeed + idx) % ExpressRegion.entries.size]
+            val featuredOrder = listOf(
+                ExpressRegion.MEXICO,
+                ExpressRegion.IRISH_PUB,
+                ExpressRegion.ITALIA,
+                ExpressRegion.PARIS,
+                ExpressRegion.CHINA
+            )
+            val orderedRegions = List(featuredOrder.size) { idx ->
+                featuredOrder[(safeSeed + idx) % featuredOrder.size]
             }
             val firstPass = orderedRegions.mapIndexed { idx, region ->
                 val options = ExpressDish.entries.filter { it.region == region }
-                options[(safeSeed / 4 + idx) % options.size]
+                options[(safeSeed + idx * 2) % options.size]
             }
             val secondPass = orderedRegions.mapIndexed { idx, region ->
                 val options = ExpressDish.entries.filter { it.region == region }
-                options[(safeSeed / 4 + idx + 1) % options.size]
+                options[(safeSeed + idx * 2 + 1) % options.size]
             }
             return (firstPass + secondPass).distinct().take(count)
         }
 
-        fun defaultExpressCars(): List<ExpressTrainCar> = listOf(
-            // México loop (2 inbound dish cars + 1 outbound empty-dish flatcar)
-            ExpressTrainCar("car_mx_tacos", ExpressRegion.MEXICO, isOutboundFlatcar = false, dish = ExpressDish.TACOS, phaseOffset = 0.05f),
-            ExpressTrainCar("car_mx_churros", ExpressRegion.MEXICO, isOutboundFlatcar = false, dish = ExpressDish.CHURROS, phaseOffset = 0.55f),
-            ExpressTrainCar("car_mx_flatcar", ExpressRegion.MEXICO, isOutboundFlatcar = true, dish = null, phaseOffset = 0.12f),
-            // Italia loop
-            ExpressTrainCar("car_it_ravioli", ExpressRegion.ITALIA, isOutboundFlatcar = false, dish = ExpressDish.RAVIOLI, phaseOffset = 0.18f),
-            ExpressTrainCar("car_it_bruschetta", ExpressRegion.ITALIA, isOutboundFlatcar = false, dish = ExpressDish.BRUSCHETTA, phaseOffset = 0.68f),
-            ExpressTrainCar("car_it_flatcar", ExpressRegion.ITALIA, isOutboundFlatcar = true, dish = null, phaseOffset = 0.24f),
-            // Paris loop
-            ExpressTrainCar("car_fr_croissants", ExpressRegion.PARIS, isOutboundFlatcar = false, dish = ExpressDish.CROISSANTS, phaseOffset = 0.10f),
-            ExpressTrainCar("car_fr_macarons", ExpressRegion.PARIS, isOutboundFlatcar = false, dish = ExpressDish.MACARONS, phaseOffset = 0.60f),
-            ExpressTrainCar("car_fr_flatcar", ExpressRegion.PARIS, isOutboundFlatcar = true, dish = null, phaseOffset = 0.18f),
-            // China loop
-            ExpressTrainCar("car_cn_dumplings", ExpressRegion.CHINA, isOutboundFlatcar = false, dish = ExpressDish.DUMPLINGS, phaseOffset = 0.22f),
-            ExpressTrainCar("car_cn_bao", ExpressRegion.CHINA, isOutboundFlatcar = false, dish = ExpressDish.BAO, phaseOffset = 0.72f),
-            ExpressTrainCar("car_cn_flatcar", ExpressRegion.CHINA, isOutboundFlatcar = true, dish = null, phaseOffset = 0.08f)
-        )
+        /**
+         * Builds all 5 regional train consists (2 inbound dish cars + 1 outbound empty-plate Return
+         * flatcar per booth = 15 cars) guaranteeing every dish in [targetDishes] spawns on its
+         * matching regional train while remaining slots rotate through the expanded menu pools.
+         */
+        fun carsForOrder(targetDishes: List<ExpressDish>, seed: Int = 0): List<ExpressTrainCar> {
+            val safeSeed = (seed % 1024 + 1024) % 1024
+            val result = mutableListOf<ExpressTrainCar>()
+            ExpressRegion.entries.forEachIndexed { regIdx, region ->
+                val pool = ExpressDish.entries.filter { it.region == region }
+                val needed = targetDishes.filter { it.region == region }
+                val chosen = needed.toMutableList()
+                var cursor = (safeSeed + regIdx * 3) % pool.size
+                while (chosen.size < 2 && pool.isNotEmpty()) {
+                    val candidate = pool[cursor % pool.size]
+                    if (candidate !in chosen) chosen.add(candidate)
+                    cursor++
+                    if (cursor > pool.size * 3) break
+                }
+                val slug = region.name.lowercase()
+                chosen.take(2).forEachIndexed { slotIdx, dish ->
+                    result.add(
+                        ExpressTrainCar(
+                            id = "car_${slug}_d${slotIdx}_${dish.name.lowercase()}",
+                            region = region,
+                            isOutboundFlatcar = false,
+                            dish = dish,
+                            phaseOffset = if (slotIdx == 0) 0.08f else 0.58f
+                        )
+                    )
+                }
+                result.add(
+                    ExpressTrainCar(
+                        id = "car_${slug}_flatcar",
+                        region = region,
+                        isOutboundFlatcar = true,
+                        dish = null,
+                        phaseOffset = 0.16f
+                    )
+                )
+            }
+            return result
+        }
+
+        fun defaultExpressCars(): List<ExpressTrainCar> =
+            carsForOrder(generateOrderDishes(orderNumber = 1, seed = 0), seed = 0)
     }
 }
 
@@ -776,6 +828,7 @@ data class GameUiState(
     val quarkEnergy: Int = 60,
     val dessertWorldClueUnlocked: Boolean = false,
     val whistleStopExpress: WhistleStopExpressState = WhistleStopExpressState(),
+    val hasSavedProgress: Boolean = false,
     val quarkEnergyPreviewOverride: Boolean? = null,
     val gateOpenPreviewOverride: Boolean? = null
 ) {
