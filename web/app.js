@@ -340,7 +340,8 @@
   function computeSceneDimensions(aspect) {
     const safeAspect = Number.isFinite(aspect) && aspect > 0.3 && aspect < 4 ? aspect : cam.activeAspect || 16 / 9;
     applyStageFrame(safeAspect);
-    const { vw, vh } = getStageViewportSize();
+    const { vw: rawVw, vh } = getStageViewportSize();
+    const vw = window.innerWidth > 1280 ? Math.min(rawVw, 1280) : rawVw;
     let w, h;
     if (cam.fitMode === 'fit') {
       if (vw / vh > safeAspect) {

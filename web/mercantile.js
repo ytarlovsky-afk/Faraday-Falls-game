@@ -167,50 +167,84 @@
     return null;
   }
 
-  // ==================== CUSTOM ILLUSTRATED SVG SHELVES ====================
+  // ==================== CUSTOM ILLUSTRATED VINTAGE PAINTED SVG SHELVES ====================
   function svgWoodShelfBack(aisleId, shelfTitle, accentColor) {
     return `
       <defs>
         <linearGradient id="woodBack_${aisleId}" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#1b0f08" />
-          <stop offset="16%" stop-color="#3c2212" />
-          <stop offset="50%" stop-color="#4e2d18" />
-          <stop offset="84%" stop-color="#392011" />
-          <stop offset="100%" stop-color="#160c06" />
+          <stop offset="0%" stop-color="#140a05" />
+          <stop offset="16%" stop-color="#351d10" />
+          <stop offset="50%" stop-color="#472816" />
+          <stop offset="84%" stop-color="#311a0e" />
+          <stop offset="100%" stop-color="#120804" />
         </linearGradient>
         <linearGradient id="plank_${aisleId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#8c562c" />
-          <stop offset="45%" stop-color="#603618" />
-          <stop offset="100%" stop-color="#2c1609" />
+          <stop offset="0%" stop-color="#965e32" />
+          <stop offset="38%" stop-color="#65391b" />
+          <stop offset="100%" stop-color="#271307" />
         </linearGradient>
+        <!-- Cylindrical vintage painted tin/canister specular + wrap shadow -->
+        <linearGradient id="tinShade_${aisleId}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="rgba(18,8,3,0.44)" />
+          <stop offset="18%" stop-color="rgba(255,236,192,0.28)" />
+          <stop offset="34%" stop-color="rgba(255,224,168,0.08)" />
+          <stop offset="68%" stop-color="rgba(22,10,4,0.12)" />
+          <stop offset="88%" stop-color="rgba(14,6,2,0.36)" />
+          <stop offset="100%" stop-color="rgba(10,4,1,0.52)" />
+        </linearGradient>
+        <!-- Vertical recessed inner shadow patina -->
+        <linearGradient id="innerInset_${aisleId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(20,9,3,0.38)" />
+          <stop offset="14%" stop-color="rgba(255,235,190,0.08)" />
+          <stop offset="84%" stop-color="rgba(20,9,3,0.05)" />
+          <stop offset="100%" stop-color="rgba(12,5,2,0.46)" />
+        </linearGradient>
+        <!-- Burnished antique brass lids, rims & hoops -->
+        <linearGradient id="brassRim_${aisleId}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#6b4616" />
+          <stop offset="22%" stop-color="#f5d98c" />
+          <stop offset="48%" stop-color="#c9953c" />
+          <stop offset="78%" stop-color="#8c5c1c" />
+          <stop offset="100%" stop-color="#4d300d" />
+        </linearGradient>
+        <!-- Antique cream-to-parchment cartouche label -->
+        <linearGradient id="parchmentLabel_${aisleId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fdf4dc" />
+          <stop offset="55%" stop-color="#f0dbb0" />
+          <stop offset="100%" stop-color="#d8ba82" />
+        </linearGradient>
+        <!-- Hand-blown glass cylinder reflection & warm edge tint -->
         <linearGradient id="glassShine_${aisleId}" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="rgba(255,255,255,0.45)" />
-          <stop offset="35%" stop-color="rgba(255,255,255,0.06)" />
-          <stop offset="100%" stop-color="rgba(0,0,0,0.22)" />
+          <stop offset="0%" stop-color="rgba(24,12,5,0.28)" />
+          <stop offset="14%" stop-color="rgba(255,248,228,0.52)" />
+          <stop offset="28%" stop-color="rgba(255,244,216,0.12)" />
+          <stop offset="75%" stop-color="rgba(20,10,4,0.14)" />
+          <stop offset="100%" stop-color="rgba(14,7,3,0.38)" />
         </linearGradient>
         <radialGradient id="topGlow_${aisleId}" cx="50%" cy="6%" r="65%">
-          <stop offset="0%" stop-color="rgba(255,232,165,0.42)" />
-          <stop offset="55%" stop-color="rgba(255,196,105,0.10)" />
+          <stop offset="0%" stop-color="rgba(255,228,158,0.38)" />
+          <stop offset="55%" stop-color="rgba(255,190,98,0.10)" />
           <stop offset="100%" stop-color="rgba(0,0,0,0)" />
         </radialGradient>
       </defs>
       <rect x="0" y="0" width="320" height="360" fill="url(#woodBack_${aisleId})" />
       <rect x="0" y="0" width="320" height="360" fill="url(#topGlow_${aisleId})" />
       <!-- Vertical oak drum stiles -->
-      <rect x="0" y="0" width="14" height="360" fill="#2c170b" />
-      <rect x="14" y="0" width="3" height="360" fill="#7c4c24" opacity="0.65" />
-      <rect x="306" y="0" width="14" height="360" fill="#2c170b" />
-      <rect x="303" y="0" width="3" height="360" fill="#7c4c24" opacity="0.65" />
-      <!-- Top brass category header strip inside drum -->
-      <rect x="78" y="10" width="164" height="22" rx="6" fill="#23140b" stroke="${accentColor}" stroke-width="1.6" />
-      <text x="160" y="25" text-anchor="middle" fill="#f9e5b4" font-family="Cinzel, Georgia, serif" font-size="11.5" font-weight="700" letter-spacing="1.2">${shelfTitle.toUpperCase()}</text>
+      <rect x="0" y="0" width="14" height="360" fill="#251309" />
+      <rect x="14" y="0" width="3" height="360" fill="#825027" opacity="0.65" />
+      <rect x="306" y="0" width="14" height="360" fill="#251309" />
+      <rect x="303" y="0" width="3" height="360" fill="#825027" opacity="0.65" />
+      <!-- Top brass category header plaque inside drum -->
+      <rect x="74" y="10" width="172" height="22" rx="6" fill="#1e1109" stroke="url(#brassRim_${aisleId})" stroke-width="1.8" />
+      <rect x="77" y="13" width="166" height="16" rx="4" fill="none" stroke="${accentColor}" stroke-width="0.65" opacity="0.65" />
+      <text x="160" y="25" text-anchor="middle" fill="#f9e5b4" font-family="'Cinzel', Georgia, serif" font-size="11" font-weight="700" letter-spacing="1.4">${shelfTitle.toUpperCase()}</text>
       <!-- 4 tiered curved wooden shelves -->
       ${[108, 186, 264, 340]
         .map(
           (y) => `
         <path d="M 10 ${y} Q 160 ${y + 10} 310 ${y} L 310 ${y + 13} Q 160 ${y + 23} 10 ${y + 13} Z" fill="url(#plank_${aisleId})" />
-        <path d="M 10 ${y} Q 160 ${y + 10} 310 ${y}" fill="none" stroke="#c88d4b" stroke-width="1.2" opacity="0.7" />
-        <path d="M 14 ${y + 14} Q 160 ${y + 24} 306 ${y + 14}" fill="none" stroke="rgba(0,0,0,0.6)" stroke-width="3" />
+        <path d="M 10 ${y} Q 160 ${y + 10} 310 ${y}" fill="none" stroke="#cf9552" stroke-width="1.2" opacity="0.72" />
+        <path d="M 14 ${y + 14} Q 160 ${y + 24} 306 ${y + 14}" fill="none" stroke="rgba(0,0,0,0.62)" stroke-width="3" />
       `
         )
         .join('')}
@@ -218,237 +252,262 @@
   }
 
   function renderCerealSvg() {
-    const box = (x, y, w, h, c1, c2, badge, stripe) => `
+    const box = (x, y, w, h, c1, c2, badge, stripe, lbl) => `
       <g>
-        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c1}" stroke="#1f1108" stroke-width="1.4" />
-        <rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h * 0.3}" rx="2" fill="${c2}" />
-        <rect x="${x + 2}" y="${y + h - 10}" width="${w - 4}" height="6" fill="${stripe}" opacity="0.85" />
-        <circle cx="${x + w / 2}" cy="${y + h * 0.62}" r="${Math.min(w, h) * 0.22}" fill="#fff3d1" stroke="${c2}" stroke-width="1.5" />
-        <circle cx="${x + w / 2}" cy="${y + h * 0.62}" r="${Math.min(w, h) * 0.13}" fill="${badge}" />
-        <rect x="${x + 3}" y="${y + 2}" width="4" height="${h - 4}" fill="rgba(255,255,255,0.18)" />
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.48}" ry="3.2" fill="rgba(8,3,1,0.55)" />
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c1}" stroke="#1c0e06" stroke-width="1.3" />
+        <rect x="${x + 2.5}" y="${y + 2.5}" width="${w - 5}" height="${h * 0.29}" rx="1.8" fill="${c2}" />
+        <rect x="${x + 2}" y="${y + h - 9}" width="${w - 4}" height="5.5" fill="${stripe}" opacity="0.82" />
+        <ellipse cx="${x + w / 2}" cy="${y + h * 0.59}" rx="${w * 0.36}" ry="${h * 0.21}" fill="url(#parchmentLabel_CEREAL)" stroke="${c2}" stroke-width="1.2" />
+        <circle cx="${x + w / 2}" cy="${y + h * 0.56}" r="${Math.min(w, h) * 0.1}" fill="${badge}" opacity="0.9" />
+        <text x="${x + w / 2}" y="${y + h * 0.21}" text-anchor="middle" fill="#2b1408" font-family="'Cinzel', Georgia, serif" font-size="6.4" font-weight="700" letter-spacing="0.4">${lbl}</text>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="url(#tinShade_CEREAL)" opacity="0.72" />
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="url(#innerInset_CEREAL)" />
+        <rect x="${x + 1.2}" y="${y + 1.2}" width="${w - 2.4}" height="${h - 2.4}" rx="2.2" fill="none" stroke="rgba(255,235,190,0.22)" stroke-width="0.7" />
       </g>
     `;
-    const oatCan = (x, y, w, h, body, band) => `
+    const oatCan = (x, y, w, h, body, band, lbl = 'OATS') => `
       <g>
-        <rect x="${x}" y="${y + 6}" width="${w}" height="${h - 6}" rx="4" fill="${body}" stroke="#24140a" stroke-width="1.3" />
-        <ellipse cx="${x + w / 2}" cy="${y + 6}" rx="${w / 2}" ry="4.5" fill="#d9b25f" stroke="#5c3e14" stroke-width="1.2" />
-        <rect x="${x + 1}" y="${y + h * 0.4}" width="${w - 2}" height="${h * 0.28}" fill="${band}" />
-        <circle cx="${x + w / 2}" cy="${y + h * 0.54}" r="6.5" fill="#f9ecc8" />
-        <path d="M ${x + w / 2 - 3} ${y + h * 0.54} Q ${x + w / 2} ${y + h * 0.46} ${x + w / 2 + 3} ${y + h * 0.54}" stroke="#b07c27" stroke-width="1.5" fill="none" />
-        <rect x="${x + 3}" y="${y + 8}" width="4" height="${h - 10}" fill="rgba(255,255,255,0.22)" />
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.48}" ry="3.2" fill="rgba(8,3,1,0.58)" />
+        <rect x="${x}" y="${y + 6}" width="${w}" height="${h - 6}" rx="4" fill="${body}" stroke="#1f1007" stroke-width="1.25" />
+        <rect x="${x + 1}" y="${y + h * 0.36}" width="${w - 2}" height="${h * 0.32}" fill="${band}" />
+        <rect x="${x + 3}" y="${y + h * 0.41}" width="${w - 6}" height="${h * 0.22}" rx="2" fill="url(#parchmentLabel_CEREAL)" stroke="#7c5624" stroke-width="0.85" />
+        <text x="${x + w / 2}" y="${y + h * 0.55}" text-anchor="middle" fill="#32190a" font-family="'Cinzel', Georgia, serif" font-size="6.4" font-weight="700" letter-spacing="0.4">${lbl}</text>
+        <rect x="${x}" y="${y + 6}" width="${w}" height="${h - 6}" rx="4" fill="url(#tinShade_CEREAL)" />
+        <rect x="${x}" y="${y + 6}" width="${w}" height="${h - 6}" rx="4" fill="url(#innerInset_CEREAL)" />
+        <ellipse cx="${x + w / 2}" cy="${y + 6}" rx="${w / 2}" ry="4.4" fill="url(#brassRim_CEREAL)" stroke="#4a2e0c" stroke-width="1.1" />
+        <ellipse cx="${x + w / 2}" cy="${y + 5.2}" rx="${w * 0.36}" ry="2" fill="rgba(255,244,210,0.34)" />
       </g>
     `;
     return `
       <svg viewBox="0 0 320 360" preserveAspectRatio="none" class="merc-shelf-svg" aria-hidden="true">
         ${svgWoodShelfBack('CEREAL', 'Cereal', '#f2c14e')}
-        <!-- Row 1: Vintage Cereal Boxes -->
-        ${box(24, 48, 42, 60, '#c63b2b', '#f6c844', '#e07b22', '#fff1c1')}
-        ${box(71, 44, 46, 65, '#255c99', '#ffd15c', '#f4a236', '#e85d44')}
-        ${box(122, 49, 43, 61, '#d98a22', '#fff0be', '#b83c2a', '#296b4e')}
-        ${box(170, 45, 45, 65, '#2c7250', '#f7d16a', '#e36432', '#fff3cf')}
-        ${box(220, 48, 42, 61, '#8c3358', '#f9c75a', '#e86a42', '#ffd980')}
-        ${oatCan(267, 52, 30, 56, '#f2e0b6', '#b83c2a')}
+        <!-- Row 1: Vintage Lithograph Cereal Boxes -->
+        ${box(24, 48, 42, 60, '#a83428', '#efd082', '#d67824', '#f6e4b6', 'FLAKES')}
+        ${box(71, 44, 46, 65, '#244d78', '#f0cc75', '#d98c2b', '#b84232', 'STARRY')}
+        ${box(122, 49, 43, 61, '#be7a22', '#f7e6bb', '#9e3324', '#265c44', 'HONEY')}
+        ${box(170, 45, 45, 65, '#275c43', '#ebd082', '#c8582b', '#f7e8c2', 'ALPINE')}
+        ${box(220, 48, 42, 61, '#752b48', '#eec674', '#c95c36', '#f2d99d', 'CRISP')}
+        ${oatCan(267, 52, 30, 56, '#e3cfa2', '#9c3226', 'OATS')}
         <!-- Row 2: Cereal Boxes + Oat Canisters -->
-        ${oatCan(24, 128, 34, 58, '#efe0bc', '#235a8c')}
-        ${box(64, 125, 44, 62, '#d84732', '#ffe082', '#f2a024', '#265c96')}
-        ${box(113, 123, 46, 65, '#e8a62a', '#8c2b22', '#ffd76b', '#fff4cc')}
-        ${box(164, 125, 44, 63, '#316a8c', '#f8d46c', '#d95436', '#f2e1b8')}
-        ${oatCan(214, 128, 38, 59, '#c73a2b', '#e6b84c')}
-        ${oatCan(258, 130, 38, 57, '#2a6349', '#f3cb63')}
+        ${oatCan(24, 128, 34, 58, '#dfd0aa', '#214c75', 'OATS')}
+        ${box(64, 125, 44, 62, '#b33b2c', '#f2d991', '#d98c24', '#244f7a', 'BRAN')}
+        ${box(113, 123, 46, 65, '#c78a26', '#7d2820', '#edd07c', '#f5e4bc', 'GRAIN')}
+        ${box(164, 125, 44, 63, '#2b5875', '#f0d07a', '#bd492e', '#ebd8ae', 'MALT')}
+        ${oatCan(214, 128, 38, 59, '#a63326', '#d8ae52', 'OATS')}
+        ${oatCan(258, 130, 38, 57, '#265740', '#e5c46a', 'ROLLED')}
         <!-- Row 3: Family Oat Canisters & Granola -->
-        ${box(24, 203, 45, 62, '#2d6b4c', '#f6cd5a', '#cf482e', '#fdf0c7')}
-        ${oatCan(76, 205, 42, 61, '#f4e3bc', '#a63426')}
-        ${oatCan(124, 204, 44, 63, '#e8cf97', '#265c8f')}
-        ${oatCan(174, 206, 40, 61, '#f3e1b4', '#2d6b4c')}
-        ${box(220, 203, 44, 63, '#c8422b', '#f8cf5c', '#2b5f8e', '#fae8b6')}
-        ${box(268, 206, 30, 58, '#d48d24', '#fff0bf', '#a83324', '#2d6b4c')}
+        ${box(24, 203, 45, 62, '#285c42', '#ecc972', '#b53e28', '#f5e5bd', 'CRUNCH')}
+        ${oatCan(76, 205, 42, 61, '#e6d3aa', '#912e22', 'OATS')}
+        ${oatCan(124, 204, 44, 63, '#dbc18b', '#234f7a', 'STEEL')}
+        ${oatCan(174, 206, 40, 61, '#e4d1a6', '#285c42', 'OATS')}
+        ${box(220, 203, 44, 63, '#a83928', '#f0ca72', '#26527a', '#f2dfae', 'WHEAT')}
+        ${box(268, 206, 30, 58, '#bd7e24', '#f5e6ba', '#942e20', '#285c42', 'CORN')}
         <!-- Row 4: Lower Crunch & Oat Tins -->
-        ${box(28, 282, 46, 59, '#23588e', '#ffd460', '#db5234', '#f8e6b4')}
-        ${box(80, 280, 48, 62, '#c83b29', '#fae084', '#2a6b4c', '#fff0c2')}
-        ${oatCan(134, 282, 46, 61, '#f0d8a2', '#b83c2a')}
-        ${box(186, 281, 46, 61, '#2f6e4e', '#f8d05e', '#d64c2e', '#fff0c4')}
-        ${oatCan(238, 283, 42, 58, '#e6c57a', '#24588a')}
+        ${box(28, 282, 46, 59, '#214d78', '#f0ce74', '#bd462c', '#efe0b2', 'FLAKES')}
+        ${box(80, 280, 48, 62, '#a83426', '#f2d98e', '#265c43', '#f5e6bc', 'HONEY')}
+        ${oatCan(134, 282, 46, 61, '#e2ca96', '#9c3224', 'OATS')}
+        ${box(186, 281, 46, 61, '#295e44', '#f0cb72', '#ba4228', '#f5e6be', 'MUESLI')}
+        ${oatCan(238, 283, 42, 58, '#d9ba76', '#214c75', 'BRAN')}
       </svg>
     `;
   }
 
   function renderDryGoodsSvg() {
-    const jar = (x, y, w, h, fill, grainColor, lidColor, dots = true) => `
+    const jar = (x, y, w, h, fill, grainColor, lbl, dots = true) => `
       <g>
-        <rect x="${x + w * 0.22}" y="${y}" width="${w * 0.56}" height="8" rx="2" fill="${lidColor}" stroke="#2d1a0b" stroke-width="1.1" />
-        <rect x="${x + w * 0.16}" y="${y + 7}" width="${w * 0.68}" height="5" rx="2" fill="#d9c6a3" opacity="0.7" />
-        <rect x="${x}" y="${y + 11}" width="${w}" height="${h - 11}" rx="7" fill="rgba(230,242,248,0.22)" stroke="rgba(255,244,218,0.55)" stroke-width="1.3" />
-        <rect x="${x + 2.5}" y="${y + 18}" width="${w - 5}" height="${h - 21}" rx="5" fill="${fill}" />
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.46}" ry="3" fill="rgba(8,3,1,0.55)" />
+        <rect x="${x + w * 0.2}" y="${y}" width="${w * 0.6}" height="8" rx="2.2" fill="url(#brassRim_DRY_GOODS)" stroke="#3d240b" stroke-width="1" />
+        <rect x="${x + w * 0.15}" y="${y + 7}" width="${w * 0.7}" height="5" rx="2" fill="#d8c39b" opacity="0.62" />
+        <rect x="${x}" y="${y + 11}" width="${w}" height="${h - 11}" rx="7.5" fill="rgba(232,240,238,0.18)" stroke="rgba(246,232,196,0.52)" stroke-width="1.2" />
+        <rect x="${x + 2.5}" y="${y + 17}" width="${w - 5}" height="${h - 20}" rx="5" fill="${fill}" />
         ${
           dots
-            ? `<g fill="${grainColor}" opacity="0.78">
-                 <circle cx="${x + w * 0.3}" cy="${y + h * 0.48}" r="2.2" />
-                 <circle cx="${x + w * 0.55}" cy="${y + h * 0.42}" r="2.4" />
-                 <circle cx="${x + w * 0.72}" cy="${y + h * 0.54}" r="2.1" />
-                 <circle cx="${x + w * 0.4}" cy="${y + h * 0.68}" r="2.3" />
-                 <circle cx="${x + w * 0.65}" cy="${y + h * 0.74}" r="2.2" />
-                 <circle cx="${x + w * 0.32}" cy="${y + h * 0.82}" r="2" />
+            ? `<g fill="${grainColor}" opacity="0.72">
+                 <circle cx="${x + w * 0.3}" cy="${y + h * 0.46}" r="2.1" />
+                 <circle cx="${x + w * 0.56}" cy="${y + h * 0.41}" r="2.3" />
+                 <circle cx="${x + w * 0.72}" cy="${y + h * 0.54}" r="2" />
+                 <circle cx="${x + w * 0.4}" cy="${y + h * 0.69}" r="2.2" />
+                 <circle cx="${x + w * 0.66}" cy="${y + h * 0.75}" r="2.1" />
+                 <circle cx="${x + w * 0.32}" cy="${y + h * 0.82}" r="1.9" />
                </g>`
-            : `<g stroke="${grainColor}" stroke-width="2" fill="none" opacity="0.8">
-                 <path d="M ${x + 6} ${y + 28} q 5 -4 10 0 t 10 0" />
-                 <path d="M ${x + 6} ${y + 38} q 5 -4 10 0 t 10 0" />
-                 <path d="M ${x + 6} ${y + 48} q 5 -4 10 0 t 10 0" />
+            : `<g stroke="${grainColor}" stroke-width="1.9" fill="none" opacity="0.76">
+                 <path d="M ${x + 6} ${y + 27} q 5 -3.5 10 0 t 10 0" />
+                 <path d="M ${x + 6} ${y + 37} q 5 -3.5 10 0 t 10 0" />
+                 <path d="M ${x + 6} ${y + 47} q 5 -3.5 10 0 t 10 0" />
                </g>`
         }
-        <rect x="${x + w * 0.14}" y="${y + h * 0.5}" width="${w * 0.72}" height="12" rx="2" fill="#f5e6c4" stroke="#7c5626" stroke-width="0.9" />
-        <line x1="${x + w * 0.24}" y1="${y + h * 0.5 + 6}" x2="${x + w * 0.76}" y2="${y + h * 0.5 + 6}" stroke="#4e3216" stroke-width="1.4" />
-        <rect x="${x + 2}" y="${y + 13}" width="${w - 4}" height="${h - 15}" rx="6" fill="url(#glassShine_DRY_GOODS)" />
+        <rect x="${x + 1.5}" y="${y + 12}" width="${w - 3}" height="${h - 14}" rx="6.5" fill="url(#glassShine_DRY_GOODS)" />
+        <rect x="${x + 1.5}" y="${y + 12}" width="${w - 3}" height="${h - 14}" rx="6.5" fill="url(#innerInset_DRY_GOODS)" />
+        <rect x="${x + w * 0.1}" y="${y + h * 0.48}" width="${w * 0.8}" height="14" rx="2" fill="url(#parchmentLabel_DRY_GOODS)" stroke="#7c5624" stroke-width="0.9" />
+        <rect x="${x + w * 0.1 + 1.5}" y="${y + h * 0.48 + 1.5}" width="${w * 0.8 - 3}" height="11" rx="1.2" fill="none" stroke="#b38440" stroke-width="0.5" opacity="0.7" />
+        <text x="${x + w / 2}" y="${y + h * 0.48 + 9.5}" text-anchor="middle" fill="#321b0b" font-family="'Cinzel', Georgia, serif" font-size="6.1" font-weight="700" letter-spacing="0.3">${lbl}</text>
       </g>
     `;
     return `
       <svg viewBox="0 0 320 360" preserveAspectRatio="none" class="merc-shelf-svg" aria-hidden="true">
         ${svgWoodShelfBack('DRY_GOODS', 'Dry Goods', '#d9a452')}
         <!-- Row 1: Golden Pasta & Grain Apothecary Jars -->
-        ${jar(22, 47, 42, 62, '#e2b64c', '#b58020', '#a66f28', false)}
-        ${jar(70, 49, 40, 61, '#d89b3c', '#9e5d18', '#b88332', false)}
-        ${jar(116, 46, 44, 65, '#cfa663', '#8c6228', '#8f5e24', true)}
-        ${jar(166, 48, 42, 62, '#e5c678', '#b88a32', '#b37d2c', false)}
-        ${jar(214, 49, 40, 61, '#c86a3a', '#8c3618', '#9c6826', true)}
-        ${jar(260, 50, 38, 59, '#d8c29a', '#8a6f45', '#875722', true)}
+        ${jar(22, 47, 42, 62, '#d4a644', '#9e6f1c', 'PASTA', false)}
+        ${jar(70, 49, 40, 61, '#c78c36', '#8c5216', 'PENNE', false)}
+        ${jar(116, 46, 44, 65, '#c29858', '#7d5622', 'BARLEY', true)}
+        ${jar(166, 48, 42, 62, '#d9b86c', '#a37928', 'ORZO', false)}
+        ${jar(214, 49, 40, 61, '#b85f34', '#7d2f14', 'LENTIL', true)}
+        ${jar(260, 50, 38, 59, '#cbb48c', '#7a613b', 'RICE', true)}
         <!-- Row 2: Red Lentils, Chickpeas, Wild Rice -->
-        ${jar(24, 125, 42, 62, '#c8582e', '#f29b58', '#a36c28', true)}
-        ${jar(72, 123, 44, 65, '#dfc48c', '#9e7a42', '#ba8636', true)}
-        ${jar(122, 126, 46, 62, '#4a3d34', '#c9b492', '#b5802e', true)}
-        ${jar(174, 124, 42, 64, '#d16b34', '#f7b16a', '#9c6622', true)}
-        ${jar(222, 126, 40, 62, '#8b9158', '#d2d896', '#a8722a', true)}
-        ${jar(268, 128, 32, 59, '#e0b858', '#a87820', '#966020', false)}
+        ${jar(24, 125, 42, 62, '#b54e28', '#e58e4e', 'LENTIL', true)}
+        ${jar(72, 123, 44, 65, '#d1b57e', '#8c6b38', 'PEAS', true)}
+        ${jar(122, 126, 46, 62, '#42362e', '#bfa886', 'WILD', true)}
+        ${jar(174, 124, 42, 64, '#be602e', '#e8a25e', 'SPLIT', true)}
+        ${jar(222, 126, 40, 62, '#7d834e', '#c4ca88', 'GREEN', true)}
+        ${jar(268, 128, 32, 59, '#d1a84e', '#94681c', 'CORN', false)}
         <!-- Row 3: Heirloom Winter Beans & Barley -->
-        ${jar(22, 204, 44, 62, '#8f392b', '#e08b6e', '#a66f28', true)}
-        ${jar(72, 203, 44, 64, '#d6b68a', '#7c4c2a', '#b88332', true)}
-        ${jar(122, 205, 44, 63, '#e8d7b0', '#9c8356', '#946122', true)}
-        ${jar(172, 204, 44, 63, '#6e3b2e', '#c98a6b', '#b37d2c', true)}
-        ${jar(222, 204, 44, 63, '#c98d3c', '#f5cb78', '#a16a26', true)}
-        ${jar(271, 207, 29, 59, '#5e6e48', '#b8c996', '#8f5b20', true)}
+        ${jar(22, 204, 44, 62, '#803226', '#d17e62', 'KIDNEY', true)}
+        ${jar(72, 203, 44, 64, '#c7a67a', '#6e4224', 'PINTO', true)}
+        ${jar(122, 205, 44, 63, '#dac8a0', '#8c744c', 'NAVY', true)}
+        ${jar(172, 204, 44, 63, '#613328', '#bd7e60', 'BLACK', true)}
+        ${jar(222, 204, 44, 63, '#ba8134', '#e8be6c', 'FARRO', true)}
+        ${jar(271, 207, 29, 59, '#536240', '#a8ba88', 'HERB', true)}
         <!-- Row 4: Bulk Grains & Cornmeal -->
-        ${jar(26, 282, 48, 59, '#e6bd4e', '#b5821e', '#a66f28', true)}
-        ${jar(82, 280, 48, 62, '#c95c32', '#f2a468', '#b88332', true)}
-        ${jar(138, 281, 48, 62, '#d8c59e', '#8c7248', '#966222', true)}
-        ${jar(194, 281, 48, 61, '#7a3c2e', '#d68b6c', '#b37d2c', true)}
-        ${jar(250, 283, 44, 58, '#c79a44', '#f2d380', '#9c6826', false)}
+        ${jar(26, 282, 48, 59, '#d6ad46', '#9e701a', 'MEAL', true)}
+        ${jar(82, 280, 48, 62, '#ba522c', '#e5965c', 'LENTIL', true)}
+        ${jar(138, 281, 48, 62, '#cbb790', '#7c643e', 'WHEAT', true)}
+        ${jar(194, 281, 48, 61, '#6e3528', '#c77e60', 'BEANS', true)}
+        ${jar(250, 283, 44, 58, '#ba8d3c', '#e5c572', 'GRAIN', false)}
       </svg>
     `;
   }
 
   function renderBakingSvg() {
-    const sack = (x, y, w, h, label, tint = '#efe1c2') => `
+    const sack = (x, y, w, h, label, tint = '#e5d4b2') => `
       <g>
-        <path d="M ${x + 8} ${y + 10} Q ${x + w / 2} ${y} ${x + w - 8} ${y + 10} L ${x + w} ${y + h - 6} Q ${x + w / 2} ${y + h + 4} ${x} ${y + h - 6} Z" fill="${tint}" stroke="#6b4e2b" stroke-width="1.4" />
-        <rect x="${x + w * 0.24}" y="${y + 8}" width="${w * 0.52}" height="5" rx="2" fill="#a8432d" />
-        <ellipse cx="${x + w / 2}" cy="${y + h * 0.56}" rx="${w * 0.34}" ry="${h * 0.2}" fill="#fff7e2" stroke="#b37e32" stroke-width="1" />
-        <text x="${x + w / 2}" y="${y + h * 0.6}" text-anchor="middle" fill="#4f2d14" font-family="Cinzel, Georgia, serif" font-size="8" font-weight="700">${label}</text>
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.48}" ry="3.2" fill="rgba(8,3,1,0.55)" />
+        <path d="M ${x + 8} ${y + 10} Q ${x + w / 2} ${y} ${x + w - 8} ${y + 10} L ${x + w} ${y + h - 6} Q ${x + w / 2} ${y + h + 4} ${x} ${y + h - 6} Z" fill="${tint}" stroke="#593f22" stroke-width="1.3" />
+        <path d="M ${x + 8} ${y + 10} Q ${x + w / 2} ${y} ${x + w - 8} ${y + 10} L ${x + w} ${y + h - 6} Q ${x + w / 2} ${y + h + 4} ${x} ${y + h - 6} Z" fill="url(#tinShade_BAKING)" opacity="0.6" />
+        <rect x="${x + w * 0.24}" y="${y + 8}" width="${w * 0.52}" height="5" rx="2" fill="#913724" stroke="#42160c" stroke-width="0.7" />
+        <ellipse cx="${x + w / 2}" cy="${y + h * 0.56}" rx="${w * 0.36}" ry="${h * 0.21}" fill="url(#parchmentLabel_BAKING)" stroke="#9e6d28" stroke-width="1" />
+        <text x="${x + w / 2}" y="${y + h * 0.6}" text-anchor="middle" fill="#3c200d" font-family="'Cinzel', Georgia, serif" font-size="7.4" font-weight="700" letter-spacing="0.4">${label}</text>
       </g>
     `;
-    const tin = (x, y, w, h, c1, c2, lbl) => `
+    const tin = (x, y, w, h, c1, lbl) => `
       <g>
-        <rect x="${x}" y="${y + 5}" width="${w}" height="${h - 5}" rx="3" fill="${c1}" stroke="#29150a" stroke-width="1.3" />
-        <rect x="${x - 1}" y="${y}" width="${w + 2}" height="7" rx="2" fill="#e5c16c" stroke="#6b4b16" stroke-width="1.1" />
-        <rect x="${x + 4}" y="${y + h * 0.36}" width="${w - 8}" height="${h * 0.34}" rx="2" fill="${c2}" />
-        <text x="${x + w / 2}" y="${y + h * 0.58}" text-anchor="middle" fill="#2b1709" font-family="Nunito, sans-serif" font-size="7.5" font-weight="800">${lbl}</text>
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.48}" ry="3.2" fill="rgba(8,3,1,0.58)" />
+        <rect x="${x}" y="${y + 5}" width="${w}" height="${h - 5}" rx="3.5" fill="${c1}" stroke="#1f0f07" stroke-width="1.25" />
+        <rect x="${x}" y="${y + 5}" width="${w}" height="${h - 5}" rx="3.5" fill="url(#tinShade_BAKING)" />
+        <rect x="${x}" y="${y + 5}" width="${w}" height="${h - 5}" rx="3.5" fill="url(#innerInset_BAKING)" />
+        <rect x="${x - 1}" y="${y}" width="${w + 2}" height="7.5" rx="2.5" fill="url(#brassRim_BAKING)" stroke="#4f330d" stroke-width="1" />
+        <rect x="${x + 3.5}" y="${y + h * 0.34}" width="${w - 7}" height="${h * 0.36}" rx="2.5" fill="url(#parchmentLabel_BAKING)" stroke="#7c5624" stroke-width="0.9" />
+        <rect x="${x + 5.2}" y="${y + h * 0.34 + 1.8}" width="${w - 10.4}" height="${h * 0.36 - 3.6}" rx="1.5" fill="none" stroke="#b38440" stroke-width="0.55" opacity="0.72" />
+        <text x="${x + w / 2}" y="${y + h * 0.56}" text-anchor="middle" fill="#2e1709" font-family="'Cinzel', Georgia, serif" font-size="6.9" font-weight="700" letter-spacing="0.35">${lbl}</text>
       </g>
     `;
-    const bottle = (x, y, w, h, liquid, cap = '#b83c2a') => `
+    const bottle = (x, y, w, h, liquid, cap = '#a33324') => `
       <g>
-        <rect x="${x + w * 0.32}" y="${y}" width="${w * 0.36}" height="7" rx="1.5" fill="${cap}" />
-        <rect x="${x + w * 0.35}" y="${y + 6}" width="${w * 0.3}" height="10" fill="${liquid}" stroke="#2b160a" stroke-width="1" />
-        <rect x="${x}" y="${y + 15}" width="${w}" height="${h - 15}" rx="5" fill="${liquid}" stroke="#241208" stroke-width="1.3" />
-        <rect x="${x + 3}" y="${y + h * 0.48}" width="${w - 6}" height="16" rx="2" fill="#f7ead0" stroke="#9e6d28" stroke-width="0.9" />
-        <line x1="${x + 6}" y1="${y + h * 0.48 + 6}" x2="${x + w - 6}" y2="${y + h * 0.48 + 6}" stroke="#4e2e14" stroke-width="1.4" />
-        <line x1="${x + 7}" y1="${y + h * 0.48 + 11}" x2="${x + w - 7}" y2="${y + h * 0.48 + 11}" stroke="#9c5b24" stroke-width="1.1" />
-        <rect x="${x + 3}" y="${y + 18}" width="3.5" height="${h - 22}" fill="rgba(255,255,255,0.28)" />
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.45}" ry="2.8" fill="rgba(8,3,1,0.55)" />
+        <rect x="${x + w * 0.32}" y="${y}" width="${w * 0.36}" height="7" rx="1.5" fill="${cap}" stroke="#36130b" stroke-width="0.8" />
+        <rect x="${x + w * 0.35}" y="${y + 6}" width="${w * 0.3}" height="10" fill="${liquid}" stroke="#241108" stroke-width="1" />
+        <rect x="${x}" y="${y + 15}" width="${w}" height="${h - 15}" rx="5" fill="${liquid}" stroke="#1f0e06" stroke-width="1.2" />
+        <rect x="${x + 1}" y="${y + 16}" width="${w - 2}" height="${h - 17}" rx="4.2" fill="url(#glassShine_BAKING)" />
+        <rect x="${x + 1}" y="${y + 16}" width="${w - 2}" height="${h - 17}" rx="4.2" fill="url(#innerInset_BAKING)" />
+        <rect x="${x + 3}" y="${y + h * 0.47}" width="${w - 6}" height="16" rx="2" fill="url(#parchmentLabel_BAKING)" stroke="#8c5f24" stroke-width="0.85" />
+        <line x1="${x + 6}" y1="${y + h * 0.47 + 6}" x2="${x + w - 6}" y2="${y + h * 0.47 + 6}" stroke="#4e2e14" stroke-width="1.2" />
+        <line x1="${x + 7}" y1="${y + h * 0.47 + 11}" x2="${x + w - 7}" y2="${y + h * 0.47 + 11}" stroke="#9c5b24" stroke-width="0.95" />
       </g>
     `;
     return `
       <svg viewBox="0 0 320 360" preserveAspectRatio="none" class="merc-shelf-svg" aria-hidden="true">
         ${svgWoodShelfBack('BAKING', 'Baking', '#f5c76b')}
-        <!-- Row 1: Stitched Flour Sacks & Sugar Tins -->
-        ${sack(22, 48, 52, 60, 'FLOUR', '#f2e5c9')}
-        ${sack(80, 47, 52, 62, 'PASTRY', '#e8d7b3')}
-        ${tin(138, 52, 42, 58, '#b8382a', '#f8e6bd', 'SUGAR')}
-        ${tin(186, 52, 42, 58, '#286147', '#f7e4b6', 'COCOA')}
-        ${sack(234, 48, 56, 60, 'WHEAT', '#ebd9b5')}
-        <!-- Row 2: Vanilla Bottles & Spice Jars -->
-        ${bottle(24, 128, 28, 58, '#5c2c12', '#c83c2b')}
-        ${bottle(58, 128, 28, 58, '#4a210d', '#d9a441')}
-        ${tin(94, 130, 44, 57, '#c74b2b', '#fae9c2', 'MAPLE')}
-        ${tin(144, 130, 44, 57, '#295782', '#f7e6bd', 'SODA')}
-        ${bottle(196, 126, 30, 61, '#6b3114', '#c9382b')}
-        ${bottle(232, 128, 28, 59, '#3d1c0a', '#e3b84f')}
-        ${bottle(266, 130, 26, 56, '#7a3b18', '#b83c2a')}
+        <!-- Row 1: Stitched Flour Sacks & Vintage Sugar Tins -->
+        ${sack(22, 48, 52, 60, 'FLOUR', '#eadbc0')}
+        ${sack(80, 47, 52, 62, 'PASTRY', '#e0ceaa')}
+        ${tin(138, 52, 42, 58, '#9e3124', 'SUGAR')}
+        ${tin(186, 52, 42, 58, '#23543e', 'COCOA')}
+        ${sack(234, 48, 56, 60, 'WHEAT', '#e2cfa8')}
+        <!-- Row 2: Vanilla Bottles & Vintage Baking Tins -->
+        ${bottle(24, 128, 28, 58, '#542610', '#a83424')}
+        ${bottle(58, 128, 28, 58, '#421d0a', '#c99638')}
+        ${tin(94, 130, 44, 57, '#b04124', 'MAPLE')}
+        ${tin(144, 130, 44, 57, '#244b70', 'SODA')}
+        ${bottle(196, 126, 30, 61, '#612b10', '#ab3224')}
+        ${bottle(232, 128, 28, 59, '#381908', '#d4a644')}
+        ${bottle(266, 130, 26, 56, '#6e3414', '#9e3224')}
         <!-- Row 3: Labeled Spice Apothecary Jars -->
-        ${bottle(24, 212, 32, 54, '#9c4b22', '#c78c38')}
-        ${bottle(62, 212, 32, 54, '#b8682a', '#c78c38')}
-        ${bottle(100, 212, 32, 54, '#7d3a1e', '#c78c38')}
-        ${bottle(138, 212, 32, 54, '#c78a28', '#c78c38')}
-        ${bottle(176, 212, 32, 54, '#6e321a', '#c78c38')}
-        ${tin(216, 206, 40, 60, '#b53b2c', '#f8e8c1', 'ICING')}
-        ${tin(262, 208, 36, 57, '#d9982c', '#fff0c8', 'YEAST')}
+        ${bottle(24, 212, 32, 54, '#8c421c', '#b88030')}
+        ${bottle(62, 212, 32, 54, '#a65c24', '#b88030')}
+        ${bottle(100, 212, 32, 54, '#70341a', '#b88030')}
+        ${bottle(138, 212, 32, 54, '#b57c24', '#b88030')}
+        ${bottle(176, 212, 32, 54, '#632c16', '#b88030')}
+        ${tin(216, 206, 40, 60, '#9e3426', 'ICING')}
+        ${tin(262, 208, 36, 57, '#bd8224', 'YEAST')}
         <!-- Row 4: Bulk Flour & Sugar Reserve -->
-        ${sack(26, 282, 58, 59, 'FLOUR', '#f0e2c3')}
-        ${tin(92, 284, 46, 58, '#b8382a', '#f9e9c4', 'SUGAR')}
-        ${sack(146, 282, 58, 60, 'OATS', '#e6d3ac')}
-        ${tin(212, 284, 44, 58, '#2b6149', '#f7e5bb', 'COCOA')}
-        ${bottle(264, 286, 28, 54, '#5c2c12', '#d9a441')}
+        ${sack(26, 282, 58, 59, 'FLOUR', '#e8d9ba')}
+        ${tin(92, 284, 46, 58, '#9e3124', 'SUGAR')}
+        ${sack(146, 282, 58, 60, 'OATS', '#decba2')}
+        ${tin(212, 284, 44, 58, '#26543f', 'COCOA')}
+        ${bottle(264, 286, 28, 54, '#542610', '#c99638')}
       </svg>
     `;
   }
 
   function renderCannedSvg() {
-    const mason = (x, y, w, h, color, highlight, lid = '#c83a2b') => `
+    const mason = (x, y, w, h, color, highlight, lid = '#b03428', lbl = 'FRUIT') => `
       <g>
-        <rect x="${x + w * 0.14}" y="${y}" width="${w * 0.72}" height="9" rx="3" fill="${lid}" stroke="#3d1712" stroke-width="1.1" />
-        <rect x="${x + w * 0.1}" y="${y + 8}" width="${w * 0.8}" height="4" rx="1.5" fill="#e6c36c" />
-        <rect x="${x}" y="${y + 11}" width="${w}" height="${h - 11}" rx="7" fill="${color}" stroke="#2b1409" stroke-width="1.3" />
-        <circle cx="${x + w * 0.36}" cy="${y + h * 0.44}" r="${w * 0.2}" fill="${highlight}" opacity="0.65" />
-        <circle cx="${x + w * 0.65}" cy="${y + h * 0.65}" r="${w * 0.18}" fill="${highlight}" opacity="0.5" />
-        <rect x="${x + 4}" y="${y + h * 0.5}" width="${w - 8}" height="14" rx="2" fill="#f7ead0" stroke="#8c5f24" stroke-width="0.9" />
-        <line x1="${x + 8}" y1="${y + h * 0.5 + 7}" x2="${x + w - 8}" y2="${y + h * 0.5 + 7}" stroke="#4e2c14" stroke-width="1.4" />
-        <rect x="${x + 2}" y="${y + 13}" width="${w - 4}" height="${h - 15}" rx="6" fill="url(#glassShine_CANNED)" />
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.46}" ry="3" fill="rgba(8,3,1,0.55)" />
+        <rect x="${x + w * 0.14}" y="${y}" width="${w * 0.72}" height="9" rx="3" fill="${lid}" stroke="#36140e" stroke-width="1" />
+        <rect x="${x + w * 0.1}" y="${y + 8}" width="${w * 0.8}" height="4.2" rx="1.5" fill="url(#brassRim_CANNED)" stroke="#4f330d" stroke-width="0.7" />
+        <rect x="${x}" y="${y + 11}" width="${w}" height="${h - 11}" rx="7.5" fill="${color}" stroke="#241108" stroke-width="1.2" />
+        <circle cx="${x + w * 0.36}" cy="${y + h * 0.42}" r="${w * 0.19}" fill="${highlight}" opacity="0.52" />
+        <circle cx="${x + w * 0.65}" cy="${y + h * 0.66}" r="${w * 0.17}" fill="${highlight}" opacity="0.4" />
+        <rect x="${x + 1.5}" y="${y + 12}" width="${w - 3}" height="${h - 14}" rx="6.5" fill="url(#glassShine_CANNED)" />
+        <rect x="${x + 1.5}" y="${y + 12}" width="${w - 3}" height="${h - 14}" rx="6.5" fill="url(#innerInset_CANNED)" />
+        <rect x="${x + 4}" y="${y + h * 0.48}" width="${w - 8}" height="15" rx="2" fill="url(#parchmentLabel_CANNED)" stroke="#7c5624" stroke-width="0.9" />
+        <rect x="${x + 5.5}" y="${y + h * 0.48 + 1.5}" width="${w - 11}" height="12" rx="1.2" fill="none" stroke="#b38440" stroke-width="0.5" opacity="0.7" />
+        <text x="${x + w / 2}" y="${y + h * 0.48 + 10}" text-anchor="middle" fill="#32190a" font-family="'Cinzel', Georgia, serif" font-size="6.1" font-weight="700" letter-spacing="0.3">${lbl}</text>
       </g>
     `;
     const tinCan = (x, y, w, h, bandColor, lbl) => `
       <g>
-        <rect x="${x}" y="${y + 4}" width="${w}" height="${h - 4}" rx="3" fill="#c9b99b" stroke="#362719" stroke-width="1.2" />
-        <ellipse cx="${x + w / 2}" cy="${y + 4}" rx="${w / 2}" ry="3.5" fill="#e8ddc8" stroke="#6b5842" stroke-width="1" />
-        <rect x="${x + 1}" y="${y + 11}" width="${w - 2}" height="${h - 19}" fill="${bandColor}" />
-        <rect x="${x + 4}" y="${y + h * 0.38}" width="${w - 8}" height="15" rx="2" fill="#f8ecd2" />
-        <text x="${x + w / 2}" y="${y + h * 0.38 + 10.5}" text-anchor="middle" fill="#2c1a0d" font-family="Nunito, sans-serif" font-size="7.2" font-weight="800">${lbl}</text>
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.48}" ry="3.2" fill="rgba(8,3,1,0.58)" />
+        <rect x="${x}" y="${y + 4}" width="${w}" height="${h - 4}" rx="3.2" fill="#bfa986" stroke="#2c1d12" stroke-width="1.2" />
+        <rect x="${x + 1}" y="${y + 10}" width="${w - 2}" height="${h - 17}" fill="${bandColor}" />
+        <rect x="${x}" y="${y + 4}" width="${w}" height="${h - 4}" rx="3.2" fill="url(#tinShade_CANNED)" />
+        <rect x="${x}" y="${y + 4}" width="${w}" height="${h - 4}" rx="3.2" fill="url(#innerInset_CANNED)" />
+        <ellipse cx="${x + w / 2}" cy="${y + 4}" rx="${w / 2}" ry="3.6" fill="url(#brassRim_CANNED)" stroke="#4f330d" stroke-width="0.95" />
+        <rect x="${x + 3.5}" y="${y + h * 0.36}" width="${w - 7}" height="17" rx="2.2" fill="url(#parchmentLabel_CANNED)" stroke="#7c5624" stroke-width="0.85" />
+        <rect x="${x + 5}" y="${y + h * 0.36 + 1.6}" width="${w - 10}" height="13.8" rx="1.2" fill="none" stroke="#b38440" stroke-width="0.5" opacity="0.72" />
+        <text x="${x + w / 2}" y="${y + h * 0.36 + 11.2}" text-anchor="middle" fill="#2c1709" font-family="'Cinzel', Georgia, serif" font-size="6.3" font-weight="700" letter-spacing="0.3">${lbl}</text>
       </g>
     `;
     return `
       <svg viewBox="0 0 320 360" preserveAspectRatio="none" class="merc-shelf-svg" aria-hidden="true">
         ${svgWoodShelfBack('CANNED', 'Canned', '#e57350')}
         <!-- Row 1: Ruby Heirloom Tomato Jars -->
-        ${mason(22, 48, 42, 61, '#b82a22', '#ff6f52', '#d44232')}
-        ${mason(70, 48, 42, 61, '#c73226', '#ff7b5c', '#2d6b4c')}
-        ${mason(118, 46, 44, 64, '#ab241e', '#f55d42', '#d44232')}
-        ${mason(168, 48, 42, 62, '#c43426', '#ff7854', '#d9a441')}
-        ${mason(216, 48, 42, 61, '#b02720', '#ff6b4a', '#d44232')}
-        ${mason(264, 50, 34, 58, '#c23428', '#ff7854', '#2d6b4c')}
+        ${mason(22, 48, 42, 61, '#9e241d', '#f26a4e', '#b8382a', 'TOMATO')}
+        ${mason(70, 48, 42, 61, '#ad2b20', '#f57656', '#285c42', 'ROMA')}
+        ${mason(118, 46, 44, 64, '#941f1a', '#e8583e', '#b8382a', 'SAUCE')}
+        ${mason(168, 48, 42, 62, '#a82d20', '#f27250', '#c79238', 'PLUM')}
+        ${mason(216, 48, 42, 61, '#99221c', '#ed6646', '#b8382a', 'TOMATO')}
+        ${mason(264, 50, 34, 58, '#a62c22', '#f27250', '#285c42', 'JAM')}
         <!-- Row 2: Golden Spiced Pears & Orchard Preserves -->
-        ${mason(24, 126, 42, 61, '#d89a2c', '#ffe082', '#c83a2b')}
-        ${mason(72, 125, 44, 63, '#e3a834', '#ffea99', '#2b6149')}
-        ${mason(122, 124, 48, 65, '#e8b33c', '#fff0a8', '#d9a441')}
-        ${mason(176, 125, 44, 63, '#cf8828', '#ffd670', '#c83a2b')}
-        ${mason(226, 126, 42, 61, '#8c2f4a', '#df6d8a', '#e3b84f')}
-        ${tinCan(273, 130, 28, 56, '#2e664b', 'PEAR')}
+        ${mason(24, 126, 42, 61, '#c28826', '#f7d87c', '#ad3226', 'PEAR')}
+        ${mason(72, 125, 44, 63, '#cc952e', '#fae292', '#26543f', 'SPICED')}
+        ${mason(122, 124, 48, 65, '#d49f34', '#fce8a2', '#c79238', 'PEARS')}
+        ${mason(176, 125, 44, 63, '#ba7924', '#f2cb68', '#ad3226', 'PEACH')}
+        ${mason(226, 126, 42, 61, '#7a2740', '#cf6280', '#cfa244', 'BERRY')}
+        ${tinCan(273, 130, 28, 56, '#265740', 'PEAR')}
         <!-- Row 3: Alpine Broth & Soup Tins -->
-        ${tinCan(24, 206, 42, 60, '#2a6148', 'BROTH')}
-        ${tinCan(72, 206, 42, 60, '#b83c2a', 'TOMATO')}
-        ${tinCan(120, 205, 44, 62, '#285680', 'CHOWD')}
-        ${tinCan(170, 205, 44, 62, '#c77c24', 'BROTH')}
-        ${tinCan(220, 206, 42, 60, '#2a6148', 'HERB')}
-        ${tinCan(267, 208, 32, 57, '#a83428', 'STEW')}
+        ${tinCan(24, 206, 42, 60, '#25543e', 'BROTH')}
+        ${tinCan(72, 206, 42, 60, '#9e3324', 'TOMATO')}
+        ${tinCan(120, 205, 44, 62, '#244b70', 'CHOWD')}
+        ${tinCan(170, 205, 44, 62, '#b06d20', 'BROTH')}
+        ${tinCan(220, 206, 42, 60, '#25543e', 'HERB')}
+        ${tinCan(267, 208, 32, 57, '#912c22', 'STEW')}
         <!-- Row 4: Lower Preserve Jars & Broth Tins -->
-        ${tinCan(26, 283, 46, 58, '#b83c2a', 'BROTH')}
-        ${mason(78, 281, 44, 61, '#d99c2c', '#ffe285', '#2d6b4c')}
-        ${tinCan(128, 282, 46, 60, '#295782', 'SOUP')}
-        ${mason(180, 281, 44, 61, '#b82a22', '#ff7054', '#d9a441')}
-        ${tinCan(230, 283, 46, 58, '#2d6b4c', 'BROTH')}
+        ${tinCan(26, 283, 46, 58, '#9e3324', 'BROTH')}
+        ${mason(78, 281, 44, 61, '#c48b26', '#f7da80', '#285c42', 'CIDER')}
+        ${tinCan(128, 282, 46, 60, '#244b70', 'SOUP')}
+        ${mason(180, 281, 44, 61, '#9e241d', '#f26b50', '#c79238', 'SALSA')}
+        ${tinCan(230, 283, 46, 58, '#285c42', 'BROTH')}
       </svg>
     `;
   }
@@ -456,64 +515,91 @@
   function renderSnacksSvg() {
     const barrel = (x, y, w, h) => `
       <g>
-        <!-- Pretzels peeking out top -->
-        <g stroke="#a86224" stroke-width="3.2" fill="none">
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.46}" ry="3.2" fill="rgba(8,3,1,0.58)" />
+        <!-- Glossy salted pretzels peeking out top -->
+        <g stroke="#96541e" stroke-width="3.2" fill="none">
           <circle cx="${x + w * 0.34}" cy="${y + 8}" r="7" />
           <circle cx="${x + w * 0.62}" cy="${y + 6}" r="7" />
           <circle cx="${x + w * 0.48}" cy="${y + 11}" r="6.5" />
         </g>
-        <path d="M ${x + 4} ${y + 12} Q ${x - 2} ${y + h * 0.56} ${x + 6} ${y + h} L ${x + w - 6} ${y + h} Q ${x + w + 2} ${y + h * 0.56} ${x + w - 4} ${y + 12} Z" fill="#7c4720" stroke="#2c1608" stroke-width="1.4" />
-        <line x1="${x + w * 0.34}" y1="${y + 13}" x2="${x + w * 0.34}" y2="${y + h}" stroke="#4a2810" stroke-width="1.2" />
-        <line x1="${x + w * 0.66}" y1="${y + 13}" x2="${x + w * 0.66}" y2="${y + h}" stroke="#4a2810" stroke-width="1.2" />
-        <rect x="${x + 2}" y="${y + 22}" width="${w - 4}" height="5" fill="#d9ad52" stroke="#5c3e14" stroke-width="0.9" />
-        <rect x="${x + 3}" y="${y + h - 14}" width="${w - 6}" height="5" fill="#d9ad52" stroke="#5c3e14" stroke-width="0.9" />
+        <g fill="#f7ead0" opacity="0.85">
+          <circle cx="${x + w * 0.32}" cy="${y + 5}" r="0.9" />
+          <circle cx="${x + w * 0.61}" cy="${y + 3.5}" r="0.9" />
+          <circle cx="${x + w * 0.49}" cy="${y + 9}" r="0.9" />
+        </g>
+        <path d="M ${x + 4} ${y + 12} Q ${x - 2} ${y + h * 0.56} ${x + 6} ${y + h} L ${x + w - 6} ${y + h} Q ${x + w + 2} ${y + h * 0.56} ${x + w - 4} ${y + 12} Z" fill="#703e1a" stroke="#241106" stroke-width="1.35" />
+        <line x1="${x + w * 0.34}" y1="${y + 13}" x2="${x + w * 0.34}" y2="${y + h}" stroke="#3e200c" stroke-width="1.15" />
+        <line x1="${x + w * 0.66}" y1="${y + 13}" x2="${x + w * 0.66}" y2="${y + h}" stroke="#3e200c" stroke-width="1.15" />
+        <path d="M ${x + 4} ${y + 12} Q ${x - 2} ${y + h * 0.56} ${x + 6} ${y + h} L ${x + w - 6} ${y + h} Q ${x + w + 2} ${y + h * 0.56} ${x + w - 4} ${y + 12} Z" fill="url(#tinShade_SNACKS)" opacity="0.72" />
+        <rect x="${x + 2}" y="${y + 21}" width="${w - 4}" height="5" rx="1" fill="url(#brassRim_SNACKS)" stroke="#4a2e0c" stroke-width="0.85" />
+        <rect x="${x + 3}" y="${y + h - 14}" width="${w - 6}" height="5" rx="1" fill="url(#brassRim_SNACKS)" stroke="#4a2e0c" stroke-width="0.85" />
       </g>
     `;
     const taffyBox = (x, y, w, h, c1, c2, lbl) => `
       <g>
-        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c1}" stroke="#2b140a" stroke-width="1.3" />
-        <rect x="${x + 6}" y="${y}" width="6" height="${h}" fill="${c2}" opacity="0.85" />
-        <rect x="${x + 18}" y="${y}" width="6" height="${h}" fill="${c2}" opacity="0.85" />
-        <rect x="${x + 30}" y="${y}" width="6" height="${h}" fill="${c2}" opacity="0.85" />
-        <rect x="${x + 4}" y="${y + h * 0.32}" width="${w - 8}" height="18" rx="3" fill="#fff4d6" stroke="#9e6d24" stroke-width="1.1" />
-        <text x="${x + w / 2}" y="${y + h * 0.32 + 12}" text-anchor="middle" fill="#4f2214" font-family="Cinzel, Georgia, serif" font-size="7.5" font-weight="800">${lbl}</text>
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.48}" ry="3.2" fill="rgba(8,3,1,0.58)" />
+        <!-- Vintage lacquered cylindrical confectionery tin -->
+        <rect x="${x}" y="${y + 5}" width="${w}" height="${h - 5}" rx="4.5" fill="${c1}" stroke="#221007" stroke-width="1.25" />
+        <!-- Soft vintage vertical candy stripes -->
+        <rect x="${x + w * 0.16}" y="${y + 6}" width="${w * 0.12}" height="${h - 7}" fill="${c2}" opacity="0.46" />
+        <rect x="${x + w * 0.44}" y="${y + 6}" width="${w * 0.12}" height="${h - 7}" fill="${c2}" opacity="0.46" />
+        <rect x="${x + w * 0.72}" y="${y + 6}" width="${w * 0.12}" height="${h - 7}" fill="${c2}" opacity="0.46" />
+        <!-- Cylindrical metallic lighting & subtle inner edge patina -->
+        <rect x="${x}" y="${y + 5}" width="${w}" height="${h - 5}" rx="4.5" fill="url(#tinShade_SNACKS)" />
+        <rect x="${x}" y="${y + 5}" width="${w}" height="${h - 5}" rx="4.5" fill="url(#innerInset_SNACKS)" />
+        <!-- Antique burnished brass canister lid -->
+        <rect x="${x - 1}" y="${y}" width="${w + 2}" height="7.2" rx="2.8" fill="url(#brassRim_SNACKS)" stroke="#4a2d0c" stroke-width="1" />
+        <line x1="${x + 3}" y1="${y + 2.2}" x2="${x + w - 3}" y2="${y + 2.2}" stroke="rgba(255,244,210,0.48)" stroke-width="0.85" />
+        <!-- Embossed vintage parchment cartouche plaque with serif lettering -->
+        <rect x="${x + 3.5}" y="${y + h * 0.34}" width="${w - 7}" height="19" rx="3" fill="url(#parchmentLabel_SNACKS)" stroke="#7c5422" stroke-width="1" />
+        <rect x="${x + 5.2}" y="${y + h * 0.34 + 1.8}" width="${w - 10.4}" height="15.4" rx="1.8" fill="none" stroke="#b5833b" stroke-width="0.6" opacity="0.8" />
+        <text x="${x + w / 2}" y="${y + h * 0.34 + 12.2}" text-anchor="middle" fill="#36180a" font-family="'Cinzel', Georgia, serif" font-size="${w < 36 ? 5.9 : 7.0}" font-weight="700" letter-spacing="0.45">${lbl}</text>
       </g>
     `;
     const biscuitTin = (x, y, w, h, c1, trim, lbl) => `
       <g>
-        <rect x="${x}" y="${y + 5}" width="${w}" height="${h - 5}" rx="4" fill="${c1}" stroke="#241309" stroke-width="1.3" />
-        <rect x="${x - 1}" y="${y}" width="${w + 2}" height="7" rx="2.5" fill="${trim}" stroke="#593c14" stroke-width="1" />
-        <ellipse cx="${x + w / 2}" cy="${y + h * 0.56}" rx="${w * 0.38}" ry="${h * 0.22}" fill="#f9ecc8" stroke="${trim}" stroke-width="1.3" />
-        <text x="${x + w / 2}" y="${y + h * 0.6}" text-anchor="middle" fill="#3b2010" font-family="Nunito, sans-serif" font-size="7.4" font-weight="800">${lbl}</text>
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.48}" ry="3.2" fill="rgba(8,3,1,0.58)" />
+        <!-- Vintage embossed hinged tin body -->
+        <rect x="${x}" y="${y + 5.5}" width="${w}" height="${h - 5.5}" rx="4" fill="${c1}" stroke="#1f0f07" stroke-width="1.25" />
+        <rect x="${x + 2.5}" y="${y + 9}" width="${w - 5}" height="${h - 12}" rx="2.5" fill="none" stroke="${trim}" stroke-width="0.7" opacity="0.45" />
+        <rect x="${x}" y="${y + 5.5}" width="${w}" height="${h - 5.5}" rx="4" fill="url(#tinShade_SNACKS)" />
+        <rect x="${x}" y="${y + 5.5}" width="${w}" height="${h - 5.5}" rx="4" fill="url(#innerInset_SNACKS)" />
+        <!-- Burnished brass lid -->
+        <rect x="${x - 1}" y="${y}" width="${w + 2}" height="7.5" rx="2.6" fill="url(#brassRim_SNACKS)" stroke="#4c300d" stroke-width="1" />
+        <line x1="${x + 3}" y1="${y + 2.3}" x2="${x + w - 3}" y2="${y + 2.3}" stroke="rgba(255,246,214,0.5)" stroke-width="0.85" />
+        <!-- Oval Victorian parchment medallion with serif title -->
+        <ellipse cx="${x + w / 2}" cy="${y + h * 0.56}" rx="${w * 0.41}" ry="${h * 0.23}" fill="url(#parchmentLabel_SNACKS)" stroke="#8c6226" stroke-width="1.1" />
+        <ellipse cx="${x + w / 2}" cy="${y + h * 0.56}" rx="${w * 0.36}" ry="${h * 0.18}" fill="none" stroke="#c49444" stroke-width="0.55" opacity="0.78" />
+        <text x="${x + w / 2}" y="${y + h * 0.595}" text-anchor="middle" fill="#321809" font-family="'Cinzel', Georgia, serif" font-size="${lbl.length > 7 ? 5.6 : 6.7}" font-weight="700" letter-spacing="0.3">${lbl}</text>
       </g>
     `;
     return `
       <svg viewBox="0 0 320 360" preserveAspectRatio="none" class="merc-shelf-svg" aria-hidden="true">
         ${svgWoodShelfBack('SNACKS', 'Snacks', '#f2a65a')}
-        <!-- Row 1: Pretzel Barrels & Taffy Boxes -->
+        <!-- Row 1: Pretzel Barrels & Vintage Confectionery Tins -->
         ${barrel(22, 48, 52, 60)}
         ${barrel(80, 48, 52, 60)}
-        ${taffyBox(138, 52, 46, 57, '#c73a32', '#fff1d0', 'TAFFY')}
-        ${taffyBox(190, 52, 46, 57, '#2d7055', '#f7d16c', 'MINT')}
-        ${biscuitTin(242, 50, 52, 58, '#285680', '#e8c166', 'WAFER')}
-        <!-- Row 2: Wrapped Taffy & Biscuit Tins -->
-        ${biscuitTin(24, 128, 50, 59, '#a6332a', '#f2cd6b', 'BISCUIT')}
-        ${taffyBox(80, 128, 46, 59, '#d98c2b', '#fff3cc', 'MAPLE')}
+        ${taffyBox(138, 52, 46, 57, '#9e2e28', '#f5e2ba', 'TAFFY')}
+        ${taffyBox(190, 52, 46, 57, '#245944', '#ebd082', 'MINT')}
+        ${biscuitTin(242, 50, 52, 58, '#22496e', '#e3bc62', 'WAFER')}
+        <!-- Row 2: Vintage Taffy Canisters & Biscuit Tins -->
+        ${biscuitTin(24, 128, 50, 59, '#8f2c24', '#ebc76a', 'BISCUIT')}
+        ${taffyBox(80, 128, 46, 59, '#b57222', '#f7e7be', 'MAPLE')}
         ${barrel(132, 126, 52, 61)}
-        ${taffyBox(190, 128, 48, 59, '#c93c4a', '#ffeef0', 'TAFFY')}
-        ${taffyBox(244, 130, 48, 57, '#2d688a', '#f7e5b4', 'FUDGE')}
+        ${taffyBox(190, 128, 48, 59, '#9e2f3c', '#f5dde0', 'TAFFY')}
+        ${taffyBox(244, 130, 48, 57, '#245270', '#efe0b4', 'FUDGE')}
         <!-- Row 3: Victorian Biscuit Tins -->
-        ${biscuitTin(24, 206, 54, 60, '#286147', '#f0c862', 'SHORTBREAD')}
-        ${biscuitTin(84, 206, 54, 60, '#b53a2c', '#f5d273', 'GINGER')}
-        ${biscuitTin(144, 205, 56, 62, '#24527a', '#f2cc68', 'BISCUITS')}
-        ${taffyBox(206, 207, 44, 59, '#8c3556', '#ffdca2', 'TAFFY')}
+        ${biscuitTin(24, 206, 54, 60, '#23523d', '#e8c160', 'SHORTBREAD')}
+        ${biscuitTin(84, 206, 54, 60, '#993026', '#edc96e', 'GINGER')}
+        ${biscuitTin(144, 205, 56, 62, '#1f4668', '#eac464', 'BISCUITS')}
+        ${taffyBox(206, 207, 44, 59, '#732c48', '#f2d39c', 'TAFFY')}
         ${barrel(256, 208, 42, 57)}
-        <!-- Row 4: Lower Pretzel & Sweet Tins -->
+        <!-- Row 4: Lower Pretzel Barrels & Sweet Tins -->
         ${barrel(26, 282, 56, 59)}
-        ${taffyBox(90, 284, 48, 58, '#c73a32', '#fff1d0', 'TAFFY')}
-        ${biscuitTin(146, 282, 56, 60, '#2d6b4c', '#f0c862', 'COOKIES')}
-        ${biscuitTin(210, 283, 52, 59, '#b86824', '#f7d87c', 'NUTS')}
-        ${taffyBox(268, 285, 30, 55, '#2b5d85', '#f9ecc4', 'MINT')}
+        ${taffyBox(90, 284, 48, 58, '#9e2e28', '#f5e2ba', 'TAFFY')}
+        ${biscuitTin(146, 282, 56, 60, '#255940', '#e8c160', 'COOKIES')}
+        ${biscuitTin(210, 283, 52, 59, '#9e581f', '#efd078', 'NUTS')}
+        ${taffyBox(268, 285, 30, 55, '#244d70', '#f2e4bd', 'MINT')}
       </svg>
     `;
   }
@@ -521,16 +607,19 @@
   function renderHouseholdSvg() {
     const lantern = (x, y, w, h) => `
       <g>
-        <path d="M ${x + w * 0.25} ${y + 12} Q ${x + w * 0.5} ${y - 2} ${x + w * 0.75} ${y + 12}" fill="none" stroke="#d9aa4c" stroke-width="2.2" />
-        <rect x="${x + w * 0.24}" y="${y + 10}" width="${w * 0.52}" height="7" rx="2" fill="#c99638" stroke="#4a310e" stroke-width="1" />
-        <rect x="${x + w * 0.16}" y="${y + 17}" width="${w * 0.68}" height="${h - 30}" rx="5" fill="rgba(255,220,120,0.42)" stroke="#c99638" stroke-width="2" />
-        <ellipse cx="${x + w * 0.5}" cy="${y + h * 0.52}" rx="${w * 0.16}" ry="${h * 0.16}" fill="#fff3b0" />
-        <ellipse cx="${x + w * 0.5}" cy="${y + h * 0.54}" rx="${w * 0.08}" ry="${h * 0.09}" fill="#ffae33" />
-        <rect x="${x + w * 0.1}" y="${y + h - 13}" width="${w * 0.8}" height="13" rx="3" fill="#b8842e" stroke="#4a310e" stroke-width="1.2" />
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.44}" ry="3" fill="rgba(8,3,1,0.58)" />
+        <path d="M ${x + w * 0.25} ${y + 12} Q ${x + w * 0.5} ${y - 2} ${x + w * 0.75} ${y + 12}" fill="none" stroke="url(#brassRim_HOUSEHOLD)" stroke-width="2.2" />
+        <rect x="${x + w * 0.24}" y="${y + 10}" width="${w * 0.52}" height="7" rx="2" fill="url(#brassRim_HOUSEHOLD)" stroke="#4a310e" stroke-width="1" />
+        <rect x="${x + w * 0.16}" y="${y + 17}" width="${w * 0.68}" height="${h - 30}" rx="5" fill="rgba(255,214,118,0.36)" stroke="url(#brassRim_HOUSEHOLD)" stroke-width="2" />
+        <ellipse cx="${x + w * 0.5}" cy="${y + h * 0.52}" rx="${w * 0.16}" ry="${h * 0.16}" fill="#fff1a6" />
+        <ellipse cx="${x + w * 0.5}" cy="${y + h * 0.54}" rx="${w * 0.08}" ry="${h * 0.09}" fill="#ffaa2b" />
+        <rect x="${x + w * 0.16}" y="${y + 17}" width="${w * 0.68}" height="${h - 30}" rx="5" fill="url(#glassShine_HOUSEHOLD)" opacity="0.65" />
+        <rect x="${x + w * 0.1}" y="${y + h - 13}" width="${w * 0.8}" height="13" rx="3" fill="url(#brassRim_HOUSEHOLD)" stroke="#4a310e" stroke-width="1.2" />
       </g>
     `;
     const candles = (x, y, w, h) => `
       <g>
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.46}" ry="2.8" fill="rgba(8,3,1,0.52)" />
         ${[0, 1, 2]
           .map((i) => {
             const cx = x + i * (w / 3) + 2;
@@ -538,40 +627,47 @@
             const cy = y + (h - ch);
             return `
               <line x1="${cx + 5}" y1="${cy - 4}" x2="${cx + 5}" y2="${cy}" stroke="#2b190d" stroke-width="1.2" />
-              <rect x="${cx}" y="${cy}" width="10" height="${ch}" rx="2" fill="${i === 1 ? '#f2c95c' : '#e6b848'}" stroke="#755218" stroke-width="1" />
+              <rect x="${cx}" y="${cy}" width="10" height="${ch}" rx="2" fill="${i === 1 ? '#e5be54' : '#d6aa40'}" stroke="#694914" stroke-width="1" />
+              <rect x="${cx}" y="${cy}" width="10" height="${ch}" rx="2" fill="url(#tinShade_HOUSEHOLD)" opacity="0.55" />
             `;
           })
           .join('')}
-        <rect x="${x}" y="${y + h * 0.62}" width="${w - 2}" height="5" fill="#9c422c" />
+        <rect x="${x}" y="${y + h * 0.62}" width="${w - 2}" height="5" rx="1" fill="#8c3926" stroke="#3d150c" stroke-width="0.7" />
       </g>
     `;
     const soap = (x, y, w, h, color) => `
       <g>
-        <rect x="${x}" y="${y + 10}" width="${w}" height="${h - 10}" rx="4" fill="${color}" stroke="#5c472d" stroke-width="1.2" />
-        <rect x="${x + 2}" y="${y}" width="${w - 4}" height="14" rx="3" fill="#efe3c6" stroke="#6b5435" stroke-width="1.1" />
-        <line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + h}" stroke="#9e7442" stroke-width="1.6" />
-        <rect x="${x + 5}" y="${y + h * 0.45}" width="${w - 10}" height="10" rx="2" fill="#fff7e2" opacity="0.85" />
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.48}" ry="3" fill="rgba(8,3,1,0.52)" />
+        <rect x="${x}" y="${y + 10}" width="${w}" height="${h - 10}" rx="4" fill="${color}" stroke="#544028" stroke-width="1.2" />
+        <rect x="${x}" y="${y + 10}" width="${w}" height="${h - 10}" rx="4" fill="url(#innerInset_HOUSEHOLD)" opacity="0.75" />
+        <rect x="${x + 2}" y="${y}" width="${w - 4}" height="14" rx="3" fill="#e6d9ba" stroke="#614c30" stroke-width="1.1" />
+        <line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + h}" stroke="#8f6738" stroke-width="1.5" />
+        <rect x="${x + 5}" y="${y + h * 0.44}" width="${w - 10}" height="12" rx="2" fill="url(#parchmentLabel_HOUSEHOLD)" stroke="#8c6228" stroke-width="0.75" />
+        <text x="${x + w / 2}" y="${y + h * 0.44 + 8.5}" text-anchor="middle" fill="#3a200e" font-family="'Cinzel', Georgia, serif" font-size="6" font-weight="700">SOAP</text>
       </g>
     `;
     const brush = (x, y, w, h) => `
       <g>
-        <rect x="${x}" y="${y + h - 18}" width="${w}" height="18" rx="3" fill="#c79e63" stroke="#5c3f1c" stroke-width="1.1" />
-        <g stroke="#7a582b" stroke-width="1">
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.48}" ry="2.8" fill="rgba(8,3,1,0.52)" />
+        <rect x="${x}" y="${y + h - 18}" width="${w}" height="18" rx="3" fill="#bd955c" stroke="#523718" stroke-width="1.1" />
+        <g stroke="#705024" stroke-width="1">
           <line x1="${x + 6}" y1="${y + h - 17}" x2="${x + 6}" y2="${y + h}" />
           <line x1="${x + 12}" y1="${y + h - 17}" x2="${x + 12}" y2="${y + h}" />
           <line x1="${x + 18}" y1="${y + h - 17}" x2="${x + 18}" y2="${y + h}" />
           <line x1="${x + 24}" y1="${y + h - 17}" x2="${x + 24}" y2="${y + h}" />
           <line x1="${x + 30}" y1="${y + h - 17}" x2="${x + 30}" y2="${y + h}" />
         </g>
-        <rect x="${x - 2}" y="${y + h - 28}" width="${w + 4}" height="12" rx="4" fill="#8c5426" stroke="#361c0b" stroke-width="1.2" />
-        <path d="M ${x + 6} ${y + h - 28} Q ${x + w / 2} ${y + h - 42} ${x + w - 6} ${y + h - 28}" fill="none" stroke="#6e3e19" stroke-width="4" />
+        <rect x="${x - 2}" y="${y + h - 28}" width="${w + 4}" height="12" rx="4" fill="#7d4a20" stroke="#301809" stroke-width="1.2" />
+        <rect x="${x - 2}" y="${y + h - 28}" width="${w + 4}" height="12" rx="4" fill="url(#tinShade_HOUSEHOLD)" opacity="0.6" />
+        <path d="M ${x + 6} ${y + h - 28} Q ${x + w / 2} ${y + h - 42} ${x + w - 6} ${y + h - 28}" fill="none" stroke="#633615" stroke-width="4" />
       </g>
     `;
     const oilCan = (x, y, w, h) => `
       <g>
-        <path d="M ${x + w * 0.5} ${y + 2} L ${x + w * 0.5} ${y + 24}" stroke="#f2ca68" stroke-width="3" stroke-linecap="round" />
-        <path d="M ${x + 4} ${y + h} L ${x + w * 0.36} ${y + 22} L ${x + w * 0.64} ${y + 22} L ${x + w - 4} ${y + h} Z" fill="#d49e38" stroke="#4f330e" stroke-width="1.3" />
-        <ellipse cx="${x + w * 0.5}" cy="${y + h - 12}" rx="${w * 0.24}" ry="6" fill="#ffeba6" opacity="0.5" />
+        <ellipse cx="${x + w / 2}" cy="${y + h + 1}" rx="${w * 0.44}" ry="2.8" fill="rgba(8,3,1,0.55)" />
+        <path d="M ${x + w * 0.5} ${y + 2} L ${x + w * 0.5} ${y + 24}" stroke="url(#brassRim_HOUSEHOLD)" stroke-width="3" stroke-linecap="round" />
+        <path d="M ${x + 4} ${y + h} L ${x + w * 0.36} ${y + 22} L ${x + w * 0.64} ${y + 22} L ${x + w - 4} ${y + h} Z" fill="url(#brassRim_HOUSEHOLD)" stroke="#4a2e0c" stroke-width="1.3" />
+        <ellipse cx="${x + w * 0.5}" cy="${y + h - 12}" rx="${w * 0.24}" ry="6" fill="#ffeba6" opacity="0.38" />
       </g>
     `;
     return `
@@ -585,23 +681,23 @@
         ${lantern(208, 46, 42, 63)}
         ${lantern(256, 48, 38, 60)}
         <!-- Row 2: Brass Oil Can, Soap Blocks & Candles -->
-        ${soap(24, 136, 44, 51, '#d8d0a8')}
-        ${soap(74, 136, 44, 51, '#c4d1a8')}
+        ${soap(24, 136, 44, 51, '#ccc49e')}
+        ${soap(74, 136, 44, 51, '#b8c49e')}
         ${oilCan(130, 128, 42, 60)}
         ${candles(182, 128, 36, 59)}
-        ${soap(226, 136, 46, 51, '#e6d6b5')}
+        ${soap(226, 136, 46, 51, '#dacaa8')}
         ${oilCan(276, 132, 24, 54)}
         <!-- Row 3: Soap Blocks & Beechwood Scrub Brushes -->
         ${brush(24, 212, 40, 54)}
         ${brush(72, 212, 40, 54)}
-        ${soap(122, 215, 46, 51, '#e8dbc0')}
-        ${soap(174, 215, 46, 51, '#bdd0a6')}
+        ${soap(122, 215, 46, 51, '#dcd0b4')}
+        ${soap(174, 215, 46, 51, '#b0c29a')}
         ${candles(226, 208, 36, 58)}
         ${brush(268, 214, 32, 52)}
         <!-- Row 4: Lower Lanterns, Tapers & Brushes -->
         ${lantern(26, 280, 44, 61)}
         ${brush(80, 286, 42, 55)}
-        ${soap(132, 290, 48, 51, '#e3d4b0')}
+        ${soap(132, 290, 48, 51, '#d6c8a4')}
         ${candles(190, 282, 38, 59)}
         ${lantern(238, 281, 44, 60)}
       </svg>
