@@ -1,0 +1,13 @@
+[build]
+  command = "rm -rf dist && mkdir -p dist/public/assets/aistudio && cp index.html dist/ && cp -r web dist/ && cp public/assets/aistudio/img_* dist/public/assets/aistudio/"
+  publish = "dist"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/public/assets/aistudio/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
