@@ -205,7 +205,12 @@
   };
 
   function isWideDesktopViewport() {
-    return window.innerWidth >= 768 && window.innerWidth / Math.max(1, window.innerHeight) >= 1.08;
+    return window.innerWidth >= 768 || window.innerWidth >= window.innerHeight;
+  }
+
+  function getCrispPixelRatio(zoomScale = 1) {
+    const nativeDpr = Math.max(1, window.devicePixelRatio || 1);
+    return Math.min(nativeDpr * Math.max(1, zoomScale), 4);
   }
 
   const cam = {
@@ -329,10 +334,7 @@
     cam.activeAspect = safeAspect;
     stageEl.style.setProperty('--stage-aspect', `${safeAspect.toFixed(6)}`);
     stageEl.style.setProperty('--stage-aspect-num', `${safeAspect.toFixed(6)}`);
-    // Lock the outer stage wrapper to the exact scene aspect ratio on wide desktop/tablet screens
-    // (or whenever the user explicitly chooses full-frame 'fit' mode on landscape viewports).
-    const shouldLockFrame = isWideDesktopViewport() || (cam.fitMode === 'fit' && window.innerWidth >= window.innerHeight);
-    stageEl.classList.toggle('is-locked-frame', shouldLockFrame);
+    stageEl.classList.toggle('is-contained-stage', cam.fitMode === 'fit');
   }
 
   function computeSceneDimensions(aspect) {
@@ -383,7 +385,15 @@
     clampCamera();
     worldEl.style.width = `${cam.baseW}px`;
     worldEl.style.height = `${cam.baseH}px`;
-    worldEl.style.transform = `translate3d(${cam.tx}px, ${cam.ty}px, 0) scale(${cam.scale})`;
+    const isIdentity = Math.abs(cam.scale - 1) < 0.001 && Math.abs(cam.tx) < 0.5 && Math.abs(cam.ty) < 0.5;
+    if (isIdentity) {
+      // Avoid GPU bitmap rasterization blur at 1x scale so high-DPI displays render native crispness
+      worldEl.style.transform = 'none';
+      worldEl.classList.remove('is-transformed');
+    } else {
+      worldEl.style.transform = `translate3d(${cam.tx}px, ${cam.ty}px, 0) scale(${cam.scale})`;
+      worldEl.classList.add('is-transformed');
+    }
     if (vp) {
       vp.classList.toggle('is-pannable', isStagePannable());
     }
@@ -1217,20 +1227,24 @@
     }
     appEl.innerHTML = `
       <div id="stage-screen" class="stage-screen">
-        <div id="scene-viewport" class="scene-viewport">
-          <div id="scene-world" class="scene-world">
-            <img id="scene-img" class="scene-img" alt="Faraday Falls scene" />
-            <div id="scene-img-error" class="scene-img-error" style="display:none"></div>
-            <canvas id="scene-effects-canvas" class="scene-effects-canvas"></canvas>
-            <div id="mercantile-mount" class="mercantile-mount"></div>
-            <div id="hotspots-layer" class="hotspots-layer"></div>
-            <div id="express-cars-layer" class="hotspots-layer"></div>
+        <header class="stage-chrome-header">
+          <div id="top-hud-slot"></div>
+          <div id="sub-nav-slot"></div>
+        </header>
+        <div class="stage-body">
+          <div id="scene-viewport" class="scene-viewport">
+            <div id="scene-world" class="scene-world">
+              <img id="scene-img" class="scene-img" decoding="async" alt="Faraday Falls scene" />
+              <div id="scene-img-error" class="scene-img-error" style="display:none"></div>
+              <canvas id="scene-effects-canvas" class="scene-effects-canvas"></canvas>
+              <div id="mercantile-mount" class="mercantile-mount"></div>
+              <div id="hotspots-layer" class="hotspots-layer"></div>
+              <div id="express-cars-layer" class="hotspots-layer"></div>
+            </div>
           </div>
+          <div id="express-ticket-slot"></div>
+          <div id="bottom-dock-slot" class="bottom-dock"></div>
         </div>
-        <div id="top-hud-slot"></div>
-        <div id="sub-nav-slot"></div>
-        <div id="express-ticket-slot"></div>
-        <div id="bottom-dock-slot" class="bottom-dock"></div>
         <div id="modal-slot"></div>
         <div id="toast-slot"></div>
       </div>
@@ -2290,31 +2304,39 @@
     if (state.screen === 'TITLE') {
       const c = document.getElementById('title-snow-canvas');
       if (c) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = getCrispPixelRatio(1);
         const cssW = Math.max(1, c.clientWidth || window.innerWidth);
         const cssH = Math.max(1, c.clientHeight || window.innerHeight);
-        const cw = Math.round(cssW * dpr);
-        const ch = Math.round(cssH * dpr);
+        const cw = Math.min(4096, Math.round(cssW * dpr));
+        const ch = Math.min(4096, Math.round(cssH * dpr));
         if (c.width !== cw || c.height !== ch) {
           c.width = cw;
           c.height = ch;
         }
         const ctx = c.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.setTransform(cw / cssW, 0, 0, ch / cssH, 0, 0);
         drawSceneEffect(ctx, cssW, cssH, 'OUTDOOR_SNOW', anim.phase);
       }
     } else if (state.screen === 'PLAYING' || state.screen === 'WORLD_MAP') {
       const c = document.getElementById('scene-effects-canvas');
       if (c && cam.baseW > 0 && cam.baseH > 0) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const cw = Math.round(cam.baseW * dpr);
-        const ch = Math.round(cam.baseH * dpr);
+        const dpr = getCrispPixelRatio(cam.scale);
+        const rawW = Math.round(cam.baseW * dpr);
+        const rawH = Math.round(cam.baseH * dpr);
+        const maxEdge = 4096;
+        const clampRatio = Math.min(1, maxEdge / Math.max(1, rawW, rawH));
+        const cw = Math.max(1, Math.round(rawW * clampRatio));
+        const ch = Math.max(1, Math.round(rawH * clampRatio));
         if (c.width !== cw || c.height !== ch) {
           c.width = cw;
           c.height = ch;
         }
         const ctx = c.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.setTransform(cw / cam.baseW, 0, 0, ch / cam.baseH, 0, 0);
 
         const meta = getActiveSceneMeta();
         const grocerySpinProgress = anim.grocerySpinStart ? Math.min(1, (ts - anim.grocerySpinStart) / 1150) : 0;
