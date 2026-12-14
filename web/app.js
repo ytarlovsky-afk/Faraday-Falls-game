@@ -10,11 +10,13 @@
   }
 
   const {
+    BOOK_CHAPTERS,
     CHOICES,
     GROCERY_AISLES,
     ITEMS,
     MUDROOM_ITEMS,
     MUDROOM_ZONES,
+    PUZZLE_DIRECTORY,
     ROOMS,
     WORLD_DISCOVERIES,
     WORLD_PINS,
@@ -22,6 +24,7 @@
   } = FW.data;
   const soundFx = FW.soundFx;
   const { drawSceneEffect } = FW.effects;
+  const { getShelfPropById, renderMercantileOverlayHtml } = FW;
   const {
     DISH_BY_ID,
     renderDishSvg,
@@ -181,16 +184,26 @@
   let mountedScreenMode = null; // 'TITLE' | 'FINALE' | 'STAGE'
   let lastSceneImageSrc = '';
   let lastExpressCarKey = '';
+  let lastMercantileKey = '';
+  let titleModal = null; // null | { type: 'BOOK_READER', chapterIndex: 0 } | { type: 'PUZZLE_HUB' }
 
   const anim = {
     phase: 0,
     trainPhase: 0,
     lastTs: 0,
     grocerySpinStart: 0,
+    grocerySpinPrevAisle: null,
+    grocerySpinDir: 1,
+    grocerySpinSeq: 0,
+    grocerySpinTimer: null,
     mudroomFloodStart: 0,
     flyingDish: null,
     steamPuff: null,
   };
+
+  function isWideDesktopViewport() {
+    return window.innerWidth >= 768 && window.innerWidth / Math.max(1, window.innerHeight) >= 1.08;
+  }
 
   const cam = {
     scale: 1,
@@ -200,15 +213,20 @@
     ty: 0,
     baseW: 1200,
     baseH: 675,
-    fitMode: 'fill', // 'fill' (immersive mobile pan) or 'fit' (full frame)
+    activeAspect: 16 / 9,
+    fitMode: isWideDesktopViewport() ? 'fit' : 'fill', // 'fit' (centered locked stage) or 'fill' (immersive portrait pan)
+    userChoseFitMode: false,
     pointers: new Map(),
     pointerStart: null,
+    pointerStartedOnInteractive: false,
     pinchStartDist: 0,
     pinchStartScale: 1,
     dragMoved: false,
     lastCenter: null,
     lastTapTs: 0,
     lastTapPos: null,
+    lastExpressCarHandledTs: 0,
+    resizeObserver: null,
   };
 
   let toastTimer = null;
@@ -293,34 +311,60 @@
     };
   }
 
+  function getStageViewportSize() {
+    const vp = document.getElementById('scene-viewport');
+    if (vp && vp.clientWidth > 0 && vp.clientHeight > 0) {
+      return { vw: vp.clientWidth, vh: vp.clientHeight };
+    }
+    return { vw: window.innerWidth, vh: window.innerHeight };
+  }
+
+  function applyStageFrame(aspect) {
+    const stageEl = document.getElementById('stage-screen');
+    if (!stageEl) return;
+    const safeAspect = Number.isFinite(aspect) && aspect > 0.3 && aspect < 4 ? aspect : 16 / 9;
+    cam.activeAspect = safeAspect;
+    stageEl.style.setProperty('--stage-aspect', `${safeAspect.toFixed(6)}`);
+    stageEl.style.setProperty('--stage-aspect-num', `${safeAspect.toFixed(6)}`);
+    // Lock the outer stage wrapper to the exact scene aspect ratio on wide desktop/tablet screens
+    // (or whenever the user explicitly chooses full-frame 'fit' mode on landscape viewports).
+    const shouldLockFrame = isWideDesktopViewport() || (cam.fitMode === 'fit' && window.innerWidth >= window.innerHeight);
+    stageEl.classList.toggle('is-locked-frame', shouldLockFrame);
+  }
+
   function computeSceneDimensions(aspect) {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const safeAspect = Number.isFinite(aspect) && aspect > 0.3 && aspect < 4 ? aspect : cam.activeAspect || 16 / 9;
+    applyStageFrame(safeAspect);
+    const { vw, vh } = getStageViewportSize();
     let w, h;
     if (cam.fitMode === 'fit') {
-      if (vw / vh > aspect) {
+      if (vw / vh > safeAspect) {
         h = vh;
-        w = h * aspect;
+        w = h * safeAspect;
       } else {
         w = vw;
-        h = w / aspect;
+        h = w / safeAspect;
       }
     } else {
-      if (vw / vh < aspect) {
+      if (vw / vh < safeAspect) {
         h = vh;
-        w = h * aspect;
+        w = h * safeAspect;
       } else {
         w = vw;
-        h = w / aspect;
+        h = w / safeAspect;
       }
     }
-    cam.baseW = Math.round(w);
-    cam.baseH = Math.round(h);
+    cam.baseW = Math.max(1, Math.round(w));
+    cam.baseH = Math.max(1, Math.round(h));
+  }
+
+  function isStagePannable() {
+    const { vw, vh } = getStageViewportSize();
+    return cam.baseW * cam.scale > vw + 1.5 || cam.baseH * cam.scale > vh + 1.5;
   }
 
   function clampCamera() {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const { vw, vh } = getStageViewportSize();
     const scaledW = cam.baseW * cam.scale;
     const scaledH = cam.baseH * cam.scale;
     const maxTx = Math.max(0, (scaledW - vw) / 2);
@@ -331,11 +375,15 @@
 
   function applyCameraTransform() {
     const worldEl = document.getElementById('scene-world');
+    const vp = document.getElementById('scene-viewport');
     if (!worldEl) return;
     clampCamera();
     worldEl.style.width = `${cam.baseW}px`;
     worldEl.style.height = `${cam.baseH}px`;
     worldEl.style.transform = `translate3d(${cam.tx}px, ${cam.ty}px, 0) scale(${cam.scale})`;
+    if (vp) {
+      vp.classList.toggle('is-pannable', isStagePannable());
+    }
   }
 
   function resetCamera(aspect) {
@@ -840,13 +888,74 @@
   }
 
   function selectGroceryAisle(aisleId) {
-    state.groceryAisle = aisleId;
-    anim.grocerySpinStart = performance.now();
-    soundFx.playChime();
     const aisle = GROCERY_AISLES.find((a) => a.id === aisleId);
-    state.storyTicker = `CLACK-WHIRRR! [${aisle.label}]: ${aisle.summary}`;
-    showToast(`Spinning to ${aisle.label}!`);
+    if (!aisle) return;
+    const prevId = state.groceryAisle || 'CEREAL';
+    const prevIdx = GROCERY_AISLES.findIndex((a) => a.id === prevId);
+    const nextIdx = GROCERY_AISLES.findIndex((a) => a.id === aisleId);
+
+    if (anim.grocerySpinTimer) {
+      clearTimeout(anim.grocerySpinTimer);
+      anim.grocerySpinTimer = null;
+    }
+
+    if (prevId !== aisleId) {
+      // Shortest angular direction around the 6-sector cylindrical drum
+      const diff = (nextIdx - prevIdx + GROCERY_AISLES.length) % GROCERY_AISLES.length;
+      anim.grocerySpinDir = diff <= 3 ? 1 : -1;
+      anim.grocerySpinPrevAisle = prevId;
+      anim.grocerySpinSeq += 1;
+      state.groceryAisle = aisleId;
+      anim.grocerySpinStart = performance.now();
+      if (typeof soundFx.playGearCarouselSpin === 'function') soundFx.playGearCarouselSpin();
+      else soundFx.playChime();
+      state.storyTicker = `CLACK-WHIRRR! [${aisle.label}]: ${aisle.summary}`;
+      showToast(`Rotating to ${aisle.label}…`);
+      anim.grocerySpinTimer = setTimeout(() => {
+        anim.grocerySpinPrevAisle = null;
+        anim.grocerySpinTimer = null;
+        render();
+      }, 1020);
+    } else {
+      anim.grocerySpinStart = performance.now();
+      soundFx.playChime();
+      state.storyTicker = `[${aisle.label}]: ${aisle.summary} Tap items on the shelf to inspect!`;
+      showToast(`${aisle.label} aisle is ready!`);
+    }
+
     persistState();
+    render();
+  }
+
+  function handleMercantilePropClick(propId) {
+    const prop = typeof getShelfPropById === 'function' ? getShelfPropById(propId) : null;
+    if (!prop) return;
+    if (prop.itemId && ITEMS[prop.itemId]) {
+      const item = ITEMS[prop.itemId];
+      if (state.inventory.includes(prop.itemId) || state.usedItems.includes(prop.itemId)) {
+        if (item.clueText) {
+          state.modal = { type: 'CLUE', payload: item };
+        } else {
+          showDialogue(prop.label, `You already tucked ${item.name} safely into your Coat Pocket!`);
+        }
+        soundFx.playChime();
+      } else {
+        state.inventory.push(prop.itemId);
+        soundFx.playVictory();
+        addJournal('Clockwork Mercantile', prop.title, item.clueText || prop.story);
+        showDialogue(
+          prop.title,
+          prop.story,
+          item.clueText ? { actionLabel: 'Read Clue Note', actionType: 'CLUE', actionPayload: prop.itemId } : {}
+        );
+        showToast(`Added ${item.shortName} to Coat Pocket!`);
+        persistState();
+      }
+      render();
+      return;
+    }
+    soundFx.playChime();
+    showDialogue(prop.title, prop.story);
     render();
   }
 
@@ -879,40 +988,178 @@
     renderStageScreen();
   }
 
+  function renderTitleModalHtml() {
+    if (!titleModal) return '';
+    if (titleModal.type === 'BOOK_READER') {
+      const chapters = Array.isArray(BOOK_CHAPTERS) && BOOK_CHAPTERS.length ? BOOK_CHAPTERS : [];
+      if (!chapters.length) return '';
+      const idx = Math.max(0, Math.min(chapters.length - 1, titleModal.chapterIndex || 0));
+      const ch = chapters[idx];
+      const roomTitle = ROOMS[ch.roomId]?.title || 'Faraday Falls';
+      return `
+        <div class="title-modal-backdrop" data-close-title-modal="backdrop" role="dialog" aria-modal="true" aria-label="Book Scenes Chapters 1 to 15 Reader">
+          <div class="winter-modal-sheet">
+            <div class="modal-header">
+              <div>
+                <h2 class="winter-modal-title">📖 Book Scenes — Chapters 1–15</h2>
+                <p class="winter-modal-sub">Browse every illustrated Faraday Falls chapter and step directly into the scene.</p>
+              </div>
+              <button type="button" class="winter-close-btn" data-close-title-modal="button" aria-label="Close Book Scenes">✕</button>
+            </div>
+            <div class="chapter-pill-strip" role="tablist" aria-label="Chapters 1 to 15">
+              ${chapters
+                .map(
+                  (c, i) => `
+                <button type="button" class="chapter-pill ${i === idx ? 'active' : ''}" data-chapter-idx="${i}" role="tab" aria-selected="${i === idx}">
+                  Ch ${c.num}
+                </button>`
+                )
+                .join('')}
+            </div>
+            <div class="chapter-reader-card">
+              <img class="chapter-reader-img" src="${ch.image}" alt="Chapter ${ch.num}: ${ch.title}" />
+              <div class="chapter-reader-body">
+                <div class="chapter-reader-badge">Chapter ${ch.num} • ${ch.tag}</div>
+                <h3 class="chapter-reader-heading">${ch.title}</h3>
+                <p class="chapter-reader-excerpt">${ch.excerpt}</p>
+              </div>
+            </div>
+            <div class="chapter-nav-row">
+              <button type="button" class="btn-secondary" data-chapter-nav="-1" ${idx === 0 ? 'disabled style="opacity:0.45;cursor:not-allowed"' : ''}>◀ Prev</button>
+              <button type="button" class="btn-primary" data-visit-chapter-room="${ch.roomId}">✨ Visit ${roomTitle} ▸</button>
+              <button type="button" class="btn-secondary" data-chapter-nav="1" ${idx === chapters.length - 1 ? 'disabled style="opacity:0.45;cursor:not-allowed"' : ''}>Next ▶</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (titleModal.type === 'PUZZLE_HUB') {
+      const puzzles = Array.isArray(PUZZLE_DIRECTORY) ? PUZZLE_DIRECTORY : [];
+      return `
+        <div class="title-modal-backdrop" data-close-title-modal="backdrop" role="dialog" aria-modal="true" aria-label="Cozy Puzzles Selector">
+          <div class="winter-modal-sheet">
+            <div class="modal-header">
+              <div>
+                <h2 class="winter-modal-title">🧩 Cozy Puzzles & Mini-Games</h2>
+                <p class="winter-modal-sub">Jump directly into any contraption, kitchen train rush, or rotating shop puzzle (${state.solvedPuzzles.length}/6 core puzzles solved).</p>
+              </div>
+              <button type="button" class="winter-close-btn" data-close-title-modal="button" aria-label="Close Cozy Puzzles">✕</button>
+            </div>
+            <div class="puzzle-hub-grid">
+              ${puzzles
+                .map((p) => {
+                  const isSolved = !p.isMiniGame && !p.isInteractive && state.solvedPuzzles.includes(p.id);
+                  let badge = isSolved ? '✓ Solved' : 'Play ▸';
+                  if (p.isMiniGame) {
+                    badge = state.express.highScore > 0 ? `🏆 Best ${state.express.highScore}` : 'Arcade ▸';
+                  } else if (p.isInteractive) {
+                    badge = 'Explore ▸';
+                  }
+                  return `
+                    <button type="button" class="puzzle-hub-card ${isSolved ? 'is-solved' : ''}" data-launch-puzzle="${p.id}">
+                      <div class="puzzle-hub-top">
+                        <span class="puzzle-hub-name">${p.icon} ${p.title}</span>
+                        <span class="puzzle-hub-status">${badge}</span>
+                      </div>
+                      <div class="puzzle-hub-loc">${p.location}</div>
+                      <div class="puzzle-hub-desc">${p.desc}</div>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+            <button type="button" class="btn-secondary" data-close-title-modal="button">Back to Title Screen</button>
+          </div>
+        </div>
+      `;
+    }
+    return '';
+  }
+
   function renderTitleScreen() {
     mountedScreenMode = 'TITLE';
     lastSceneImageSrc = '';
     lastExpressCarKey = '';
     const savedRoomTitle = ROOMS[state.roomId]?.title || 'Sterling Smart House';
     const unlockedCount = (state.unlockedBuildings || []).length;
+    const muted = soundFx.isMuted();
     appEl.innerHTML = `
       <div class="title-screen">
-        <img class="title-bg" src="${imgPath('img_scene_01_house_exterior.jpg')}" alt="Faraday Falls Sterling Smart House" />
-        <div class="title-scrim"></div>
         <canvas id="title-snow-canvas" class="title-canvas"></canvas>
-        <div class="title-header">
-          <div class="title-eyebrow">❄️ Mobile Web Edition</div>
-          <h1 class="title-logo">Faraday Falls</h1>
-          <p class="title-subtitle">A cozy winter Hidden Object & Puzzle Adventure—explore snowy shops, solve quirky smart-house contraptions, and run the Whistle-Stop toy trains right in your phone browser.</p>
-        </div>
-        <div class="title-card">
-          ${
-            hasExistingSave
-              ? `<div class="save-summary-pill">
-                   <div class="save-summary-top">💾 Saved: ${savedRoomTitle}</div>
-                   <div class="save-summary-meta">⚡ Quark ${state.quarkEnergy}% • 🏛️ ${unlockedCount} Unlocked • 🧩 ${state.solvedPuzzles.length}/6 Puzzles • 🏆 Express ${state.express.highScore}</div>
-                 </div>
-                 <button class="btn-primary" data-title="continue">▶ Continue</button>
-                 <div class="title-row">
-                   <button class="btn-secondary" data-title="new">✨ New Game</button>
-                   <button class="btn-accent-green" data-title="world">🗺️ Valley Map</button>
-                 </div>`
-              : `<button class="btn-primary" data-title="new">✨ New Game</button>
-                 <button class="btn-accent-green" data-title="world">🗺️ Explore Valley Map</button>`
-          }
-          <button class="btn-secondary" data-title="express">🚂 Quick Play: Whistle-Stop Express (Best: ${state.express.highScore})</button>
-          <p class="title-foot-note">Auto-saves progress locally • 1-finger drag to pan • Pinch or double-tap to zoom</p>
-        </div>
+        <header class="title-topbar">
+          <button type="button" class="title-eyebrow" data-title="book-reader" title="Open Chapters 1–15 Story Reader">
+            ❄️ Chapters 1–15 • Winter Mystery
+          </button>
+          <button type="button" class="title-mute-btn" data-action="mute" aria-label="${muted ? 'Unmute audio' : 'Mute audio'}" title="${muted ? 'Turn sound on' : 'Mute sound'}">
+            ${muted ? '🔇 Muted' : '🔊 Sound On'}
+          </button>
+        </header>
+
+        <main class="title-shell">
+          <button type="button" class="title-hero-frame" data-title="world" aria-label="Explore Faraday Falls Valley Town Map">
+            <img class="title-hero-img" src="${imgPath('img_world_faraday_map.jpg')}" alt="Illustrated snow-covered Faraday Falls valley town" />
+            <div class="title-hero-scrim"></div>
+            <div class="title-hero-overlay">
+              <div>
+                <h1 class="title-logo">Faraday Falls</h1>
+                <p class="title-tagline">A Cozy Winter Hidden-Object & Clockwork Mystery</p>
+              </div>
+              <span class="title-hero-chip">🗺️ Open Town Map ▸</span>
+            </div>
+          </button>
+
+          <div class="title-content-grid">
+            <section class="title-glass-panel" aria-label="Explore Faraday Falls features">
+              <p class="title-subtitle">
+                Step inside the snow-lit valley of Faraday Falls. Explore cozy clockwork shops, read all 15 illustrated story chapters, tame quirky smart-house contraptions, and serve dishes aboard the Whistle-Stop Express.
+              </p>
+              <div class="title-feature-grid">
+                <button type="button" class="feature-card-btn" data-title="world">
+                  <span class="feature-card-icon" aria-hidden="true">🏘️</span>
+                  <span class="feature-card-text">
+                    <span class="feature-card-title">Playable Town</span>
+                    <span class="feature-card-sub">Explore 13 snowy landmarks</span>
+                  </span>
+                </button>
+                <button type="button" class="feature-card-btn" data-title="book-reader">
+                  <span class="feature-card-icon" aria-hidden="true">📖</span>
+                  <span class="feature-card-text">
+                    <span class="feature-card-title">Book Scenes</span>
+                    <span class="feature-card-sub">Read Chapters 1–15</span>
+                  </span>
+                </button>
+                <button type="button" class="feature-card-btn" data-title="puzzle-hub">
+                  <span class="feature-card-icon" aria-hidden="true">🧩</span>
+                  <span class="feature-card-text">
+                    <span class="feature-card-title">Cozy Puzzles</span>
+                    <span class="feature-card-sub">${state.solvedPuzzles.length}/6 solved + trains</span>
+                  </span>
+                </button>
+              </div>
+            </section>
+
+            <section class="title-card" aria-label="Start or resume your adventure">
+              ${
+                hasExistingSave
+                  ? `<div class="save-summary-pill">
+                       <div class="save-summary-top">💾 Saved at ${savedRoomTitle}</div>
+                       <div class="save-summary-meta">⚡ Quark ${state.quarkEnergy}% • 🏛️ ${unlockedCount} Unlocked • 🧩 ${state.solvedPuzzles.length}/6 • 🏆 Best ${state.express.highScore}</div>
+                     </div>
+                     <button type="button" class="btn-primary" data-title="continue">▶ Continue Adventure</button>
+                     <div class="title-row">
+                       <button type="button" class="btn-secondary" data-title="new">✨ New Game</button>
+                       <button type="button" class="btn-accent-green" data-title="world">🗺️ Valley Map</button>
+                     </div>`
+                  : `<button type="button" class="btn-primary" data-title="new">✨ New Game</button>
+                     <button type="button" class="btn-accent-green" data-title="world">🗺️ Explore Valley Map</button>`
+              }
+              <button type="button" class="btn-secondary" data-title="express">🚂 Whistle-Stop Express (Best: ${state.express.highScore})</button>
+              <p class="title-foot-note">Progress saves automatically • Works seamlessly on phone & desktop</p>
+            </section>
+          </div>
+        </main>
+        ${renderTitleModalHtml()}
       </div>
     `;
   }
@@ -960,13 +1207,19 @@
     mountedScreenMode = 'STAGE';
     lastSceneImageSrc = '';
     lastExpressCarKey = '';
+    lastMercantileKey = '';
+    if (cam.resizeObserver) {
+      cam.resizeObserver.disconnect();
+      cam.resizeObserver = null;
+    }
     appEl.innerHTML = `
-      <div class="stage-screen">
+      <div id="stage-screen" class="stage-screen">
         <div id="scene-viewport" class="scene-viewport">
           <div id="scene-world" class="scene-world">
             <img id="scene-img" class="scene-img" alt="Faraday Falls scene" />
             <div id="scene-img-error" class="scene-img-error" style="display:none"></div>
             <canvas id="scene-effects-canvas" class="scene-effects-canvas"></canvas>
+            <div id="mercantile-mount" class="mercantile-mount"></div>
             <div id="hotspots-layer" class="hotspots-layer"></div>
             <div id="express-cars-layer" class="hotspots-layer"></div>
           </div>
@@ -985,6 +1238,12 @@
     if (imgEl && errEl) {
       imgEl.addEventListener('load', () => {
         errEl.style.display = 'none';
+        if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+          const naturalAspect = imgEl.naturalWidth / imgEl.naturalHeight;
+          computeSceneDimensions(naturalAspect);
+          applyCameraTransform();
+          if (state.express.isActive) updateExpressCarButtonPositions();
+        }
       });
       imgEl.addEventListener('error', () => {
         errEl.innerHTML = `
@@ -994,6 +1253,18 @@
         `;
         errEl.style.display = 'flex';
       });
+    }
+
+    const vp = document.getElementById('scene-viewport');
+    if (vp && typeof ResizeObserver !== 'undefined') {
+      cam.resizeObserver = new ResizeObserver(() => {
+        if (state.screen === 'PLAYING' || state.screen === 'WORLD_MAP') {
+          computeSceneDimensions(cam.activeAspect || getActiveSceneMeta().aspect);
+          applyCameraTransform();
+          if (state.express.isActive) updateExpressCarButtonPositions();
+        }
+      });
+      cam.resizeObserver.observe(vp);
     }
 
     bindViewportGestures();
@@ -1066,6 +1337,30 @@
       lastSceneImageSrc = meta.image;
       sceneImg.src = meta.image;
       sceneImg.alt = meta.title;
+    }
+
+    // 1b. Clockwork Mercantile Rotating Cylindrical Shelf Window, Live Chalkboard & Brass Register Controls
+    const mercMount = document.getElementById('mercantile-mount');
+    if (mercMount) {
+      const mercActive = !isMap && state.roomId === 'CLOCKWORK_MERCANTILE' && !state.viewingExterior;
+      if (mercActive && typeof renderMercantileOverlayHtml === 'function') {
+        const isSpinning = !!anim.grocerySpinPrevAisle && anim.grocerySpinPrevAisle !== state.groceryAisle;
+        const mercItemsKey = ['MERC_BOXTOP_TOKEN', 'MERC_PANTRY_TAG', 'MERC_VANILLA_VIAL', 'MERC_PEAR_JAR', 'MERC_TAFFY_BOX', 'MERC_GEAR_OIL']
+          .map((id) => (state.inventory.includes(id) || state.usedItems.includes(id) ? '1' : '0'))
+          .join('');
+        const key = `${state.groceryAisle}|${isSpinning ? anim.grocerySpinSeq : 'idle'}|${mercItemsKey}|${state.showHotspotLabels ? 1 : 0}`;
+        if (key !== lastMercantileKey) {
+          lastMercantileKey = key;
+          mercMount.innerHTML = renderMercantileOverlayHtml(state, {
+            isSpinning,
+            prevAisle: anim.grocerySpinPrevAisle,
+            direction: anim.grocerySpinDir,
+          });
+        }
+      } else if (lastMercantileKey !== '') {
+        lastMercantileKey = '';
+        mercMount.innerHTML = '';
+      }
     }
 
     // 2. Hotspots layer
@@ -1299,7 +1594,7 @@
       bottomDockHtml = `
         <div class="hud-bottom-bar">
           <div class="story-ticker">
-            <div class="story-ticker-text">🗺️ Faraday Falls Valley — Drag with 1 finger, pinch to zoom, or tap any glowing pin to visit!</div>
+            <div class="story-ticker-text">🗺️ Faraday Falls Valley — Click or tap any glowing pin to visit • Drag to pan • Scroll or pinch to zoom!</div>
             <button class="tray-cta-btn gold" style="min-height:34px;padding:4px 10px;font-size:11px" data-action="resume-room">Back to Room</button>
           </div>
         </div>
@@ -1432,59 +1727,41 @@
     });
   }
 
-  // ==================== POINTER PAN, PINCH & DOUBLE-TAP ZOOM ====================
+  function handleExpressCarInteraction(carId) {
+    const car = state.express.cars.find((c) => c.id === carId);
+    if (!car) return;
+    const aspect = cam.baseH > 0 ? cam.baseW / cam.baseH : 16 / 9;
+    const pose = getCarPose(car, state.express.cars, anim.trainPhase, aspect);
+    tapExpressCar(state.express, carId, pose, state, (fxType, nx, ny) => {
+      if (fxType === 'fly') anim.flyingDish = { startX: nx, startY: ny, startTs: performance.now() };
+      else anim.steamPuff = { x: nx, y: ny, startTs: performance.now() };
+    });
+    persistState();
+    render();
+  }
+
+  // ==================== POINTER PAN, PINCH, MOUSE WHEEL & DOUBLE-TAP ZOOM ====================
+  let globalPointerCleanupBound = false;
   function bindViewportGestures() {
     const vp = document.getElementById('scene-viewport');
     if (!vp) return;
     cam.pointers.clear();
 
-    vp.addEventListener('pointerdown', (e) => {
-      cam.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (cam.pointers.size === 1) {
-        cam.dragMoved = false;
-        cam.pointerStart = { x: e.clientX, y: e.clientY };
-        cam.lastCenter = { x: e.clientX, y: e.clientY };
-      } else if (cam.pointers.size === 2) {
-        cam.dragMoved = true;
-        const pts = [...cam.pointers.values()];
-        cam.pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        cam.pinchStartScale = cam.scale;
-        cam.lastCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-      }
-    });
-
-    vp.addEventListener('pointermove', (e) => {
-      if (!cam.pointers.has(e.pointerId)) return;
-      cam.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (cam.pointers.size === 1 && cam.lastCenter) {
-        if (cam.pointerStart && Math.hypot(e.clientX - cam.pointerStart.x, e.clientY - cam.pointerStart.y) > 12) {
-          cam.dragMoved = true;
-        }
-        if (cam.dragMoved) {
-          cam.tx += e.clientX - cam.lastCenter.x;
-          cam.ty += e.clientY - cam.lastCenter.y;
-          applyCameraTransform();
-        }
-        cam.lastCenter = { x: e.clientX, y: e.clientY };
-      } else if (cam.pointers.size === 2) {
-        cam.dragMoved = true;
-        const pts = [...cam.pointers.values()];
-        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        if (cam.pinchStartDist > 0) {
-          cam.scale = Math.max(cam.minScale, Math.min(cam.maxScale, cam.pinchStartScale * (dist / cam.pinchStartDist)));
-        }
-        const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-        if (cam.lastCenter) {
-          cam.tx += center.x - cam.lastCenter.x;
-          cam.ty += center.y - cam.lastCenter.y;
-        }
-        cam.lastCenter = center;
-        applyCameraTransform();
-      }
-    });
+    const clearDraggingUi = () => {
+      const activeVp = document.getElementById('scene-viewport');
+      if (activeVp) activeVp.classList.remove('is-dragging');
+    };
 
     const endPointer = (e) => {
-      const wasTap = cam.pointers.size === 1 && !cam.dragMoved && !e.target.closest('button');
+      if (!cam.pointers.has(e.pointerId)) return;
+      const activeVp = document.getElementById('scene-viewport');
+      const wasTap =
+        cam.pointers.size === 1 &&
+        !cam.dragMoved &&
+        !cam.pointerStartedOnInteractive &&
+        activeVp &&
+        activeVp.contains(e.target);
+
       cam.pointers.delete(e.pointerId);
       if (cam.pointers.size === 1) {
         const [rem] = cam.pointers.values();
@@ -1492,6 +1769,15 @@
       } else if (cam.pointers.size === 0) {
         cam.lastCenter = null;
         cam.pointerStart = null;
+        cam.pointerStartedOnInteractive = false;
+        clearDraggingUi();
+        if (cam.dragMoved) {
+          // Allow the immediately following synthetic click (if any) to see dragMoved=true,
+          // then reset so future clicks are never accidentally swallowed.
+          setTimeout(() => {
+            cam.dragMoved = false;
+          }, 0);
+        }
         if (wasTap) {
           const now = performance.now();
           if (
@@ -1514,16 +1800,131 @@
         }
       }
     };
-    vp.addEventListener('pointerup', endPointer);
-    vp.addEventListener('pointercancel', endPointer);
+
+    if (!globalPointerCleanupBound) {
+      globalPointerCleanupBound = true;
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+      window.addEventListener('blur', () => {
+        cam.pointers.clear();
+        cam.lastCenter = null;
+        cam.pointerStart = null;
+        cam.pointerStartedOnInteractive = false;
+        cam.dragMoved = false;
+        clearDraggingUi();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (state.modal) {
+            state.modal = null;
+            render();
+          } else if (state.dialogue) {
+            state.dialogue = null;
+            render();
+          }
+        }
+      });
+    }
+
+    vp.addEventListener('pointerdown', (e) => {
+      // Ignore right-click / middle-click on desktop mice
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+      // Moving Whistle-Stop Express train cars are handled immediately on pointerdown
+      // so moving sprites never shift away between mousedown and mouseup or get swallowed by pan drag!
+      const expressCarBtn = e.target.closest('[data-express-car]');
+      if (expressCarBtn && state.express.isActive) {
+        e.preventDefault();
+        e.stopPropagation();
+        cam.dragMoved = false;
+        cam.lastExpressCarHandledTs = performance.now();
+        handleExpressCarInteraction(expressCarBtn.dataset.expressCar);
+        return;
+      }
+
+      const startedInteractive = !!e.target.closest('button');
+      cam.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+      if (cam.pointers.size === 1) {
+        cam.dragMoved = false;
+        cam.pointerStartedOnInteractive = startedInteractive;
+        cam.pointerStart = { x: e.clientX, y: e.clientY, type: e.pointerType };
+        cam.lastCenter = { x: e.clientX, y: e.clientY };
+      } else if (cam.pointers.size === 2) {
+        cam.dragMoved = true;
+        cam.pointerStartedOnInteractive = false;
+        const pts = [...cam.pointers.values()];
+        cam.pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        cam.pinchStartScale = cam.scale;
+        cam.lastCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      }
+    });
+
+    vp.addEventListener('pointermove', (e) => {
+      if (!cam.pointers.has(e.pointerId)) return;
+      cam.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+      if (cam.pointers.size === 1 && cam.lastCenter) {
+        // Only engage drag-panning when the stage actually overflows the viewport
+        // so clicking pins/hotspots on a full-frame desktop stage never gets swallowed!
+        if (!isStagePannable()) {
+          cam.lastCenter = { x: e.clientX, y: e.clientY };
+          return;
+        }
+        const baseThreshold = e.pointerType === 'mouse' ? 9 : 12;
+        const threshold = cam.pointerStartedOnInteractive ? baseThreshold + 5 : baseThreshold;
+        if (
+          !cam.dragMoved &&
+          cam.pointerStart &&
+          Math.hypot(e.clientX - cam.pointerStart.x, e.clientY - cam.pointerStart.y) > threshold
+        ) {
+          cam.dragMoved = true;
+          vp.classList.add('is-dragging');
+        }
+        if (cam.dragMoved) {
+          cam.tx += e.clientX - cam.lastCenter.x;
+          cam.ty += e.clientY - cam.lastCenter.y;
+          applyCameraTransform();
+        }
+        cam.lastCenter = { x: e.clientX, y: e.clientY };
+      } else if (cam.pointers.size === 2) {
+        cam.dragMoved = true;
+        vp.classList.add('is-dragging');
+        const pts = [...cam.pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (cam.pinchStartDist > 0) {
+          cam.scale = Math.max(cam.minScale, Math.min(cam.maxScale, cam.pinchStartScale * (dist / cam.pinchStartDist)));
+        }
+        const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        if (cam.lastCenter) {
+          cam.tx += center.x - cam.lastCenter.x;
+          cam.ty += center.y - cam.lastCenter.y;
+        }
+        cam.lastCenter = center;
+        applyCameraTransform();
+      }
+    });
 
     vp.addEventListener(
       'wheel',
       (e) => {
         e.preventDefault();
+        const rect = vp.getBoundingClientRect();
+        const cx = e.clientX - (rect.left + rect.width / 2);
+        const cy = e.clientY - (rect.top + rect.height / 2);
+        const prevScale = cam.scale;
         const factor = e.deltaY < 0 ? 1.12 : 0.9;
-        cam.scale = Math.max(cam.minScale, Math.min(cam.maxScale, cam.scale * factor));
-        applyCameraTransform();
+        const nextScale = Math.max(cam.minScale, Math.min(cam.maxScale, prevScale * factor));
+        if (nextScale !== prevScale) {
+          const ratio = nextScale / prevScale;
+          cam.tx = cx - (cx - cam.tx) * ratio;
+          cam.ty = cy - (cy - cam.ty) * ratio;
+          cam.scale = nextScale;
+          if (cam.scale <= 1.01) {
+            cam.scale = 1;
+            cam.tx = 0;
+            cam.ty = 0;
+          }
+          applyCameraTransform();
+        }
       },
       { passive: false }
     );
@@ -1531,31 +1932,105 @@
 
   // ==================== GLOBAL CLICK DELEGATION ====================
   appEl.addEventListener('click', (e) => {
-    const target = e.target.closest('button, [data-backdrop], [data-action]');
+    const target = e.target.closest('button, [data-backdrop], [data-action], [data-close-title-modal]');
     if (!target) return;
 
     if (
       cam.dragMoved &&
-      (target.dataset.hotspot || target.dataset.worldPin || target.dataset.worldSpot || target.dataset.expressCar)
+      (target.dataset.hotspot ||
+        target.dataset.worldPin ||
+        target.dataset.worldSpot ||
+        target.dataset.expressCar ||
+        target.dataset.mercProp ||
+        target.dataset.aisle)
     ) {
       cam.dragMoved = false;
+      return;
+    }
+
+    if (target.dataset.closeTitleModal) {
+      if (target.dataset.closeTitleModal === 'backdrop' && e.target !== target) return;
+      titleModal = null;
+      soundFx.playChime();
+      render();
+      return;
+    }
+
+    if (target.dataset.chapterIdx !== undefined) {
+      const nextIdx = parseInt(target.dataset.chapterIdx, 10);
+      if (!Number.isNaN(nextIdx)) {
+        titleModal = { type: 'BOOK_READER', chapterIndex: nextIdx };
+        soundFx.playChime();
+        render();
+      }
+      return;
+    }
+
+    if (target.dataset.chapterNav !== undefined && titleModal?.type === 'BOOK_READER') {
+      const delta = parseInt(target.dataset.chapterNav, 10) || 0;
+      const total = (BOOK_CHAPTERS || []).length;
+      const nextIdx = Math.max(0, Math.min(total - 1, (titleModal.chapterIndex || 0) + delta));
+      titleModal = { type: 'BOOK_READER', chapterIndex: nextIdx };
+      soundFx.playChime();
+      render();
+      return;
+    }
+
+    if (target.dataset.visitChapterRoom) {
+      const roomId = target.dataset.visitChapterRoom;
+      titleModal = null;
+      soundFx.playChime();
+      goToRoom(roomId, { showExterior: false });
+      return;
+    }
+
+    if (target.dataset.launchPuzzle) {
+      const entry = (PUZZLE_DIRECTORY || []).find((p) => p.id === target.dataset.launchPuzzle);
+      if (entry) {
+        const modalPuzzles = new Set([
+          'SMART_HOUSE_PANEL',
+          'OVEN_DIAL_LOCK',
+          'TRAIN_CHIMES',
+          'BEDROCK_SWITCHBOARD',
+          'RESONANT_RINGS',
+        ]);
+        titleModal = null;
+        soundFx.playChime();
+        goToRoom(entry.roomId, { showExterior: false });
+        if (entry.isMiniGame) {
+          openWhistleStopMiniGame();
+        } else if (modalPuzzles.has(entry.id)) {
+          state.modal = { type: 'PUZZLE', payload: entry.id };
+          render();
+        }
+      }
       return;
     }
 
     if (target.dataset.title) {
       soundFx.playChime();
       if (target.dataset.title === 'new') {
+        titleModal = null;
         const best = state.express.highScore;
         state = createFreshState();
         state.express.highScore = best;
         goToRoom('EXTERIOR');
       } else if (target.dataset.title === 'continue') {
+        titleModal = null;
         goToRoom(state.roomId, { showExterior: state.viewingExterior });
       } else if (target.dataset.title === 'world') {
+        titleModal = null;
         openWorldMap();
       } else if (target.dataset.title === 'express') {
+        titleModal = null;
         goToRoom('GRAVY_TRAIN', { showExterior: false });
         openWhistleStopMiniGame();
+      } else if (target.dataset.title === 'book-reader') {
+        titleModal = { type: 'BOOK_READER', chapterIndex: 0 };
+        render();
+      } else if (target.dataset.title === 'puzzle-hub') {
+        titleModal = { type: 'PUZZLE_HUB' };
+        render();
       }
       return;
     }
@@ -1564,6 +2039,7 @@
       if (target.dataset.finale === 'map') openWorldMap();
       else {
         state.screen = 'TITLE';
+        titleModal = null;
         render();
       }
       return;
@@ -1593,17 +2069,9 @@
     }
 
     if (target.dataset.expressCar) {
-      const carId = target.dataset.expressCar;
-      const car = state.express.cars.find((c) => c.id === carId);
-      if (!car) return;
-      const aspect = cam.baseH > 0 ? cam.baseW / cam.baseH : 16 / 9;
-      const pose = getCarPose(car, state.express.cars, anim.trainPhase, aspect);
-      tapExpressCar(state.express, carId, pose, state, (fxType, nx, ny) => {
-        if (fxType === 'fly') anim.flyingDish = { startX: nx, startY: ny, startTs: performance.now() };
-        else anim.steamPuff = { x: nx, y: ny, startTs: performance.now() };
-      });
-      persistState();
-      render();
+      // Skip if already handled immediately on pointerdown (keeps keyboard Enter/Space working too!)
+      if (performance.now() - cam.lastExpressCarHandledTs < 350) return;
+      handleExpressCarInteraction(target.dataset.expressCar);
       return;
     }
 
@@ -1649,6 +2117,10 @@
       soundFx.playChime();
       render();
       resetCamera(getActiveSceneMeta().aspect);
+      return;
+    }
+    if (target.dataset.mercProp) {
+      handleMercantilePropClick(target.dataset.mercProp);
       return;
     }
     if (target.dataset.aisle) {
@@ -1763,8 +2235,9 @@
       soundFx.playChime();
       render();
     } else if (action === 'fit-toggle') {
+      cam.userChoseFitMode = true;
       cam.fitMode = cam.fitMode === 'fill' ? 'fit' : 'fill';
-      resetCamera(getActiveSceneMeta().aspect);
+      resetCamera(cam.activeAspect || getActiveSceneMeta().aspect);
       render();
     } else if (action === 'mute') {
       soundFx.toggleMute();
@@ -1807,15 +2280,17 @@
       const c = document.getElementById('title-snow-canvas');
       if (c) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const cw = Math.round(window.innerWidth * dpr);
-        const ch = Math.round(window.innerHeight * dpr);
+        const cssW = Math.max(1, c.clientWidth || window.innerWidth);
+        const cssH = Math.max(1, c.clientHeight || window.innerHeight);
+        const cw = Math.round(cssW * dpr);
+        const ch = Math.round(cssH * dpr);
         if (c.width !== cw || c.height !== ch) {
           c.width = cw;
           c.height = ch;
         }
         const ctx = c.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawSceneEffect(ctx, window.innerWidth, window.innerHeight, 'OUTDOOR_SNOW', anim.phase);
+        drawSceneEffect(ctx, cssW, cssH, 'OUTDOOR_SNOW', anim.phase);
       }
     } else if (state.screen === 'PLAYING' || state.screen === 'WORLD_MAP') {
       const c = document.getElementById('scene-effects-canvas');
@@ -1831,7 +2306,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
         const meta = getActiveSceneMeta();
-        const grocerySpinProgress = anim.grocerySpinStart ? Math.min(1, (ts - anim.grocerySpinStart) / 2000) : 0;
+        const grocerySpinProgress = anim.grocerySpinStart ? Math.min(1, (ts - anim.grocerySpinStart) / 1150) : 0;
         if (grocerySpinProgress >= 1) anim.grocerySpinStart = 0;
 
         const mudroomFloodProgress = anim.mudroomFloodStart ? Math.min(1, (ts - anim.mudroomFloodStart) / 2500) : 0;
@@ -1870,9 +2345,27 @@
     requestAnimationFrame(tick);
   }
 
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (state.screen === 'TITLE' && titleModal) {
+        titleModal = null;
+        render();
+      } else if (state.modal) {
+        state.modal = null;
+        render();
+      } else if (state.dialogue) {
+        state.dialogue = null;
+        render();
+      }
+    }
+  });
+
   window.addEventListener('resize', () => {
+    if (!cam.userChoseFitMode) {
+      cam.fitMode = isWideDesktopViewport() ? 'fit' : 'fill';
+    }
     if (state.screen === 'PLAYING' || state.screen === 'WORLD_MAP') {
-      resetCamera(getActiveSceneMeta().aspect);
+      resetCamera(cam.activeAspect || getActiveSceneMeta().aspect);
     }
   });
 

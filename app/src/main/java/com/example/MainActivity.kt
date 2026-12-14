@@ -137,10 +137,17 @@ fun FaradayFallsApp(
                 savedRoomTitle = uiState.currentRoom.title,
                 quarkEnergy = uiState.quarkEnergy,
                 solvedPuzzlesCount = uiState.solvedPuzzles.size,
+                solvedPuzzles = uiState.solvedPuzzles,
                 expressHighScore = uiState.whistleStopExpress.highScore,
                 onExploreWorld = { viewModel.openPlayableWorld() },
                 onStartNew = { viewModel.startNewAdventure() },
                 onContinue = { viewModel.resumeAdventure() },
+                onJumpToRoom = { roomId -> viewModel.travelToRoom(roomId, startAtExterior = false) },
+                onOpenPuzzle = { roomId, puzzleType -> viewModel.openPuzzleFromTitle(roomId, puzzleType) },
+                onQuickPlayExpress = {
+                    viewModel.travelToRoom(com.example.model.RoomId.GRAVY_TRAIN, startAtExterior = false)
+                    viewModel.openWhistleStopExpress(resetOrder = false)
+                },
                 onToggleOrientation = toggleOrientation
             )
 

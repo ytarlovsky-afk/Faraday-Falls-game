@@ -88,6 +88,58 @@
       description:
         "A festive crimson-ribboned charm from Tom's Apothecary & Mabel's General Store, blending Faraday Falls' two-rock herbal wonder with holiday cheer.",
     },
+    MERC_BOXTOP_TOKEN: {
+      id: 'MERC_BOXTOP_TOKEN',
+      name: 'Golden Cereal Box-Top',
+      shortName: 'Box-Top',
+      emoji: '🥣',
+      description:
+        "A gleaming 1954 Starry Cornflakes prize token tucked behind Mabel's oat canisters, stamped with a tiny brass gear emblem.",
+      clueText:
+        "Mabel's Rotating Aisle Ledger:\n• Cereal — Top Prize Box-Top\n• Dry Goods — Jasper's Pantry Tag\n• Baking — Madagascar Vanilla\n• Canned — Spiced Pear Preserve\n• Snacks — Taffy Keepsake\n• Household — Brass Gear Oil",
+    },
+    MERC_PANTRY_TAG: {
+      id: 'MERC_PANTRY_TAG',
+      name: "Jasper's Pantry Gear Tag",
+      shortName: 'Gear Tag',
+      emoji: '🏷️',
+      description:
+        "A stamped copper tag tucked beside the apothecary lentil jars noting the exact gear ratio for Faraday Falls' famous rotating grocery drum.",
+      clueText:
+        "Jasper's Clockwork Calibration Note:\n\"Every 60° turn brings a fresh pantry sector forward—keep the top brass pinion oiled and the turntable hums like a pocket watch!\"",
+    },
+    MERC_VANILLA_VIAL: {
+      id: 'MERC_VANILLA_VIAL',
+      name: 'Alpine Vanilla Extract',
+      shortName: 'Vanilla',
+      emoji: '🧴',
+      description:
+        "A dark amber apothecary bottle of Tilly's favorite winter vanilla bean extract—smells like fresh snowfall and cinnamon pastry!",
+    },
+    MERC_PEAR_JAR: {
+      id: 'MERC_PEAR_JAR',
+      name: 'Spiced Pear Preserve',
+      shortName: 'Spiced Pears',
+      emoji: '🍐',
+      description:
+        "A sealed glass jar of golden orchard pears simmered with clove and star anise—labeled 'Reserve for Sterling Family Welcome Basket!'",
+    },
+    MERC_TAFFY_BOX: {
+      id: 'MERC_TAFFY_BOX',
+      name: 'Winter Taffy Keepsake',
+      shortName: 'Taffy Box',
+      emoji: '🍬',
+      description:
+        "A striped peppermint-and-maple taffy tin hidden behind the pretzel barrel—Zoey and Finn would definitely call this 'critical fuel for science.'",
+    },
+    MERC_GEAR_OIL: {
+      id: 'MERC_GEAR_OIL',
+      name: 'Brass Clockwork Oil',
+      shortName: 'Gear Oil',
+      emoji: '🛢️',
+      description:
+        "A miniature spouted brass oiler from the Household shelf—keeps lanterns, hinges, and overhead mercantile gears turning without a squeak!",
+    },
   };
 
   const MUDROOM_ZONES = {
@@ -367,12 +419,11 @@
           { id: 'ext_merc_gears', label: 'Brass Clockwork Window', x: 0.28, y: 0.58, w: 0.20, h: 0.34, kind: 'LORE', title: "Jasper's Window Clockwork", story: 'Slowly turning brass cogs tick serenely behind frosted glass—hinting at the motorized carousel shelves humming inside!' },
         ],
       },
-      introStory: "Welcome to Mabel & Jasper's General Grocery! Tap any Aisle Control button above (or tap the brass carousel!) to spin the rotating overhead gears and summon groceries!",
+      introStory: "Welcome to Mabel & Jasper's General Grocery! Click any category button above or on the brass Aisle Control register to spin the rotating cylindrical shelves, then inspect items on each shelf!",
       nextRoomId: 'MAIN_STREET', exitLabel: 'Step Out to Downtown',
       hotspots: [
-        { id: 'merc_carousel', label: 'Spin Rotating Aisle', x: 0.62, y: 0.46, w: 0.34, h: 0.52, kind: 'MERCANTILE_SPIN' },
-        { id: 'merc_produce', label: 'Timber Produce Island', x: 0.30, y: 0.72, w: 0.32, h: 0.34, kind: 'LORE', title: "Mabel's Harvest Island", story: 'Heaped crates of russet potatoes, crisp carrots, golden onions, and sunflowers anchor the heart of the mercantile.' },
-        { id: 'merc_dry', label: 'Hardware & Wool Sweaters', x: 0.14, y: 0.44, w: 0.24, h: 0.42, kind: 'LORE', title: 'Provisions & Knitwear', story: 'Cozy Fair Isle sweaters, iron lanterns, hand tools, and mason jars line the warm oak wall.' },
+        { id: 'merc_produce', label: 'Timber Produce Island', x: 0.30, y: 0.72, w: 0.30, h: 0.32, kind: 'LORE', title: "Mabel's Harvest Island", story: 'Heaped crates of russet potatoes, crisp carrots, golden onions, and sunflowers anchor the heart of the mercantile.' },
+        { id: 'merc_dry', label: 'Hardware & Wool Sweaters', x: 0.14, y: 0.44, w: 0.22, h: 0.42, kind: 'LORE', title: 'Provisions & Knitwear', story: 'Cozy Fair Isle sweaters, iron lanterns, hand tools, and mason jars line the warm oak wall.' },
       ],
     },
     LITTLE_SPROUTS_DEPOT: {
@@ -425,12 +476,221 @@
     },
   };
 
+  const BOOK_CHAPTERS = [
+    {
+      num: 1,
+      title: 'The Twin-Turret House',
+      roomId: 'EXTERIOR',
+      tag: 'Sterling Smart House',
+      image: imgPath('img_scene_01_house_exterior.jpg'),
+      excerpt:
+        'Snow drifted lazily past the twin slate turrets of the Sterling house as Lyra stepped out of the car. The nervous realtor shoved a tattered lab notebook into her hands like an unexploded firework, wished them luck with "The Benevolent Overlord," and drove off before the porch lights even finished dimming.',
+    },
+    {
+      num: 2,
+      title: 'Welcome Home, Overlord',
+      roomId: 'PORCH',
+      tag: 'Front Porch',
+      image: imgPath('img_scene_02_porch_open_door.jpg'),
+      excerpt:
+        'Warm lantern glow spilled across the blue clapboard siding while the smart-home keypad blinked a cheerful sapphire hello. Behind the stained-glass door waited a house with opinions about boots, thermostats, and exactly when dinner ought to vanish.',
+    },
+    {
+      num: 3,
+      title: 'The Great Mudroom Wash',
+      roomId: 'MUDROOM',
+      tag: 'Mudroom Console',
+      image: imgPath('img_scene_04_mudroom_clean.jpg'),
+      excerpt:
+        'The moment Finn dropped his muddy sneakers on the tiled floor sensor, the smart mudroom sprang to life with a dramatic hiss and cascade of warm rinse water. Only sorting every parka, mitten, scarf, and boot into its cubby convinced the brass SYSTEM START console to unlock the house.',
+    },
+    {
+      num: 4,
+      title: 'Buttons, Hearth & Pantry',
+      roomId: 'SMART_HOUSE',
+      tag: 'Smart House Interior',
+      image: imgPath('img_room_smart_house_great_room.jpg'),
+      excerpt:
+        '"Don\'t worry, Mom—I\'ll test every switch! For science!" Zoey bounced onto the sectional as the Stealth TV glided down, the Instant Hearth crackled, and the motorized kitchen pantry spun a gleaming brass override key right past their noses.',
+    },
+    {
+      num: 5,
+      title: 'The 25-Foot Secret Tunnel',
+      roomId: 'KIDS_WING',
+      tag: "Kids' Wing",
+      image: imgPath('img_room_kids_ayla_aurora.jpg'),
+      excerpt:
+        'Hidden beside Finn\'s glowing Aurora Lab and Zoey\'s Starry Nest ran a fairy-lit cedar tunnel winding twenty-five feet straight into the ocean-blue bathroom—complete with a bubble tub that never quite knew when to stop.',
+    },
+    {
+      num: 6,
+      title: 'Turret Window Over the Valley',
+      roomId: 'MASTER_SUITE',
+      tag: 'Master Suite',
+      image: imgPath('img_room_master_suite.jpg'),
+      excerpt:
+        'From the upstairs bay window, all of Faraday Falls sparkled like a snow globe under twilight pine trees. A quiet chime drifted across the frosty valley, beckoning Lyra toward the bakery lights on Main Street.',
+    },
+    {
+      num: 7,
+      title: 'Fluff in the Snowbank',
+      roomId: 'RISING_SPOON',
+      tag: 'The Rising Spoon',
+      image: imgPath('img_ext_rising_spoon.jpg'),
+      excerpt:
+        'Half-buried in a powdery snowbank beside Tilly\'s bakery door sat a shivering, pocket-sized puffball with luminous sapphire eyes. One dab of warm honey perked Fluff right up—and tucked safely into Lyra\'s coat pocket, he purred like a tiny dynamo.',
+    },
+    {
+      num: 8,
+      title: "Frank's Opinionated Oven",
+      roomId: 'RISING_SPOON',
+      tag: 'Bakery Puzzle',
+      image: imgPath('img_room_rising_spoon.jpg'),
+      excerpt:
+        'Inside The Rising Spoon, cinnamon steam curled past Tilly\'s chalkboard menu while Frank\'s brass-dialed steampunk oven grumbled in protest. Aligning Snowflake, Candy Cane, Cinnamon Swirl, and Golden Star coaxed out the fluffiest winter pastries in town.',
+    },
+    {
+      num: 9,
+      title: 'All Aboard the Gravy Train',
+      roomId: 'GRAVY_TRAIN',
+      tag: 'Whistle-Stop World Kitchen',
+      image: imgPath('img_room_gravy_train.jpg'),
+      excerpt:
+        'Miniature steam locomotives chugged around glowing dioramas of México, Italia, Paris, China, and an Irish Pub deck—delivering piping-hot cloches right to the booths while empty return flatcars whisked dishes back into the kitchen tunnels.',
+    },
+    {
+      num: 10,
+      title: 'The Rotating Aisle System',
+      roomId: 'CLOCKWORK_MERCANTILE',
+      tag: 'Clockwork Mercantile',
+      image: imgPath('img_room_clockwork_mercantile.jpg'),
+      excerpt:
+        'Mabel and Jasper\'s General Grocery smelled of fresh potatoes, wool sweaters, and brass oil. Press a button on the sloped Aisle Control register, and overhead clockwork gears whirred to spin Cereal, Dry Goods, Baking, Canned, Snacks, and Household right into the archway.',
+    },
+    {
+      num: 11,
+      title: "Tom's Two-Rock Apothecary",
+      roomId: 'APOTHECARY',
+      tag: 'Faraday Apothecary',
+      image: imgPath('img_room_apothecary_cellar.jpg'),
+      excerpt:
+        'Beneath hanging lavender bundles and a bubbling violet alembic, Tom ground mountain minerals for a soothing two-rock salve. When Fluff peeked from Lyra\'s pocket, the Upper Ridge crystals on the far shelf flared bright sapphire in answer.',
+    },
+    {
+      num: 12,
+      title: 'Under the Canopy Tree',
+      roomId: 'LITTLE_SPROUTS_DEPOT',
+      tag: 'Little Sprouts Depot',
+      image: imgPath('img_room_little_sprouts_depot.jpg'),
+      excerpt:
+        'Giant indoor boughs arched over four cozy storybook cottages, a trickling stone sensory garden, a rainbow music wall, and a mountain wooden train table modeled lovingly after Walt and Sylvie\'s railway.',
+    },
+    {
+      num: 13,
+      title: 'Twilight on Sledding Hill',
+      roomId: 'SLEDDING_HILL',
+      tag: 'Sterling Sledding Hill',
+      image: imgPath('img_room_sledding_hill.jpg'),
+      excerpt:
+        'Twin wooden runner tracks curved past the fairy-lit back porch down toward the frozen alpine lake. Zoey launched first with a triumphant laugh while Finn sketched trajectory angles in the snow.',
+    },
+    {
+      num: 14,
+      title: 'The Battery Bedrock Vein',
+      roomId: 'SECRET_LAB',
+      tag: 'Secret Basement Lab',
+      image: imgPath('img_room_secret_basement_lab.jpg'),
+      excerpt:
+        'Down behind the workbench pulsed a subterranean crystal vein humming at the exact harmonic frequency of Fluff\'s purr. Wiring Finn\'s copper lead into the bedrock switchboard steadied the whole valley\'s quirky power grid.',
+    },
+    {
+      num: 15,
+      title: 'Faraday Falls Aglow',
+      roomId: 'MAIN_STREET',
+      tag: 'Main Street Finale',
+      image: imgPath('img_room_main_street_faraday.jpg'),
+      excerpt:
+        'Snowflakes danced around the Grand Holiday Tree as neighbors gathered from every shop on Main Street. Turning the three brass resonant rings lit the entire town in steady golden radiance—home at last in Faraday Falls.',
+    },
+  ];
+
+  const PUZZLE_DIRECTORY = [
+    {
+      id: 'MUDROOM_SYSTEM',
+      title: 'Mudroom Smart-Sort',
+      roomId: 'MUDROOM',
+      location: 'Sterling Mudroom',
+      icon: '🧥',
+      desc: 'Collect winter gear, sort coats, mittens & boots into smart cubbies, and trigger SYSTEM START.',
+    },
+    {
+      id: 'SMART_HOUSE_PANEL',
+      title: 'Overlord Control Panel',
+      roomId: 'SMART_HOUSE',
+      location: 'Sterling Smart House',
+      icon: '🎛️',
+      desc: 'Unlock the dining nook panel with the brass key and enter the safe 4-step house reset.',
+    },
+    {
+      id: 'OVEN_DIAL_LOCK',
+      title: 'Steampunk Oven Dials',
+      roomId: 'RISING_SPOON',
+      location: 'The Rising Spoon',
+      icon: '🥐',
+      desc: "Rescue Fluff, follow Tilly's recipe note, and calibrate Frank's 4 brass oven symbols.",
+    },
+    {
+      id: 'TRAIN_CHIMES',
+      title: 'Gravy Train 4-Chime',
+      roomId: 'GRAVY_TRAIN',
+      location: 'Whistle-Stop Kitchen',
+      icon: '🔔',
+      desc: "Match Sylvie's 4-bell dispatch melody so Walt's miniature locomotives stay on schedule.",
+    },
+    {
+      id: 'WHISTLE_STOP_EXPRESS',
+      title: 'Whistle-Stop Express Arcade',
+      roomId: 'GRAVY_TRAIN',
+      location: 'Moving Toy Trains',
+      icon: '🚂',
+      isMiniGame: true,
+      desc: 'Serve progressive Mexican, Irish Pub, Italian, Parisian & Chinese orders and load empty plates!',
+    },
+    {
+      id: 'MERCANTILE_CAROUSEL',
+      title: 'Rotating Aisle System',
+      roomId: 'CLOCKWORK_MERCANTILE',
+      location: 'Clockwork Mercantile',
+      icon: '⚙️',
+      isInteractive: true,
+      desc: "Spin Jasper's 6-sector cylindrical grocery carousel and discover hidden Coat Pocket treasures.",
+    },
+    {
+      id: 'BEDROCK_SWITCHBOARD',
+      title: 'Bedrock Switchboard',
+      roomId: 'SECRET_LAB',
+      location: 'Secret Basement Lab',
+      icon: '⚡',
+      desc: "Balance all 6 glowing circuit bulbs on Finn's underground Battery Bedrock panel.",
+    },
+    {
+      id: 'RESONANT_RINGS',
+      title: 'Grand Tree Resonant Rings',
+      roomId: 'MAIN_STREET',
+      location: 'Main Street Square',
+      icon: '⭐',
+      desc: 'Align the three brass harmonic rings to illuminate the Faraday Falls Holiday Tree!',
+    },
+  ];
+
   FW.data = {
     imgPath,
     ITEMS,
     MUDROOM_ZONES,
     MUDROOM_ITEMS,
     GROCERY_AISLES,
+    BOOK_CHAPTERS,
+    PUZZLE_DIRECTORY,
     CHOICES,
     WORLD_PINS,
     WORLD_DISCOVERIES,

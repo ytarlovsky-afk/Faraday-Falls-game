@@ -609,32 +609,78 @@
       drawSnowInPolygons(ctx, w, h, phase, MASKS.groceryWindows, 9);
       const spinProg = extras.grocerySpinProgress ?? 0;
       const isSpinning = spinProg > 0.001 && spinProg < 0.999;
-      const deg = isSpinning ? spinProg * 540 : phase * 22;
+      // Smooth mechanical ease-in-out curve during spin so overhead & register gears whirl realistically
+      const easedSpin = isSpinning
+        ? spinProg < 0.5
+          ? 2 * spinProg * spinProg
+          : 1 - Math.pow(-2 * spinProg + 2, 2) / 2
+        : 0;
+      const deg = isSpinning ? easedSpin * 720 : phase * 26;
       const gears = [
-        [0.47, 0.16, 0.033, 1],
-        [0.578, 0.13, 0.038, -1],
-        [0.674, 0.116, 0.037, 1],
-        [0.412, 0.415, 0.036, -1],
+        [0.468, 0.160, 0.030, 1, 10],   // Left overhead brass gear
+        [0.550, 0.125, 0.041, -1, 14],  // Center main overhead brass gear
+        [0.668, 0.112, 0.040, 1, 12],   // Right overhead spoked brass gear
+        [0.414, 0.392, 0.034, -1, 12],  // Left pillar vertical gear
+        [0.804, 0.724, 0.023, 1, 10],   // Cash register Aisle Control gear
       ];
-      gears.forEach(([nx, ny, nr, dir]) => {
+      gears.forEach(([nx, ny, nr, dir, teeth]) => {
         ctx.save();
         ctx.translate(nx * w, ny * h);
         ctx.rotate(((deg * dir) * Math.PI) / 180);
-        ctx.strokeStyle = isSpinning ? 'rgba(255,224,130,0.82)' : 'rgba(255,224,130,0.28)';
-        ctx.lineWidth = 2.4;
         const r = nr * w;
+        const glowAlpha = isSpinning ? 0.92 : 0.34;
+        ctx.strokeStyle = isSpinning ? `rgba(255,228,136,${glowAlpha})` : `rgba(245,208,116,${glowAlpha})`;
+        ctx.lineWidth = Math.max(1.8, r * 0.11);
         ctx.beginPath();
-        ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+        ctx.arc(0, 0, r * 0.74, 0, Math.PI * 2);
         ctx.stroke();
-        for (let i = 0; i < 10; i++) {
-          const a = (i * Math.PI) / 5;
+
+        // Inner spokes so rotation is unmistakable
+        ctx.lineWidth = Math.max(1.3, r * 0.08);
+        for (let s = 0; s < 4; s++) {
+          const sa = (s * Math.PI) / 2;
           ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * r * 0.78, Math.sin(a) * r * 0.78);
-          ctx.lineTo(Math.cos(a) * r * 1.05, Math.sin(a) * r * 1.05);
+          ctx.moveTo(Math.cos(sa) * r * 0.22, Math.sin(sa) * r * 0.22);
+          ctx.lineTo(Math.cos(sa) * r * 0.72, Math.sin(sa) * r * 0.72);
           ctx.stroke();
         }
+
+        // Brass gear teeth
+        ctx.lineWidth = Math.max(1.8, r * 0.12);
+        for (let i = 0; i < teeth; i++) {
+          const a = (i * Math.PI * 2) / teeth;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r * 0.75, Math.sin(a) * r * 0.75);
+          ctx.lineTo(Math.cos(a) * r * 1.04, Math.sin(a) * r * 1.04);
+          ctx.stroke();
+        }
+
+        // Center brass rivet
+        ctx.fillStyle = isSpinning ? 'rgba(255,244,196,0.92)' : 'rgba(242,208,120,0.45)';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       });
+
+      // Animate the pressure gauge dial needle on the Aisle Control cash register
+      const gx = 0.818 * w;
+      const gy = 0.648 * h;
+      const gr = 0.017 * w;
+      const needleAngle = -2.1 + (isSpinning ? Math.sin(spinProg * Math.PI) * 2.6 : Math.sin(phase * Math.PI * 2) * 0.12);
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.strokeStyle = isSpinning ? '#ff5238' : 'rgba(220,64,44,0.85)';
+      ctx.lineWidth = Math.max(1.6, w * 0.0018);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(needleAngle) * gr, Math.sin(needleAngle) * gr);
+      ctx.stroke();
+      ctx.fillStyle = '#3b2412';
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.max(2, gr * 0.18), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
       return;
     }
 

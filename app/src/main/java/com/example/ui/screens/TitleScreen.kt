@@ -3,41 +3,47 @@ package com.example.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.ScreenRotation
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Train
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,28 +55,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
-import com.example.ui.components.DominiPortraitShell
-import com.example.ui.components.FairyLightsGarland
-import com.example.ui.components.FluffAvatarCanvas
+import com.example.model.PuzzleType
+import com.example.model.RoomId
 import com.example.ui.components.SnowfallOverlay
-import com.example.ui.theme.BrassDark
-import com.example.ui.theme.BrassLight
-import com.example.ui.theme.BrassMid
-import com.example.ui.theme.ChampagneText
-import com.example.ui.theme.CreamMutedText
-import com.example.ui.theme.EvergreenPine
-import com.example.ui.theme.FestivePalette
-import com.example.ui.theme.ParchmentEdge
-import com.example.ui.theme.ParchmentInk
-import com.example.ui.theme.ParchmentLight
-import com.example.ui.theme.ParchmentMid
-import com.example.ui.theme.SlateDeep
-import com.example.ui.theme.SlateMid
-import com.example.ui.theme.SlateSlotFill
-import com.example.ui.theme.WoodDark
-import com.example.ui.theme.WoodMid
+import com.example.ui.theme.WinterLandingPalette
+
+private enum class TitleModalState { NONE, BOOK_READER, PUZZLE_HUB }
 
 @Composable
 fun TitleScreen(
@@ -78,14 +71,36 @@ fun TitleScreen(
     savedRoomTitle: String = "",
     quarkEnergy: Int = 60,
     solvedPuzzlesCount: Int = 0,
+    solvedPuzzles: Set<PuzzleType> = emptySet(),
     expressHighScore: Int = 0,
     onExploreWorld: () -> Unit = {},
     onStartNew: () -> Unit,
     onContinue: () -> Unit,
+    onJumpToRoom: (RoomId) -> Unit = {},
+    onOpenPuzzle: (RoomId, PuzzleType?) -> Unit = { roomId, _ -> onJumpToRoom(roomId) },
+    onQuickPlayExpress: () -> Unit = {},
     onToggleOrientation: () -> Unit = {}
 ) {
-    DominiPortraitShell {
-        SnowfallOverlay(flakeCount = 26, includeGoldenSparks = true)
+    var activeModal by rememberSaveable { mutableStateOf(TitleModalState.NONE) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        WinterLandingPalette.MidnightHorizon,
+                        WinterLandingPalette.MidnightBg,
+                        WinterLandingPalette.MidnightDeep
+                    )
+                )
+            )
+    ) {
+        // Subtle falling snow particles behind the header and layout
+        SnowfallOverlay(
+            flakeCount = 30,
+            includeGoldenSparks = false
+        )
 
         BoxWithConstraints(
             modifier = Modifier
@@ -93,309 +108,253 @@ fun TitleScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
         ) {
-            val isLandscape = maxWidth > maxHeight
+            val isWide = maxWidth >= 680.dp || maxWidth > maxHeight
 
-            if (isLandscape) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                // Top Bar: Interactive Chapter Badge + Screen Rotation Toggle
                 Row(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 20.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                        .fillMaxWidth()
+                        .widthIn(max = 880.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Left column: Brass-framed Sterling Smart House Hero Artwork
-                    Box(
+                    Surface(
+                        onClick = { activeModal = TitleModalState.BOOK_READER },
+                        shape = RoundedCornerShape(50),
+                        color = WinterLandingPalette.SlateGlass.copy(alpha = 0.88f),
+                        border = BorderStroke(1.dp, WinterLandingPalette.LanternAmber.copy(alpha = 0.5f)),
                         modifier = Modifier
-                            .weight(1.15f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .border(2.5.dp, BrassMid, RoundedCornerShape(16.dp))
-                            .background(WoodDark)
+                            .heightIn(min = 48.dp)
+                            .testTag("title_chapters_badge")
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(16f / 9f)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.img_world_faraday_map),
-                                contentDescription = stringResource(R.string.app_name),
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
+                            Icon(
+                                imageVector = Icons.Rounded.MenuBook,
+                                contentDescription = null,
+                                tint = WinterLandingPalette.LanternAmber,
+                                modifier = Modifier.size(16.dp)
                             )
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .fillMaxWidth()
-                                    .background(
-                                        Brush.verticalGradient(
-                                            listOf(
-                                                WoodDark.copy(alpha = 0f),
-                                                WoodDark.copy(alpha = 0.88f)
-                                            )
-                                        )
-                                    )
-                                    .padding(horizontal = 12.dp, vertical = 7.dp)
-                            ) {
-                                Text(
-                                    text = "Playable Town World & Story • Chapters 1–15",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = ChampagneText,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
+                            Text(
+                                text = "CHAPTERS 1–15 • WINTER MYSTERY",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = WinterLandingPalette.LanternAmberSoft,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
 
-                    // Right column: Title, parchment synopsis, and action buttons
-                    Column(
+                    Surface(
+                        onClick = onToggleOrientation,
+                        shape = RoundedCornerShape(14.dp),
+                        color = WinterLandingPalette.SlateGlass.copy(alpha = 0.88f),
+                        border = BorderStroke(1.dp, WinterLandingPalette.SlateBorder),
                         modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .verticalScroll(rememberScrollState()),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                            .size(48.dp)
+                            .testTag("title_rotate_button")
                     ) {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = ChampagneText,
-                            textAlign = TextAlign.Center
-                        )
-                        Text(
-                            text = stringResource(R.string.title_subtitle),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = BrassLight,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(SlateMid)
-                                .border(1.4.dp, BrassMid, RoundedCornerShape(12.dp))
-                                .padding(5.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(9.dp))
-                                    .background(
-                                        Brush.radialGradient(listOf(ParchmentLight, ParchmentMid, ParchmentEdge))
-                                    )
-                                    .border(1.dp, BrassDark.copy(alpha = 0.7f), RoundedCornerShape(9.dp))
-                                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Text(
-                                    text = "Roam snowy Faraday Falls with Lyra & Fluff! Walk between the Sterling Smart House, Kids' Wing tunnel, Tilly's Rising Spoon, Tom's Apothecary, The Gravy Train, and the Secret Basement Lab.",
-                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                                    color = ParchmentInk,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.ScreenRotation,
+                                contentDescription = "Switch Portrait or Landscape orientation",
+                                tint = WinterLandingPalette.SnowWhite,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
+                    }
+                }
 
-                        Spacer(modifier = Modifier.height(10.dp))
+                // Cleanly Framed Town Artwork Hero Card at Top (Interactive -> Valley Map)
+                TownArtworkHeroCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 880.dp),
+                    onClick = onExploreWorld
+                )
 
-                        TitleActionButtons(
+                if (isWide) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 880.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        FeatureDeckGlassCard(
+                            solvedPuzzlesCount = solvedPuzzlesCount,
+                            onPlayableTown = onExploreWorld,
+                            onBookScenes = { activeModal = TitleModalState.BOOK_READER },
+                            onCozyPuzzles = { activeModal = TitleModalState.PUZZLE_HUB },
+                            modifier = Modifier.weight(1.12f)
+                        )
+                        ActionButtonsGlassCard(
                             hasProgress = hasProgress,
                             savedRoomTitle = savedRoomTitle,
                             quarkEnergy = quarkEnergy,
                             solvedPuzzlesCount = solvedPuzzlesCount,
                             expressHighScore = expressHighScore,
-                            onExploreWorld = onExploreWorld,
+                            onContinue = onContinue,
                             onStartNew = onStartNew,
-                            onContinue = onContinue
+                            onExploreWorld = onExploreWorld,
+                            onQuickPlayExpress = onQuickPlayExpress,
+                            modifier = Modifier.weight(0.88f)
                         )
                     }
-                }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    FairyLightsGarland(bulbCount = 9)
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Surface(
-                        shape = CircleShape,
-                        color = SlateDeep,
-                        border = BorderStroke(1.2.dp, BrassMid)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            FluffAvatarCanvas(
-                                isGlowing = true,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = stringResource(R.string.title_tagline),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = BrassLight
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.displayMedium,
-                        color = ChampagneText,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Text(
-                        text = stringResource(R.string.title_subtitle),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = BrassLight,
-                        textAlign = TextAlign.Center
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Brass-framed Sterling Smart House Hero Portrait
-                    Box(
+                } else {
+                    FeatureDeckGlassCard(
+                        solvedPuzzlesCount = solvedPuzzlesCount,
+                        onPlayableTown = onExploreWorld,
+                        onBookScenes = { activeModal = TitleModalState.BOOK_READER },
+                        onCozyPuzzles = { activeModal = TitleModalState.PUZZLE_HUB },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .border(2.5.dp, BrassMid, RoundedCornerShape(16.dp))
-                            .background(WoodDark)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .aspectRatio(16f / 9f)
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.img_world_faraday_map),
-                                contentDescription = stringResource(R.string.app_name),
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .fillMaxWidth()
-                                    .background(
-                                        Brush.verticalGradient(
-                                            listOf(
-                                                WoodDark.copy(alpha = 0f),
-                                                WoodDark.copy(alpha = 0.88f)
-                                            )
-                                        )
-                                    )
-                                    .padding(horizontal = 12.dp, vertical = 7.dp)
-                            ) {
-                                Text(
-                                    text = "Playable Town World & Story • Chapters 1–15",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = ChampagneText,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    // Antique Parchment Story Plaque inside Dark Slate Matting
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(SlateMid)
-                            .border(1.5.dp, BrassMid, RoundedCornerShape(14.dp))
-                            .padding(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(
-                                    Brush.radialGradient(listOf(ParchmentLight, ParchmentMid, ParchmentEdge))
-                                )
-                                .border(1.dp, BrassDark.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
-                                .padding(horizontal = 14.dp, vertical = 10.dp)
-                        ) {
-                            Text(
-                                text = "Walk freely through snowy Faraday Falls with Lyra & Fluff! Step inside the twin-turret Sterling Smart House, crawl Zoey's 25-ft secret tunnel, bake at The Rising Spoon, mix two-rock salve at Tom's Apothecary, and uncover the glowing bedrock secret.",
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                                color = ParchmentInk,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FeaturePillCard(
-                            icon = Icons.Rounded.Explore,
-                            label = "Playable Town",
-                            modifier = Modifier.weight(1f)
-                        )
-                        FeaturePillCard(
-                            icon = Icons.Rounded.Search,
-                            label = "Book Scenes",
-                            modifier = Modifier.weight(1f)
-                        )
-                        FeaturePillCard(
-                            icon = Icons.Rounded.Extension,
-                            label = "Cozy Puzzles",
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    TitleActionButtons(
+                            .widthIn(max = 600.dp)
+                    )
+                    ActionButtonsGlassCard(
                         hasProgress = hasProgress,
                         savedRoomTitle = savedRoomTitle,
                         quarkEnergy = quarkEnergy,
                         solvedPuzzlesCount = solvedPuzzlesCount,
                         expressHighScore = expressHighScore,
-                        onExploreWorld = onExploreWorld,
+                        onContinue = onContinue,
                         onStartNew = onStartNew,
-                        onContinue = onContinue
+                        onExploreWorld = onExploreWorld,
+                        onQuickPlayExpress = onQuickPlayExpress,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 600.dp)
                     )
                 }
-            }
 
-            // Corner Rotate button so players can switch between Portrait and Landscape right on the Title Screen
-            Surface(
-                shape = CircleShape,
-                color = SlateDeep.copy(alpha = 0.9f),
-                border = BorderStroke(1.2.dp, BrassMid),
+                Spacer(modifier = Modifier.height(6.dp))
+            }
+        }
+    }
+
+    when (activeModal) {
+        TitleModalState.BOOK_READER -> BookScenesReaderDialog(
+            onDismiss = { activeModal = TitleModalState.NONE },
+            onVisitRoom = onJumpToRoom
+        )
+
+        TitleModalState.PUZZLE_HUB -> CozyPuzzleSelectorDialog(
+            solvedPuzzles = solvedPuzzles,
+            expressHighScore = expressHighScore,
+            onDismiss = { activeModal = TitleModalState.NONE },
+            onLaunchPuzzle = { entry ->
+                when (entry.mode) {
+                    CozyPuzzleMode.EXPRESS -> onQuickPlayExpress()
+                    CozyPuzzleMode.PUZZLE -> onOpenPuzzle(entry.roomId, entry.puzzleType)
+                    CozyPuzzleMode.ROOM -> onJumpToRoom(entry.roomId)
+                }
+            }
+        )
+
+        TitleModalState.NONE -> Unit
+    }
+}
+
+@Composable
+private fun TownArtworkHeroCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        color = WinterLandingPalette.SlateGlass,
+        border = BorderStroke(1.5.dp, WinterLandingPalette.LanternAmber.copy(alpha = 0.5f)),
+        shadowElevation = 12.dp,
+        modifier = modifier.testTag("title_hero_artwork_button")
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .heightIn(max = 260.dp)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.img_world_faraday_map),
+                contentDescription = "Illustrated snow-covered Faraday Falls valley town map",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(10.dp)
-                    .size(44.dp)
-            ) {
-                IconButton(
-                    onClick = onToggleOrientation,
-                    modifier = Modifier.testTag("title_toggle_orientation_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ScreenRotation,
-                        contentDescription = if (isLandscape) "Switch to Portrait" else "Switch to Landscape",
-                        tint = BrassLight,
-                        modifier = Modifier.size(20.dp)
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colorStops = arrayOf(
+                                0.0f to WinterLandingPalette.MidnightBg.copy(alpha = 0.08f),
+                                0.48f to WinterLandingPalette.MidnightBg.copy(alpha = 0.28f),
+                                1.0f to WinterLandingPalette.MidnightBg.copy(alpha = 0.92f)
+                            )
+                        )
                     )
+            )
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = WinterLandingPalette.SnowWhite,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "A Cozy Winter Hidden-Object & Clockwork Mystery",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = WinterLandingPalette.LanternAmberSoft,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = WinterLandingPalette.MidnightBg.copy(alpha = 0.85f),
+                    border = BorderStroke(1.dp, WinterLandingPalette.LanternAmber.copy(alpha = 0.65f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Explore,
+                            contentDescription = null,
+                            tint = WinterLandingPalette.LanternAmber,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Text(
+                            text = "Town Map",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = WinterLandingPalette.SnowWhite
+                        )
+                    }
                 }
             }
         }
@@ -403,174 +362,353 @@ fun TitleScreen(
 }
 
 @Composable
-private fun TitleActionButtons(
+private fun FeatureDeckGlassCard(
+    solvedPuzzlesCount: Int,
+    onPlayableTown: () -> Unit,
+    onBookScenes: () -> Unit,
+    onCozyPuzzles: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = WinterLandingPalette.SlateGlass.copy(alpha = 0.86f),
+        border = BorderStroke(1.dp, WinterLandingPalette.SlateBorder),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Explore the snow-lit valley of Faraday Falls. Browse all 15 illustrated story chapters, tame quirky smart-house contraptions, and serve world dishes aboard the Whistle-Stop Express.",
+                style = MaterialTheme.typography.bodySmall,
+                color = WinterLandingPalette.FrostMuted
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                InteractiveFeatureCard(
+                    icon = Icons.Rounded.Explore,
+                    title = "Playable Town",
+                    subtitle = "13 snowy landmarks",
+                    tag = "feature_card_playable_town",
+                    onClick = onPlayableTown,
+                    modifier = Modifier.weight(1f)
+                )
+                InteractiveFeatureCard(
+                    icon = Icons.Rounded.MenuBook,
+                    title = "Book Scenes",
+                    subtitle = "Chapters 1–15",
+                    tag = "feature_card_book_scenes",
+                    onClick = onBookScenes,
+                    modifier = Modifier.weight(1f)
+                )
+                InteractiveFeatureCard(
+                    icon = Icons.Rounded.Extension,
+                    title = "Cozy Puzzles",
+                    subtitle = "$solvedPuzzlesCount/6 + trains",
+                    tag = "feature_card_cozy_puzzles",
+                    onClick = onCozyPuzzles,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun InteractiveFeatureCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    tag: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = WinterLandingPalette.SlateCardDark,
+        border = BorderStroke(1.dp, WinterLandingPalette.SlateBorder),
+        modifier = modifier
+            .heightIn(min = 96.dp)
+            .testTag(tag)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(WinterLandingPalette.LanternAmber.copy(alpha = 0.16f))
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = title,
+                    tint = WinterLandingPalette.LanternAmber,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = WinterLandingPalette.SnowWhite,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = WinterLandingPalette.FrostSubtle,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun ActionButtonsGlassCard(
     hasProgress: Boolean,
     savedRoomTitle: String,
     quarkEnergy: Int,
     solvedPuzzlesCount: Int,
     expressHighScore: Int,
-    onExploreWorld: () -> Unit,
+    onContinue: () -> Unit,
     onStartNew: () -> Unit,
-    onContinue: () -> Unit
-) {
-    if (hasProgress) {
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = SlateDeep.copy(alpha = 0.92f),
-            border = BorderStroke(1.2.dp, BrassMid),
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("saved_progress_summary")
-        ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                if (savedRoomTitle.isNotBlank()) {
-                    Text(
-                        text = "Saved Progress: $savedRoomTitle",
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = BrassLight,
-                        textAlign = TextAlign.Center
-                    )
-                }
-                Text(
-                    text = "Quark $quarkEnergy% • $solvedPuzzlesCount/6 Puzzles • Express Best: $expressHighScore",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ChampagneText,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Button(
-            onClick = onContinue,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .testTag("continue_adventure_button"),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = EvergreenPine,
-                contentColor = ChampagneText
-            ),
-            border = BorderStroke(2.dp, BrassLight),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.PlayArrow,
-                contentDescription = null,
-                tint = FestivePalette.WarmLanternGlow,
-                modifier = Modifier.size(22.dp)
-            )
-            Spacer(modifier = Modifier.size(8.dp))
-            Text(
-                text = "Continue",
-                style = MaterialTheme.typography.labelLarge
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-    }
-
-    Button(
-        onClick = onExploreWorld,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp)
-            .testTag("explore_world_button"),
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (hasProgress) SlateDeep else EvergreenPine,
-            contentColor = ChampagneText
-        ),
-        border = BorderStroke(if (hasProgress) 1.5.dp else 2.dp, BrassLight),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.Explore,
-            contentDescription = null,
-            tint = FestivePalette.WarmLanternGlow,
-            modifier = Modifier.size(22.dp)
-        )
-        Spacer(modifier = Modifier.size(8.dp))
-        Text(
-            text = stringResource(R.string.action_explore_world),
-            style = MaterialTheme.typography.labelLarge
-        )
-    }
-
-    Spacer(modifier = Modifier.height(8.dp))
-
-    Button(
-        onClick = onStartNew,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .testTag("begin_adventure_button"),
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = WoodMid,
-            contentColor = ChampagneText
-        ),
-        border = BorderStroke(1.8.dp, BrassLight),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp)
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.AutoAwesome,
-            contentDescription = null,
-            tint = FestivePalette.WarmLanternGlow,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.size(8.dp))
-        Text(
-            text = if (hasProgress) "New Game" else stringResource(R.string.action_begin_adventure),
-            style = MaterialTheme.typography.labelLarge
-        )
-    }
-}
-
-@Composable
-private fun FeaturePillCard(
-    icon: ImageVector,
-    label: String,
+    onExploreWorld: () -> Unit,
+    onQuickPlayExpress: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = SlateSlotFill,
-        border = BorderStroke(1.2.dp, BrassMid.copy(alpha = 0.7f))
+        shape = RoundedCornerShape(18.dp),
+        color = WinterLandingPalette.SlateGlass.copy(alpha = 0.9f),
+        border = BorderStroke(1.dp, WinterLandingPalette.SlateBorder),
+        modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 9.dp, horizontal = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
+            if (hasProgress) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = WinterLandingPalette.MidnightBg.copy(alpha = 0.82f),
+                    border = BorderStroke(1.dp, WinterLandingPalette.LanternAmber.copy(alpha = 0.45f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = if (savedRoomTitle.isNotBlank()) "Saved at $savedRoomTitle" else "Saved Adventure Ready",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = WinterLandingPalette.LanternAmberSoft,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "Quark $quarkEnergy% • $solvedPuzzlesCount/6 Puzzles • Express Best $expressHighScore",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = WinterLandingPalette.FrostMuted,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+
+                Button(
+                    onClick = onContinue,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = WinterLandingPalette.EvergreenPrimary,
+                        contentColor = WinterLandingPalette.SnowWhite
+                    ),
+                    border = BorderStroke(1.dp, WinterLandingPalette.EvergreenMintBorder.copy(alpha = 0.7f)),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .testTag("continue_adventure_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Continue Adventure",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onStartNew,
+                        shape = RoundedCornerShape(13.dp),
+                        border = BorderStroke(1.dp, WinterLandingPalette.SlateBorder),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = WinterLandingPalette.MidnightBg.copy(alpha = 0.78f),
+                            contentColor = WinterLandingPalette.SnowWhite
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("new_game_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoAwesome,
+                            contentDescription = null,
+                            tint = WinterLandingPalette.LanternAmber,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "New Game",
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = onExploreWorld,
+                        shape = RoundedCornerShape(13.dp),
+                        border = BorderStroke(1.dp, WinterLandingPalette.EvergreenPrimary.copy(alpha = 0.65f)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = WinterLandingPalette.EvergreenPrimary.copy(alpha = 0.16f),
+                            contentColor = WinterLandingPalette.SnowWhite
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("explore_world_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Explore,
+                            contentDescription = null,
+                            tint = WinterLandingPalette.EvergreenMintBorder,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                        Text(
+                            text = "Town Map",
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            } else {
+                Button(
+                    onClick = onStartNew,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = WinterLandingPalette.EvergreenPrimary,
+                        contentColor = WinterLandingPalette.SnowWhite
+                    ),
+                    border = BorderStroke(1.dp, WinterLandingPalette.EvergreenMintBorder.copy(alpha = 0.7f)),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .testTag("new_game_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "New Game",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onExploreWorld,
+                    shape = RoundedCornerShape(13.dp),
+                    border = BorderStroke(1.dp, WinterLandingPalette.EvergreenPrimary.copy(alpha = 0.65f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = WinterLandingPalette.EvergreenPrimary.copy(alpha = 0.16f),
+                        contentColor = WinterLandingPalette.SnowWhite
+                    ),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("explore_world_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Explore,
+                        contentDescription = null,
+                        tint = WinterLandingPalette.EvergreenMintBorder,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Explore Valley Map",
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+            }
+
+            OutlinedButton(
+                onClick = onQuickPlayExpress,
+                shape = RoundedCornerShape(13.dp),
+                border = BorderStroke(1.dp, WinterLandingPalette.LanternAmber.copy(alpha = 0.45f)),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = WinterLandingPalette.MidnightBg.copy(alpha = 0.78f),
+                    contentColor = WinterLandingPalette.SnowWhite
+                ),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
                 modifier = Modifier
-                    .size(30.dp)
-                    .clip(CircleShape)
-                    .background(WoodDark)
-                    .border(1.dp, BrassMid, CircleShape),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("quick_play_express_button")
             ) {
                 Icon(
-                    imageVector = icon,
+                    imageVector = Icons.Rounded.Train,
                     contentDescription = null,
-                    tint = BrassLight,
-                    modifier = Modifier.size(16.dp)
+                    tint = WinterLandingPalette.LanternAmber,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = if (expressHighScore > 0) "Whistle-Stop Express • Best $expressHighScore" else "Whistle-Stop Express",
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = CreamMutedText,
-                textAlign = TextAlign.Center
-            )
         }
     }
 }

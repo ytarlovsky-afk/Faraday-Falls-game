@@ -120,6 +120,49 @@
       gain.connect(ctx.destination);
       noise.start();
     }
+
+    playGearCarouselSpin() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // 1. Initial brass latch CLACK
+      this.playTone(210, 0.055, 'square', 0.14, 0);
+      this.playTone(460, 0.04, 'triangle', 0.09, 0.015);
+
+      // 2. Smooth mechanical motor WHIRRR
+      const motorOsc = ctx.createOscillator();
+      const motorFilter = ctx.createBiquadFilter();
+      const motorGain = ctx.createGain();
+      motorOsc.type = 'sawtooth';
+      motorOsc.frequency.setValueAtTime(72, now + 0.03);
+      motorOsc.frequency.exponentialRampToValueAtTime(148, now + 0.34);
+      motorOsc.frequency.exponentialRampToValueAtTime(118, now + 0.72);
+      motorOsc.frequency.exponentialRampToValueAtTime(58, now + 0.96);
+      motorFilter.type = 'bandpass';
+      motorFilter.frequency.setValueAtTime(360, now + 0.03);
+      motorFilter.Q.value = 2.4;
+      motorGain.gain.setValueAtTime(0.0001, now + 0.02);
+      motorGain.gain.exponentialRampToValueAtTime(0.085, now + 0.14);
+      motorGain.gain.setValueAtTime(0.075, now + 0.72);
+      motorGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.98);
+      motorOsc.connect(motorFilter);
+      motorFilter.connect(motorGain);
+      motorGain.connect(ctx.destination);
+      motorOsc.start(now + 0.02);
+      motorOsc.stop(now + 1.0);
+
+      // 3. Rhythmic brass cog ticks (accelerating then slowing into lock)
+      const tickOffsets = [0.06, 0.14, 0.21, 0.27, 0.33, 0.39, 0.45, 0.52, 0.60, 0.69, 0.79, 0.90];
+      tickOffsets.forEach((off, idx) => {
+        const pitch = 520 + (idx % 2) * 140;
+        this.playTone(pitch, 0.028, 'triangle', 0.055, off);
+      });
+
+      // 4. Final brass detent KA-CHUNK + crisp shop bell chime
+      this.playTone(155, 0.085, 'square', 0.13, 0.95);
+      this.playTone(880, 0.22, 'sine', 0.09, 0.98);
+    }
   }
 
   FW.soundFx = new FaradayAudio();

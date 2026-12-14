@@ -113,3 +113,21 @@ object DominiGlassPalette {
     val EmeraldButton = EvergreenPine
     val CrimsonButton = HollyRed
 }
+
+// Midnight-Slate & Winter-Pine Landing Screen Palette
+object WinterLandingPalette {
+    val MidnightBg = Color(0xFF0F172A)
+    val MidnightDeep = Color(0xFF090F1D)
+    val MidnightHorizon = Color(0xFF172540)
+    val SlateGlass = Color(0xFF1E293B)
+    val SlateCardDark = Color(0xD90F172A)
+    val SlateBorder = Color(0x4794A3B8)
+    val SnowWhite = Color(0xFFF8FAFC)
+    val FrostMuted = Color(0xFFCBD5E1)
+    val FrostSubtle = Color(0xFF94A3B8)
+    val LanternAmber = Color(0xFFF59E0B)
+    val LanternAmberSoft = Color(0xFFFDE68A)
+    val EvergreenPrimary = Color(0xFF10B981)
+    val EvergreenDeep = Color(0xFF059669)
+    val EvergreenMintBorder = Color(0xFF6EE7B7)
+}

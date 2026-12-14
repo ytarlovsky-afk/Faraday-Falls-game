@@ -2075,6 +2075,18 @@ class FaradayGameViewModel : ViewModel() {
         persistProgress()
     }
 
+    fun openPuzzleFromTitle(roomId: RoomId, puzzleType: PuzzleType?) {
+        travelToRoom(roomId, startAtExterior = false)
+        if (puzzleType != null && puzzleType != PuzzleType.MUDROOM_SYSTEM) {
+            _uiState.update {
+                it.copy(
+                    activeOverlay = ActiveOverlay.PuzzleModal(puzzleType),
+                    lastSoundEvent = nextSound(SoundEffectType.CHIME)
+                )
+            }
+        }
+    }
+
     fun advanceToNextRoomOrFinale() {
         val state = _uiState.value
         val next = state.nextRoomId
