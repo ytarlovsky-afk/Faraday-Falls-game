@@ -24,6 +24,8 @@
     imgPath,
   } = FW.data;
   const soundFx = FW.soundFx;
+  const isAudioMuted = () =>
+    typeof soundFx?.isMuted === 'function' ? soundFx.isMuted() : Boolean(soundFx?.muted);
   const { drawSceneEffect } = FW.effects;
   const { getShelfPropById, renderMercantileOverlayHtml } = FW;
   const {
@@ -1084,7 +1086,7 @@
     lastExpressCarKey = '';
     const savedRoomTitle = ROOMS[state.roomId]?.title || 'Sterling Smart House';
     const unlockedCount = (state.unlockedBuildings || []).length;
-    const muted = soundFx.isMuted();
+    const muted = isAudioMuted();
     appEl.innerHTML = `
       <div class="title-screen">
         <canvas id="title-snow-canvas" class="title-canvas"></canvas>
@@ -1455,7 +1457,7 @@
             <button class="hud-icon-btn ${isMap ? 'is-active' : ''}" data-action="map" title="Valley Map">🗺️</button>
             <button class="hud-icon-btn" data-action="journal" title="Journal">📖</button>
             <button class="hud-icon-btn" data-action="fit-toggle" title="Toggle Fill / Fit">${cam.fitMode === 'fill' ? '⤢' : '⊡'}</button>
-            <button class="hud-icon-btn" data-action="mute" title="Toggle Sound">${soundFx.muted ? '🔇' : '🔊'}</button>
+            <button class="hud-icon-btn" data-action="mute" title="Toggle Sound">${isAudioMuted() ? '🔇' : '🔊'}</button>
           </div>
         </div>
       `;
@@ -2249,7 +2251,7 @@
       resetCamera(cam.activeAspect || getActiveSceneMeta().aspect);
       render();
     } else if (action === 'mute') {
-      soundFx.toggleMute();
+      if (typeof soundFx?.toggleMute === 'function') soundFx.toggleMute();
       render();
     } else if (action === 'toggle-labels') {
       state.showHotspotLabels = !state.showHotspotLabels;

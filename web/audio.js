@@ -26,6 +26,10 @@
       return this.ctx;
     }
 
+    isMuted() {
+      return Boolean(this.muted);
+    }
+
     toggleMute() {
       this.muted = !this.muted;
       try {
