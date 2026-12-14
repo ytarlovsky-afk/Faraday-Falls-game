@@ -1,0 +1,849 @@
+package com.example.model
+
+import androidx.annotation.DrawableRes
+
+enum class RoomId {
+    EXTERIOR,
+    PORCH,
+    MUDROOM,
+    SMART_HOUSE,
+    KIDS_WING,
+    MASTER_SUITE,
+    RISING_SPOON,
+    GRAVY_TRAIN,
+    APOTHECARY,
+    CLOCKWORK_MERCANTILE,
+    LITTLE_SPROUTS_DEPOT,
+    SLEDDING_HILL,
+    SECRET_LAB,
+    MAIN_STREET
+}
+
+enum class SmartHouseView(val label: String) {
+    GREAT_ROOM("Great Room"),
+    KITCHEN_PANTRY("Kitchen & Pantry"),
+    LIVING_HEARTH("Fireplace Lounge")
+}
+
+enum class KidsWingSubRoom(val label: String) {
+    AURORA_LAB("Aurora Lab"),
+    STARRY_NEST("Starry Nest"),
+    OCEAN_BATHROOM("Ocean Bath")
+}
+
+enum class ItemId {
+    SMART_HOUSE_MANUAL,
+    BRASS_OVERRIDE_KEY,
+    CRYSTALLIZED_HONEY,
+    LAB_NOTEBOOK,
+    CONDUCTOR_KEY,
+    TRAIN_SCHEDULE,
+    COPPER_LEAD,
+    RIDGE_CRYSTAL,
+    MINERAL_CHARM
+}
+
+enum class ItemIconType {
+    HONEY,
+    SCROLL,
+    KEY,
+    MUSIC,
+    COIL,
+    STAR_PRISM,
+    RIBBON
+}
+
+enum class PuzzleType {
+    MUDROOM_SYSTEM,
+    SMART_HOUSE_PANEL,
+    OVEN_DIAL_LOCK,
+    TRAIN_CHIMES,
+    BEDROCK_SWITCHBOARD,
+    RESONANT_RINGS
+}
+
+enum class MudroomActionType {
+    ACTIVATE_SYSTEM_BUTTON,
+    ENTER_LIVING_ROOM
+}
+
+enum class SmartHouseActionType {
+    PUSH_FIREPLACE_BUTTON,
+    INSPECT_FIREPLACE,
+    INTERACT_PANTRY
+}
+
+enum class GravyTrainActionType {
+    SELECT_KIDS_TRAIN_FOOD,
+    SELECT_FINN_END_FOOD,
+    LAUNCH_EXPRESS
+}
+
+enum class KidsWingActionType {
+    TOGGLE_AURORA_BED,
+    CRAWL_SECRET_TUNNEL,
+    TRIGGER_BUBBLE_BATHROOM
+}
+
+enum class ApothecaryActionType {
+    INSPECT_GLOWING_CELLAR,
+    MIX_TWO_ROCK_SALVE
+}
+
+enum class MercantileActionType {
+    SPIN_CAROUSEL
+}
+
+enum class GeneralGroceryAisle(val label: String, val summary: String) {
+    CEREAL("Cereal", "Honey-oat loops, starry cornflakes, and alpine granola spin into reach!"),
+    DRY_GOODS("Dry Goods", "Mason jars of wild rice, lentils, rolled oats, and winter beans glide forward!"),
+    BAKING("Baking", "Pastry flour, cinnamon tins, maple sugar, and cocoa rotate into the archway!"),
+    CANNED("Canned", "Heirloom tomato jars, spiced pears, and alpine broth tins lock into place!"),
+    SNACKS("Snacks", "Peppermint bark, spiced winter crackers, and honey-roasted nuts roll around!"),
+    HOUSEHOLD("Household", "Beeswax tapers, brass polish, wool soaps, and lantern wicks slide right up!")
+}
+
+enum class ExpressRegion(val label: String, val accentHex: Long) {
+    MEXICO("México", 0xFFE57373),
+    ITALIA("Italia", 0xFF66BB6A),
+    PARIS("Paris", 0xFF64B5F6),
+    CHINA("China", 0xFFFFB74D)
+}
+
+enum class ExpressDish(
+    val region: ExpressRegion,
+    val label: String
+) {
+    TACOS(ExpressRegion.MEXICO, "Tacos"),
+    CHURROS(ExpressRegion.MEXICO, "Churros"),
+    RAVIOLI(ExpressRegion.ITALIA, "Ravioli"),
+    BRUSCHETTA(ExpressRegion.ITALIA, "Bruschetta"),
+    CROISSANTS(ExpressRegion.PARIS, "Croissants"),
+    MACARONS(ExpressRegion.PARIS, "Macarons"),
+    DUMPLINGS(ExpressRegion.CHINA, "Dumplings"),
+    BAO(ExpressRegion.CHINA, "Bao")
+}
+
+enum class ExpressSpeed(val label: String, val loopDurationMs: Int) {
+    LOCAL_EXPRESS("Local Express", 9000),
+    BULLET_TRAIN("Bullet Train", 4800)
+}
+
+data class ExpressTrainCar(
+    val id: String,
+    val region: ExpressRegion,
+    val isOutboundFlatcar: Boolean,
+    val dish: ExpressDish? = null,
+    val phaseOffset: Float = 0f,
+    val clocheLifted: Boolean = false,
+    val plateLoaded: Boolean = false
+)
+
+data class ExpressFlyingDish(
+    val id: Long,
+    val dish: ExpressDish,
+    val startNormX: Float,
+    val startNormY: Float
+)
+
+data class ExpressSteamPuff(
+    val id: Long,
+    val normX: Float,
+    val normY: Float
+)
+
+data class WhistleStopExpressState(
+    val isActive: Boolean = false,
+    val speed: ExpressSpeed = ExpressSpeed.LOCAL_EXPRESS,
+    val currentOrderNumber: Int = 1,
+    val ordersCompleted: Int = 0,
+    val highScore: Int = 0,
+    val isNewHighScore: Boolean = false,
+    val orderCounted: Boolean = false,
+    val targetDishes: List<ExpressDish> = generateOrderDishes(orderNumber = 1, seed = 0),
+    val collectedDishes: Set<ExpressDish> = emptySet(),
+    val emptyPlatesRemaining: Int = 3,
+    val emptyPlatesReturned: Int = 0,
+    val selectedPlateFromTray: Boolean = false,
+    val cars: List<ExpressTrainCar> = defaultExpressCars(),
+    val rewardClaimed: Boolean = false,
+    val lastFeedback: String = "Order #1 up! Tap matching golden cloches & load 3 empty plates onto outbound flatcars!",
+    val flyingDish: ExpressFlyingDish? = null,
+    val steamPuff: ExpressSteamPuff? = null
+) {
+    val isOrderComplete: Boolean
+        get() = targetDishes.all { it in collectedDishes } && emptyPlatesReturned >= 3
+
+    /**
+     * Smooth progressive speed-up: +9% train speed per completed order, capped at a fast
+     * but playable 2.15x maximum multiplier.
+     */
+    val speedMultiplier: Float
+        get() = speedMultiplierFor(ordersCompleted)
+
+    val effectiveLoopDurationMs: Int
+        get() = (speed.loopDurationMs / speedMultiplier).toInt().coerceAtLeast(MIN_LOOP_DURATION_MS)
+
+    companion object {
+        const val SPEED_INCREMENT_PER_ORDER = 0.09f
+        const val MAX_SPEED_MULTIPLIER = 2.15f
+        const val MIN_LOOP_DURATION_MS = 2200
+        const val MAX_ORDER_ITEMS = 6
+
+        fun speedMultiplierFor(ordersCompleted: Int): Float =
+            (1f + ordersCompleted.coerceAtLeast(0) * SPEED_INCREMENT_PER_ORDER)
+                .coerceAtMost(MAX_SPEED_MULTIPLIER)
+
+        /**
+         * Progressive order length curve:
+         * - Order 1..2: 2 dishes (gentle ramp-in)
+         * - Order 3..4: 3 dishes
+         * - Order 5: 4 dishes
+         * - Order 6: 5 dishes
+         * - Order 7+: 6 dishes (maximum)
+         */
+        fun targetItemCountForOrder(orderNumber: Int): Int = when {
+            orderNumber <= 2 -> 2
+            orderNumber <= 4 -> 3
+            orderNumber == 5 -> 4
+            orderNumber == 6 -> 5
+            else -> MAX_ORDER_ITEMS
+        }
+
+        /**
+         * Deterministically picks [targetItemCountForOrder] distinct dishes spread across regions.
+         * All 8 [ExpressDish] entries spawn continuously on the 4 moving regional trains, so every
+         * generated order (1–6 items) is guaranteed 100% solvable.
+         */
+        fun generateOrderDishes(orderNumber: Int, seed: Int): List<ExpressDish> {
+            val count = targetItemCountForOrder(orderNumber).coerceIn(1, MAX_ORDER_ITEMS)
+            val safeSeed = (seed % 1024 + 1024) % 1024
+            val orderedRegions = List(ExpressRegion.entries.size) { idx ->
+                ExpressRegion.entries[(safeSeed + idx) % ExpressRegion.entries.size]
+            }
+            val firstPass = orderedRegions.mapIndexed { idx, region ->
+                val options = ExpressDish.entries.filter { it.region == region }
+                options[(safeSeed / 4 + idx) % options.size]
+            }
+            val secondPass = orderedRegions.mapIndexed { idx, region ->
+                val options = ExpressDish.entries.filter { it.region == region }
+                options[(safeSeed / 4 + idx + 1) % options.size]
+            }
+            return (firstPass + secondPass).distinct().take(count)
+        }
+
+        fun defaultExpressCars(): List<ExpressTrainCar> = listOf(
+            // México loop (2 inbound dish cars + 1 outbound empty-dish flatcar)
+            ExpressTrainCar("car_mx_tacos", ExpressRegion.MEXICO, isOutboundFlatcar = false, dish = ExpressDish.TACOS, phaseOffset = 0.05f),
+            ExpressTrainCar("car_mx_churros", ExpressRegion.MEXICO, isOutboundFlatcar = false, dish = ExpressDish.CHURROS, phaseOffset = 0.55f),
+            ExpressTrainCar("car_mx_flatcar", ExpressRegion.MEXICO, isOutboundFlatcar = true, dish = null, phaseOffset = 0.12f),
+            // Italia loop
+            ExpressTrainCar("car_it_ravioli", ExpressRegion.ITALIA, isOutboundFlatcar = false, dish = ExpressDish.RAVIOLI, phaseOffset = 0.18f),
+            ExpressTrainCar("car_it_bruschetta", ExpressRegion.ITALIA, isOutboundFlatcar = false, dish = ExpressDish.BRUSCHETTA, phaseOffset = 0.68f),
+            ExpressTrainCar("car_it_flatcar", ExpressRegion.ITALIA, isOutboundFlatcar = true, dish = null, phaseOffset = 0.24f),
+            // Paris loop
+            ExpressTrainCar("car_fr_croissants", ExpressRegion.PARIS, isOutboundFlatcar = false, dish = ExpressDish.CROISSANTS, phaseOffset = 0.10f),
+            ExpressTrainCar("car_fr_macarons", ExpressRegion.PARIS, isOutboundFlatcar = false, dish = ExpressDish.MACARONS, phaseOffset = 0.60f),
+            ExpressTrainCar("car_fr_flatcar", ExpressRegion.PARIS, isOutboundFlatcar = true, dish = null, phaseOffset = 0.18f),
+            // China loop
+            ExpressTrainCar("car_cn_dumplings", ExpressRegion.CHINA, isOutboundFlatcar = false, dish = ExpressDish.DUMPLINGS, phaseOffset = 0.22f),
+            ExpressTrainCar("car_cn_bao", ExpressRegion.CHINA, isOutboundFlatcar = false, dish = ExpressDish.BAO, phaseOffset = 0.72f),
+            ExpressTrainCar("car_cn_flatcar", ExpressRegion.CHINA, isOutboundFlatcar = true, dish = null, phaseOffset = 0.08f)
+        )
+    }
+}
+
+enum class GravyTrainFoodSource {
+    TUSCAN_TRAIN,
+    GENERAL_PICKUP_ENDS
+}
+
+enum class GravyTrainDishId(
+    val displayName: String,
+    val stationLabel: String,
+    val description: String,
+    val source: GravyTrainFoodSource,
+    val targetDiner: String?
+) {
+    AYLA_SPAGHETTI(
+        displayName = "Classic Spaghetti",
+        stationLabel = "Tuscan Train Car #1",
+        description = "Steaming miniature bowl under a glass dome — Ayla points and cheers 'Pa-ta!'",
+        source = GravyTrainFoodSource.TUSCAN_TRAIN,
+        targetDiner = "Ayla"
+    ),
+    ZOEY_BUTTERED_PENNE(
+        displayName = "Buttered Penne",
+        stationLabel = "Tuscan Train Car #2",
+        description = "Plain buttered penne with no sauce — Zoey's pasta flight Trial #1",
+        source = GravyTrainFoodSource.TUSCAN_TRAIN,
+        targetDiner = "Zoey"
+    ),
+    ZOEY_MARINARA_RIGATONI(
+        displayName = "Marinara Rigatoni",
+        stationLabel = "Tuscan Train Car #3",
+        description = "Bright tomato marinara over rigatoni — Zoey's pasta flight Trial #2",
+        source = GravyTrainFoodSource.TUSCAN_TRAIN,
+        targetDiner = "Zoey"
+    ),
+    ZOEY_MEAT_FUSILLI(
+        displayName = "Meat Sauce Fusilli",
+        stationLabel = "Tuscan Train Car #4",
+        description = "Hearty meat sauce atop twirled fusilli — Zoey's pasta flight Trial #3",
+        source = GravyTrainFoodSource.TUSCAN_TRAIN,
+        targetDiner = "Zoey"
+    ),
+    LYRA_CHEESE_RAVIOLI(
+        displayName = "Cheese Ravioli",
+        stationLabel = "Tuscan Train Car #5",
+        description = "Delicate cheese ravioli under a warming dome — Lyra's comfort favorite",
+        source = GravyTrainFoodSource.TUSCAN_TRAIN,
+        targetDiner = null
+    ),
+    LYRA_FETTUCCINE_ALFREDO(
+        displayName = "Fettuccine Alfredo",
+        stationLabel = "Tuscan Train Car #6",
+        description = "Creamy fettuccine Alfredo — Lyra's second comfort plate",
+        source = GravyTrainFoodSource.TUSCAN_TRAIN,
+        targetDiner = null
+    ),
+    FINN_STREET_TACOS(
+        displayName = "Street Tacos",
+        stationLabel = "Mexican Plaza End",
+        description = "Exposed turnaround curve beneath colorful papel picado banners",
+        source = GravyTrainFoodSource.GENERAL_PICKUP_ENDS,
+        targetDiner = "Finn"
+    ),
+    FINN_SUSHI_ROLL(
+        displayName = "Sushi Roll",
+        stationLabel = "Asian Market End",
+        description = "Exposed turnaround curve glowing beneath red pagoda lanterns",
+        source = GravyTrainFoodSource.GENERAL_PICKUP_ENDS,
+        targetDiner = "Finn"
+    ),
+    FINN_SHEPHERDS_PIE(
+        displayName = "Shepherd's Pie",
+        stationLabel = "Irish Pub End",
+        description = "Miniature crock on the timber-and-stone hearth turnaround curve",
+        source = GravyTrainFoodSource.GENERAL_PICKUP_ENDS,
+        targetDiner = "Finn"
+    ),
+    END_CHICKEN_ENCHILADAS(
+        displayName = "Chicken Enchiladas",
+        stationLabel = "Mexican Plaza End",
+        description = "Steaming enchiladas with rice & frijoles from the Mexican loop",
+        source = GravyTrainFoodSource.GENERAL_PICKUP_ENDS,
+        targetDiner = null
+    ),
+    END_FRIED_RICE(
+        displayName = "Steaming Fried Rice",
+        stationLabel = "Asian Market End",
+        description = "Fragrant wok-tossed rice gliding around the pagoda curve",
+        source = GravyTrainFoodSource.GENERAL_PICKUP_ENDS,
+        targetDiner = null
+    ),
+    END_FLAKY_BISCUITS(
+        displayName = "Southern Biscuits",
+        stationLabel = "Country-Kitchen End",
+        description = "Warm buttered biscuits & gravy from the country-kitchen depot",
+        source = GravyTrainFoodSource.GENERAL_PICKUP_ENDS,
+        targetDiner = null
+    )
+}
+
+enum class MudroomDropZone(val label: String) {
+    COAT_HOOKS("Brass Coat Hooks"),
+    CUBBY_BASKETS("Upper Cubby Baskets"),
+    FLOOR_TILES("Tiled Floor Sensors")
+}
+
+enum class MudroomItemId(
+    val displayName: String,
+    val shortName: String,
+    val targetZone: MudroomDropZone,
+    val spotHint: String,
+    val normX: Float,
+    val normY: Float
+) {
+    FALLEN_PARKA(
+        displayName = "Fallen Parka",
+        shortName = "Parka",
+        targetZone = MudroomDropZone.COAT_HOOKS,
+        spotHint = "dropped near the open front door & umbrella stand on the left",
+        normX = 0.28f,
+        normY = 0.72f
+    ),
+    PUFFER_COAT(
+        displayName = "Striped Puffer",
+        shortName = "Puffer",
+        targetZone = MudroomDropZone.COAT_HOOKS,
+        spotHint = "slipped off onto the right edge of the oak bench",
+        normX = 0.66f,
+        normY = 0.75f
+    ),
+    KNIT_MITTENS(
+        displayName = "Knit Mittens",
+        shortName = "Mittens",
+        targetZone = MudroomDropZone.CUBBY_BASKETS,
+        spotHint = "tossed on the left side of the wooden bench",
+        normX = 0.46f,
+        normY = 0.69f
+    ),
+    PLAID_SCARF(
+        displayName = "Beanie & Scarf",
+        shortName = "Scarf",
+        targetZone = MudroomDropZone.CUBBY_BASKETS,
+        spotHint = "draped across the middle-right of the wooden bench",
+        normX = 0.57f,
+        normY = 0.70f
+    ),
+    SNOW_BOOTS(
+        displayName = "Snow Boots",
+        shortName = "Boots",
+        targetZone = MudroomDropZone.FLOOR_TILES,
+        spotHint = "tipped sideways near the left stainless floor grate",
+        normX = 0.40f,
+        normY = 0.87f
+    ),
+    WET_SNEAKERS(
+        displayName = "Muddy Sneakers",
+        shortName = "Shoes",
+        targetZone = MudroomDropZone.FLOOR_TILES,
+        spotHint = "kicked crooked on the right tiled floor beside the bench",
+        normX = 0.60f,
+        normY = 0.89f
+    )
+}
+
+enum class SoundEffectType {
+    CHIME,
+    WATER_SPLASH,
+    VICTORY
+}
+
+data class SoundEvent(
+    val id: Long,
+    val type: SoundEffectType
+)
+
+enum class ChoiceId {
+    SMART_HOUSE_SCIENCE,
+    KIDS_WING_EXPLORE,
+    RISING_SPOON_BAKE,
+    GRAVY_TRAIN_TEST,
+    APOTHECARY_REMEDY,
+    THINK_TANK_SECRET,
+    MAIN_STREET_TOAST
+}
+
+enum class ScreenMode {
+    TITLE,
+    WORLD_MAP,
+    PLAYING,
+    FINALE
+}
+
+data class WorldLocationPin(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val chapterBadge: String,
+    val roomId: RoomId,
+    val normX: Float,
+    val normY: Float,
+    val accentHex: Long
+)
+
+data class WorldDiscoverySpot(
+    val id: String,
+    val title: String,
+    val chapterBadge: String,
+    val description: String,
+    val normX: Float,
+    val normY: Float
+)
+
+data class WorldMapState(
+    val playerX: Float = 0.45f,
+    val playerY: Float = 0.75f,
+    val facingRight: Boolean = true,
+    val zoomScale: Float? = null,
+    val hasVisitedWorld: Boolean = false,
+    val discoveredSpots: Set<String> = emptySet(),
+    val activeDiscovery: WorldDiscoverySpot? = null
+)
+
+data class InventoryItem(
+    val id: ItemId,
+    val name: String,
+    val shortName: String,
+    val description: String,
+    val clueText: String? = null,
+    val iconType: ItemIconType
+)
+
+data class StoryChoiceOption(
+    val optionId: String,
+    val label: String,
+    val subtitle: String,
+    val reactionText: String,
+    val cheerTag: String,
+    val finaleSnippet: String
+)
+
+data class StoryChoiceEvent(
+    val id: ChoiceId,
+    val speakerName: String,
+    val speakerRole: String,
+    val prompt: String,
+    val options: List<StoryChoiceOption>
+)
+
+sealed interface HotspotKind {
+    data class FindItem(
+        val itemId: ItemId,
+        val discoveryTitle: String,
+        val discoveryStory: String,
+        val afterFoundMessage: String
+    ) : HotspotKind
+
+    data class RescueFluff(
+        val discoveryTitle: String,
+        val discoveryStory: String,
+        val afterFoundMessage: String
+    ) : HotspotKind
+
+    data class StoryCharacter(
+        val choiceId: ChoiceId,
+        val afterChoiceMessage: String
+    ) : HotspotKind
+
+    data class UseItemOrPuzzle(
+        val requiredItems: List<ItemId>,
+        val requiresFluff: Boolean = false,
+        val missingFluffPrompt: String = "",
+        val missingItemPrompt: String,
+        val onItemPlacedMessage: String,
+        val puzzleType: PuzzleType,
+        val solvedMessage: String
+    ) : HotspotKind
+
+    data class InspectLore(
+        val title: String,
+        val story: String
+    ) : HotspotKind
+
+    data class SceneTransition(
+        val targetRoomId: RoomId,
+        val transitionHint: String
+    ) : HotspotKind
+
+    data class EnterBuildingInterior(
+        val transitionHint: String
+    ) : HotspotKind
+
+    data class MudroomPickup(
+        val itemId: MudroomItemId
+    ) : HotspotKind
+
+    data class MudroomDropTarget(
+        val zone: MudroomDropZone
+    ) : HotspotKind
+
+    data class MudroomAction(
+        val actionType: MudroomActionType
+    ) : HotspotKind
+
+    data class SmartHouseAction(
+        val actionType: SmartHouseActionType
+    ) : HotspotKind
+
+    data class GravyTrainAction(
+        val actionType: GravyTrainActionType
+    ) : HotspotKind
+
+    data class KidsWingAction(
+        val actionType: KidsWingActionType
+    ) : HotspotKind
+
+    data class ApothecaryAction(
+        val actionType: ApothecaryActionType
+    ) : HotspotKind
+
+    data class MercantileAction(
+        val actionType: MercantileActionType
+    ) : HotspotKind
+}
+
+data class Hotspot(
+    val id: String,
+    val label: String,
+    val normX: Float,
+    val normY: Float,
+    val normWidth: Float = 0.14f,
+    val normHeight: Float = 0.18f,
+    val kind: HotspotKind
+)
+
+data class BuildingExteriorDefinition(
+    @DrawableRes val imageRes: Int,
+    val imageAspectRatio: Float = 16f / 9f,
+    val title: String,
+    val subtitle: String,
+    val introStory: String,
+    val doorHotspotId: String,
+    val hotspots: List<Hotspot>
+)
+
+data class RoomDefinition(
+    val id: RoomId,
+    val number: Int,
+    val title: String,
+    val subtitle: String,
+    @DrawableRes val imageRes: Int,
+    val imageAspectRatio: Float = 4f / 3f,
+    val introStory: String,
+    val exitLabel: String,
+    val hotspots: List<Hotspot>,
+    val puzzleType: PuzzleType? = null,
+    val exteriorView: BuildingExteriorDefinition? = null
+)
+
+data class JournalEntry(
+    val title: String,
+    val body: String,
+    val roomTitle: String,
+    val isChoice: Boolean = false
+)
+
+sealed interface ActiveOverlay {
+    data object None : ActiveOverlay
+    data class MessageCard(
+        val title: String,
+        val body: String,
+        val badge: String? = null,
+        val itemUnlocked: InventoryItem? = null,
+        val quickUseItemId: ItemId? = null,
+        val quickUseHotspotId: String? = null
+    ) : ActiveOverlay
+
+    data class StoryChoiceModal(val event: StoryChoiceEvent) : ActiveOverlay
+    data class PuzzleModal(val puzzleType: PuzzleType) : ActiveOverlay
+    data class FluffHintModal(val hint: String, val fluffMood: String, val fluffRescued: Boolean) : ActiveOverlay
+    data class ItemInspectModal(val item: InventoryItem) : ActiveOverlay
+    data object GravyTrainKidsModal : ActiveOverlay
+    data object GravyTrainFinnModal : ActiveOverlay
+    data object ContraptionInspectionModal : ActiveOverlay
+    data object JournalModal : ActiveOverlay
+    data object MapModal : ActiveOverlay
+}
+
+data class MudroomState(
+    val collectedItems: Set<MudroomItemId> = emptySet(),
+    val placedItems: Set<MudroomItemId> = emptySet(),
+    val selectedItem: MudroomItemId? = null,
+    val isFlooding: Boolean = false,
+    val floodSequenceNonce: Int = 0,
+    val systemActivated: Boolean = false
+) {
+    val trayItems: List<MudroomItemId>
+        get() = MudroomItemId.entries.filter { it in collectedItems && it !in placedItems }
+
+    val coatsCount: Int
+        get() = listOf(MudroomItemId.FALLEN_PARKA, MudroomItemId.PUFFER_COAT).count { it in placedItems }
+
+    val accessoriesCount: Int
+        get() = listOf(MudroomItemId.KNIT_MITTENS, MudroomItemId.PLAID_SCARF).count { it in placedItems }
+
+    val bootsCount: Int
+        get() = listOf(MudroomItemId.SNOW_BOOTS, MudroomItemId.WET_SNEAKERS).count { it in placedItems }
+
+    val coatsHung: Boolean
+        get() = coatsCount == 2
+
+    val accessoriesStored: Boolean
+        get() = accessoriesCount == 2
+
+    val bootsLinedUp: Boolean
+        get() = bootsCount == 2
+
+    val allTasksComplete: Boolean
+        get() = placedItems.size == MudroomItemId.entries.size
+}
+
+data class SmartHousePuzzleState(
+    val activeView: SmartHouseView = SmartHouseView.GREAT_ROOM,
+    val pantryOpen: Boolean = false,
+    val fireplaceLit: Boolean = false,
+    val fireplaceFlickerNonce: Int = 0,
+    val enteredSequence: List<Int> = emptyList(),
+    val ladderTriggered: Boolean = false,
+    val feedbackMessage: String = "Activate the 4 safe house controls in the Tattered Lab Notebook's order—avoid the unlabeled brass lever!"
+)
+
+data class OvenDialPuzzleState(
+    val dials: List<Int> = listOf(2, 0, 3, 1),
+    val errorShakeCount: Int = 0
+)
+
+data class TrainChimePuzzleState(
+    val enteredSequence: List<Int> = emptyList(),
+    val lastTappedBell: Int? = null,
+    val feedbackMessage: String = "Tap the 4 regional route chimes from Sylvie & Walt's schedule!"
+)
+
+data class GravyTrainMealState(
+    val kidsSelectedDishes: Set<GravyTrainDishId> = emptySet(),
+    val finnSelectedDishes: Set<GravyTrainDishId> = emptySet(),
+    val kidsFeedback: String = "Swivel around on your stool and lift glass warming domes off the passing Tuscan train for Ayla ('Pa-ta!') and Zoey's 3-pasta scientific tasting flight!",
+    val finnFeedback: String = "Stroll to the General Pickup curved turnaround ends of the Mexican, Asian, and Irish loops to assemble Finn's eclectic international sampler!"
+) {
+    val aylaServed: Boolean
+        get() = GravyTrainDishId.AYLA_SPAGHETTI in kidsSelectedDishes
+
+    val zoeyPastaCount: Int
+        get() = listOf(
+            GravyTrainDishId.ZOEY_BUTTERED_PENNE,
+            GravyTrainDishId.ZOEY_MARINARA_RIGATONI,
+            GravyTrainDishId.ZOEY_MEAT_FUSILLI
+        ).count { it in kidsSelectedDishes }
+
+    val kidsMealComplete: Boolean
+        get() = aylaServed && zoeyPastaCount == 3
+
+    val finnDishCount: Int
+        get() = listOf(
+            GravyTrainDishId.FINN_STREET_TACOS,
+            GravyTrainDishId.FINN_SUSHI_ROLL,
+            GravyTrainDishId.FINN_SHEPHERDS_PIE
+        ).count { it in finnSelectedDishes }
+
+    val finnMealComplete: Boolean
+        get() = finnDishCount == 3
+
+    val allMealsServed: Boolean
+        get() = kidsMealComplete && finnMealComplete
+}
+
+data class BedrockCircuitPuzzleState(
+    // Solvable in 3 moves: Flip Mudroom (0), Bedrock (2), Aurora (3)
+    val bulbsOn: List<Boolean> = listOf(true, false, false, true, false, true),
+    val movesCount: Int = 0
+)
+
+data class ResonantRingsPuzzleState(
+    val outerStep: Int = 4,
+    val middleStep: Int = 3,
+    val innerStep: Int = 1
+)
+
+data class GameUiState(
+    val screenMode: ScreenMode = ScreenMode.TITLE,
+    val currentRoomId: RoomId = RoomId.EXTERIOR,
+    val unlockedRooms: Set<RoomId> = RoomId.entries.toSet(),
+    val visitedRooms: Set<RoomId> = emptySet(),
+    val viewingBuildingExterior: Boolean = false,
+    val fluffRescued: Boolean = false,
+    val inventory: List<ItemId> = emptyList(),
+    val usedItems: Set<ItemId> = emptySet(),
+    val placedItemsByHotspot: Map<String, Set<ItemId>> = emptyMap(),
+    val selectedItemId: ItemId? = null,
+    val solvedPuzzles: Set<PuzzleType> = emptySet(),
+    val choicesMade: Map<ChoiceId, StoryChoiceOption> = emptyMap(),
+    val inspectedHotspots: Set<String> = emptySet(),
+    val journal: List<JournalEntry> = emptyList(),
+    val storyBannerText: String = "",
+    val hintsUsed: Int = 0,
+    val hintTargetHotspotId: String? = null,
+    val debugHotspots: Boolean = false,
+    val lastSoundEvent: SoundEvent? = null,
+    val activeOverlay: ActiveOverlay = ActiveOverlay.None,
+    val mudroomState: MudroomState = MudroomState(),
+    val smartHouseState: SmartHousePuzzleState = SmartHousePuzzleState(),
+    val ovenDialState: OvenDialPuzzleState = OvenDialPuzzleState(),
+    val trainChimeState: TrainChimePuzzleState = TrainChimePuzzleState(),
+    val gravyTrainMealState: GravyTrainMealState = GravyTrainMealState(),
+    val bedrockCircuitState: BedrockCircuitPuzzleState = BedrockCircuitPuzzleState(),
+    val resonantRingsState: ResonantRingsPuzzleState = ResonantRingsPuzzleState(),
+    val worldMapState: WorldMapState = WorldMapState(),
+    val kidsWingSubRoom: KidsWingSubRoom = KidsWingSubRoom.AURORA_LAB,
+    val kidsWingAuroraOn: Boolean = true,
+    val kidsWingBubblesActive: Boolean = false,
+    val apothecarySalveMixed: Boolean = false,
+    val mercantileCarouselSpun: Boolean = false,
+    val mercantileSelectedAisle: GeneralGroceryAisle = GeneralGroceryAisle.CEREAL,
+    val mercantileSpinNonce: Int = 0,
+    val quarkEnergy: Int = 60,
+    val dessertWorldClueUnlocked: Boolean = false,
+    val whistleStopExpress: WhistleStopExpressState = WhistleStopExpressState(),
+    val quarkEnergyPreviewOverride: Boolean? = null,
+    val gateOpenPreviewOverride: Boolean? = null
+) {
+    val currentRoom: RoomDefinition
+        get() = com.example.data.FaradayStoryData.roomFor(currentRoomId)
+
+    val isShowingBuildingExterior: Boolean
+        get() = viewingBuildingExterior && currentRoom.exteriorView != null
+
+    val canExitToBuildingExterior: Boolean
+        get() = (!isShowingBuildingExterior && currentRoom.exteriorView != null) ||
+            currentRoomId in setOf(
+                RoomId.PORCH,
+                RoomId.MUDROOM,
+                RoomId.SMART_HOUSE,
+                RoomId.KIDS_WING,
+                RoomId.MASTER_SUITE,
+                RoomId.SECRET_LAB
+            )
+
+    val activeSceneTitle: String
+        get() = if (isShowingBuildingExterior) currentRoom.exteriorView!!.title else currentRoom.title
+
+    val activeSceneHotspots: List<Hotspot>
+        get() = if (isShowingBuildingExterior) currentRoom.exteriorView!!.hotspots else currentRoom.hotspots
+
+    val isCurrentRoomSolved: Boolean
+        get() = !isShowingBuildingExterior && (currentRoom.puzzleType?.let { it in solvedPuzzles } ?: false)
+
+    val isQuarkCharged: Boolean
+        get() = quarkEnergyPreviewOverride
+            ?: (fluffRescued || solvedPuzzles.isNotEmpty() || smartHouseState.fireplaceLit || kidsWingAuroraOn)
+
+    val isCurrentGateOpen: Boolean
+        get() = gateOpenPreviewOverride ?: when (currentRoomId) {
+            RoomId.MUDROOM -> mudroomState.systemActivated
+            RoomId.SMART_HOUSE -> PuzzleType.SMART_HOUSE_PANEL in solvedPuzzles
+            RoomId.RISING_SPOON -> PuzzleType.OVEN_DIAL_LOCK in solvedPuzzles
+            RoomId.GRAVY_TRAIN -> PuzzleType.TRAIN_CHIMES in solvedPuzzles
+            RoomId.SECRET_LAB -> PuzzleType.BEDROCK_SWITCHBOARD in solvedPuzzles
+            RoomId.MAIN_STREET -> PuzzleType.RESONANT_RINGS in solvedPuzzles
+            else -> true
+        }
+
+    val fluffMood: String
+        get() = when {
+            !fluffRescued -> "Not Yet Met"
+            solvedPuzzles.size >= 5 -> "Radiantly Purring"
+            solvedPuzzles.size >= 3 -> "Warm & Cozy"
+            ItemId.CRYSTALLIZED_HONEY in inventory -> "Sniffing Honey"
+            else -> "Shivering in Pocket"
+        }
+
+    val nextRoomId: RoomId?
+        get() = when (currentRoomId) {
+            RoomId.EXTERIOR -> RoomId.PORCH
+            RoomId.PORCH -> RoomId.MUDROOM
+            RoomId.MUDROOM -> RoomId.SMART_HOUSE
+            RoomId.SMART_HOUSE -> RoomId.RISING_SPOON
+            RoomId.KIDS_WING -> RoomId.RISING_SPOON
+            RoomId.MASTER_SUITE -> RoomId.RISING_SPOON
+            RoomId.RISING_SPOON -> RoomId.GRAVY_TRAIN
+            RoomId.GRAVY_TRAIN -> RoomId.SECRET_LAB
+            RoomId.APOTHECARY -> RoomId.MAIN_STREET
+            RoomId.CLOCKWORK_MERCANTILE -> RoomId.MAIN_STREET
+            RoomId.LITTLE_SPROUTS_DEPOT -> RoomId.MAIN_STREET
+            RoomId.SLEDDING_HILL -> RoomId.SMART_HOUSE
+            RoomId.SECRET_LAB -> RoomId.MAIN_STREET
+            RoomId.MAIN_STREET -> null
+        }
+}

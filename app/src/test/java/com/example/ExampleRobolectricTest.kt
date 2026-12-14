@@ -1,0 +1,640 @@
+package com.example
+
+import android.content.Context
+import android.graphics.BitmapFactory
+import androidx.test.core.app.ApplicationProvider
+import com.example.data.FaradayStoryData
+import com.example.data.FaradayWorldData
+import com.example.data.SharedPrefsExpressHighScoreStore
+import com.example.model.ActiveOverlay
+import com.example.model.ChoiceId
+import com.example.model.ExpressRegion
+import com.example.model.ExpressSpeed
+import com.example.model.GeneralGroceryAisle
+import com.example.model.GravyTrainDishId
+import com.example.model.ItemId
+import com.example.model.KidsWingSubRoom
+import com.example.model.MudroomDropZone
+import com.example.model.MudroomItemId
+import com.example.model.PuzzleType
+import com.example.model.RoomId
+import com.example.model.ScreenMode
+import com.example.model.SmartHouseView
+import com.example.model.WhistleStopExpressState
+import com.example.style.StyleConfig
+import com.example.ui.components.SceneArchitecturalMasks
+import com.example.ui.components.SceneEffectProfile
+import com.example.ui.components.TrainConsistOffsets
+import com.example.ui.components.sampleWhistleStopTrackPose
+import com.example.viewmodel.FaradayGameViewModel
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class ExampleRobolectricTest {
+
+    @Test
+    fun `app name matches Faraday Falls Town`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val appName = context.getString(R.string.app_name)
+        assertEquals("Faraday Falls Town", appName)
+    }
+
+    @Test
+    fun `full eight-scene prologue and Fuzz That Changed It All playthrough reaches finale`() {
+        val vm = FaradayGameViewModel()
+        vm.startNewAdventure()
+        assertEquals(ScreenMode.PLAYING, vm.uiState.value.screenMode)
+        assertEquals(RoomId.EXTERIOR, vm.uiState.value.currentRoomId)
+
+        // Scene 1: Exterior -> Front Porch
+        val exterior = FaradayStoryData.roomFor(RoomId.EXTERIOR)
+        vm.onHotspotTapped(exterior.hotspots.first { it.id == "exterior_front_porch" })
+        assertEquals(RoomId.PORCH, vm.uiState.value.currentRoomId)
+
+        // Scene 2: Porch -> Mudroom
+        val porch = FaradayStoryData.roomFor(RoomId.PORCH)
+        vm.onHotspotTapped(porch.hotspots.first { it.id == "porch_open_doorway" })
+        assertEquals(RoomId.MUDROOM, vm.uiState.value.currentRoomId)
+
+        // Scene 3: Mudroom — find scattered item, test Flood Gag early activation & reset, then search + drag-drop all 6 items
+        val mudroom = FaradayStoryData.roomFor(RoomId.MUDROOM)
+        vm.onHotspotTapped(mudroom.hotspots.first { it.id == "mudroom_item_fallen_parka" })
+        assertTrue(MudroomItemId.FALLEN_PARKA in vm.uiState.value.mudroomState.collectedItems)
+        vm.dropMudroomItemOnZone(MudroomItemId.FALLEN_PARKA, MudroomDropZone.COAT_HOOKS)
+        assertTrue(MudroomItemId.FALLEN_PARKA in vm.uiState.value.mudroomState.placedItems)
+
+        // Press system button before all 6 items are organized -> Flood Gag triggers & resets room
+        vm.onHotspotTapped(mudroom.hotspots.first { it.id == "mudroom_system_button" })
+        assertTrue(vm.uiState.value.mudroomState.isFlooding)
+        assertTrue(vm.uiState.value.mudroomState.collectedItems.isEmpty())
+        assertTrue(vm.uiState.value.mudroomState.placedItems.isEmpty())
+        val floodOverlay = vm.uiState.value.activeOverlay as ActiveOverlay.MessageCard
+        assertTrue(floodOverlay.body.contains("Oops! Now everything is wet. Pick up first!"))
+        vm.dismissOverlay()
+        assertFalse(vm.uiState.value.mudroomState.isFlooding)
+
+        // Search and collect all 6 scattered mudroom items
+        val pickupIds = listOf(
+            "mudroom_item_fallen_parka",
+            "mudroom_item_puffer_coat",
+            "mudroom_item_knit_mittens",
+            "mudroom_item_plaid_scarf",
+            "mudroom_item_snow_boots",
+            "mudroom_item_wet_sneakers"
+        )
+        pickupIds.forEach { id ->
+            vm.onHotspotTapped(mudroom.hotspots.first { it.id == id })
+        }
+        assertEquals(6, vm.uiState.value.mudroomState.collectedItems.size)
+
+        // Dropping an item on the wrong zone keeps it in the tray with helpful feedback
+        vm.dropMudroomItemOnZone(MudroomItemId.SNOW_BOOTS, MudroomDropZone.CUBBY_BASKETS)
+        assertFalse(MudroomItemId.SNOW_BOOTS in vm.uiState.value.mudroomState.placedItems)
+
+        // Drag-and-drop all 6 items onto their matching zones
+        MudroomItemId.entries.forEach { item ->
+            vm.dropMudroomItemOnZone(item, item.targetZone)
+        }
+        assertTrue(vm.uiState.value.mudroomState.allTasksComplete)
+
+        // Safely activate system start -> unlocks Double-Height Living Room
+        vm.onHotspotTapped(mudroom.hotspots.first { it.id == "mudroom_system_button" })
+        assertTrue(vm.uiState.value.mudroomState.systemActivated)
+        assertTrue(PuzzleType.MUDROOM_SYSTEM in vm.uiState.value.solvedPuzzles)
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(mudroom.hotspots.first { it.id == "mudroom_interior_door" })
+        assertEquals(RoomId.SMART_HOUSE, vm.uiState.value.currentRoomId)
+
+        // Scene 4: Double-Height Living Room ("The Benevolent Overlord")
+        // Verify pantry starts SHUT and fireplace starts UNLIT
+        assertFalse(vm.uiState.value.smartHouseState.pantryOpen)
+        assertFalse(vm.uiState.value.smartHouseState.fireplaceLit)
+
+        val smartHouse = FaradayStoryData.roomFor(RoomId.SMART_HOUSE)
+        vm.onHotspotTapped(smartHouse.hotspots.first { it.id == "house_mudroom_panel" })
+        // Push the brass Fireplace Button to ignite the instant hearth
+        vm.onHotspotTapped(smartHouse.hotspots.first { it.id == "house_fireplace_button" })
+        assertTrue(vm.uiState.value.smartHouseState.fireplaceLit)
+        assertTrue(vm.uiState.value.smartHouseState.fireplaceFlickerNonce >= 1)
+
+        // 1st tap on shut pantry opens the door; 2nd tap grabs the Brass Override Key
+        vm.onHotspotTapped(smartHouse.hotspots.first { it.id == "house_rotating_pantry" })
+        assertTrue(vm.uiState.value.smartHouseState.pantryOpen)
+        assertFalse(ItemId.BRASS_OVERRIDE_KEY in vm.uiState.value.inventory)
+        vm.onHotspotTapped(smartHouse.hotspots.first { it.id == "house_rotating_pantry" })
+        assertTrue(ItemId.SMART_HOUSE_MANUAL in vm.uiState.value.inventory)
+        assertTrue(ItemId.BRASS_OVERRIDE_KEY in vm.uiState.value.inventory)
+
+        vm.quickUseItemOnHotspot(ItemId.BRASS_OVERRIDE_KEY, "house_dining_table")
+        vm.tapSmartHouseControl(4) // Rogue ceiling ladder decoy resets safely
+        assertTrue(vm.uiState.value.smartHouseState.ladderTriggered)
+        listOf(0, 1, 2, 3).forEach { vm.tapSmartHouseControl(it) }
+        assertTrue(PuzzleType.SMART_HOUSE_PANEL in vm.uiState.value.solvedPuzzles)
+        vm.advanceToNextRoomOrFinale()
+        assertEquals(RoomId.RISING_SPOON, vm.uiState.value.currentRoomId)
+
+        // Scene 5: The Rising Spoon — rescue Fluff, find Crystallized Honey & Quantum Menu Note, solve Oven Dials
+        val risingSpoon = FaradayStoryData.roomFor(RoomId.RISING_SPOON)
+        vm.onHotspotTapped(risingSpoon.hotspots.first { it.id == "bakery_snowbank_window" })
+        assertTrue(vm.uiState.value.fluffRescued)
+        vm.onHotspotTapped(risingSpoon.hotspots.first { it.id == "bakery_honey_jars" })
+        vm.onHotspotTapped(risingSpoon.hotspots.first { it.id == "bakery_quantum_note" })
+        assertTrue(ItemId.CRYSTALLIZED_HONEY in vm.uiState.value.inventory)
+
+        vm.selectOrInspectInventoryItem(ItemId.CRYSTALLIZED_HONEY)
+        vm.onHotspotTapped(risingSpoon.hotspots.first { it.id == "bakery_opinionated_oven" })
+        vm.cycleOvenDial(0, -2)
+        vm.cycleOvenDial(1, 1)
+        vm.cycleOvenDial(2, -1)
+        vm.cycleOvenDial(3, 2)
+        vm.submitOvenDialCode()
+        assertTrue(PuzzleType.OVEN_DIAL_LOCK in vm.uiState.value.solvedPuzzles)
+        vm.advanceToNextRoomOrFinale()
+        assertEquals(RoomId.GRAVY_TRAIN, vm.uiState.value.currentRoomId)
+
+        // Scene 6: The Gravy Train — select food from train for kids, food from ends for Finn, then chime Tuscan(0), Dessert(2), Irish(1), Frost(3)
+        val gravyTrain = FaradayStoryData.roomFor(RoomId.GRAVY_TRAIN)
+        vm.onHotspotTapped(gravyTrain.hotspots.first { it.id == "train_shelves" })
+        vm.selectOrInspectInventoryItem(ItemId.CONDUCTOR_KEY)
+
+        // Attempting Track Chimes before serving dinner prompts meal selection first
+        vm.onHotspotTapped(gravyTrain.hotspots.first { it.id == "train_chime_box" })
+        assertTrue(vm.uiState.value.activeOverlay is ActiveOverlay.MessageCard)
+        vm.dismissOverlay()
+
+        // 1. Select food from the passing Tuscan train for Ayla & Zoey
+        vm.onHotspotTapped(gravyTrain.hotspots.first { it.id == "train_pasta_cars" })
+        assertEquals(ActiveOverlay.GravyTrainKidsModal, vm.uiState.value.activeOverlay)
+        vm.selectGravyTrainKidsDish(GravyTrainDishId.LYRA_CHEESE_RAVIOLI) // decoy for kids
+        assertFalse(vm.uiState.value.gravyTrainMealState.aylaServed)
+        vm.selectGravyTrainKidsDish(GravyTrainDishId.AYLA_SPAGHETTI)
+        vm.selectGravyTrainKidsDish(GravyTrainDishId.ZOEY_BUTTERED_PENNE)
+        vm.selectGravyTrainKidsDish(GravyTrainDishId.ZOEY_MARINARA_RIGATONI)
+        vm.selectGravyTrainKidsDish(GravyTrainDishId.ZOEY_MEAT_FUSILLI)
+        assertTrue(vm.uiState.value.gravyTrainMealState.kidsMealComplete)
+
+        // 2. Select food from the General Pickup track ends for Finn
+        vm.onHotspotTapped(gravyTrain.hotspots.first { it.id == "train_pickup_ends" })
+        assertEquals(ActiveOverlay.GravyTrainFinnModal, vm.uiState.value.activeOverlay)
+        vm.selectGravyTrainFinnDish(GravyTrainDishId.END_FRIED_RICE) // alt dish
+        assertEquals(0, vm.uiState.value.gravyTrainMealState.finnDishCount)
+        vm.selectGravyTrainFinnDish(GravyTrainDishId.FINN_STREET_TACOS)
+        vm.selectGravyTrainFinnDish(GravyTrainDishId.FINN_SUSHI_ROLL)
+        vm.selectGravyTrainFinnDish(GravyTrainDishId.FINN_SHEPHERDS_PIE)
+        assertTrue(vm.uiState.value.gravyTrainMealState.finnMealComplete)
+        assertTrue(vm.uiState.value.gravyTrainMealState.allMealsServed)
+        vm.dismissOverlay()
+
+        vm.selectOrInspectInventoryItem(ItemId.CONDUCTOR_KEY)
+        vm.onHotspotTapped(gravyTrain.hotspots.first { it.id == "train_chime_box" })
+        listOf(0, 2, 1, 3).forEach { vm.tapTrainBell(it) }
+        assertTrue(PuzzleType.TRAIN_CHIMES in vm.uiState.value.solvedPuzzles)
+        assertTrue(ItemId.COPPER_LEAD in vm.uiState.value.inventory)
+        vm.advanceToNextRoomOrFinale()
+        assertEquals(RoomId.SECRET_LAB, vm.uiState.value.currentRoomId)
+
+        // Scene 7: Secret Basement Lab — grab Ridge Crystal, install Copper Lead, flip Mudroom(0), Bedrock(2), Aurora(3)
+        val secretLab = FaradayStoryData.roomFor(RoomId.SECRET_LAB)
+        vm.onHotspotTapped(secretLab.hotspots.first { it.id == "lab_crystal_vein" })
+        vm.selectOrInspectInventoryItem(ItemId.COPPER_LEAD)
+        vm.onHotspotTapped(secretLab.hotspots.first { it.id == "lab_bedrock_panel" })
+        vm.flipBedrockSwitch(0)
+        vm.flipBedrockSwitch(2)
+        vm.flipBedrockSwitch(3)
+        assertTrue(PuzzleType.BEDROCK_SWITCHBOARD in vm.uiState.value.solvedPuzzles)
+        vm.advanceToNextRoomOrFinale()
+        assertEquals(RoomId.MAIN_STREET, vm.uiState.value.currentRoomId)
+
+        // Scene 8: Main Street — grab Tom's Two-Rock Charm, make Toast choice, place Crystal & Charm, align Resonant Rings
+        val mainStreet = FaradayStoryData.roomFor(RoomId.MAIN_STREET)
+        vm.onHotspotTapped(mainStreet.hotspots.first { it.id == "square_apothecary_store" })
+        val toastChoice = FaradayStoryData.choices[ChoiceId.MAIN_STREET_TOAST]!!.options.first()
+        vm.makeStoryChoice(ChoiceId.MAIN_STREET_TOAST, toastChoice)
+        vm.quickUseItemOnHotspot(ItemId.RIDGE_CRYSTAL, "square_grand_tree")
+        vm.quickUseItemOnHotspot(ItemId.MINERAL_CHARM, "square_grand_tree")
+        repeat(2) { vm.rotateResonantRing(0) }
+        repeat(3) { vm.rotateResonantRing(1) }
+        repeat(2) { vm.rotateResonantRing(2) }
+        assertTrue(PuzzleType.RESONANT_RINGS in vm.uiState.value.solvedPuzzles)
+
+        vm.advanceToNextRoomOrFinale()
+        assertEquals(ScreenMode.FINALE, vm.uiState.value.screenMode)
+    }
+
+    @Test
+    fun `playable Faraday Falls world explores outdoor spots and enters Kids Wing and Toms Apothecary`() {
+        val vm = FaradayGameViewModel()
+        vm.openPlayableWorld()
+        assertEquals(ScreenMode.WORLD_MAP, vm.uiState.value.screenMode)
+
+        // Walk Lyra & Fluff across town and discover an outdoor book landmark
+        vm.updateWorldPlayerPosition(0.24f, 0.22f, facingRight = false)
+        assertEquals(0.24f, vm.uiState.value.worldMapState.playerX, 0.001f)
+        val thinkTankSpot = FaradayWorldData.discoverySpots.first { it.id == "disc_think_tank" }
+        vm.discoverWorldSpot(thinkTankSpot)
+        assertTrue("disc_think_tank" in vm.uiState.value.worldMapState.discoveredSpots)
+        assertEquals(thinkTankSpot, vm.uiState.value.worldMapState.activeDiscovery)
+        vm.dismissWorldDiscovery()
+        assertEquals(null, vm.uiState.value.worldMapState.activeDiscovery)
+
+        // Enter Chapter 3-4 Upstairs Kids' Wing directly from the playable world
+        vm.enterRoomFromWorld(RoomId.KIDS_WING)
+        assertEquals(ScreenMode.PLAYING, vm.uiState.value.screenMode)
+        assertEquals(RoomId.KIDS_WING, vm.uiState.value.currentRoomId)
+        val kidsWing = FaradayStoryData.roomFor(RoomId.KIDS_WING)
+        vm.onHotspotTapped(kidsWing.hotspots.first { it.id == "kids_secret_tunnel" })
+        assertTrue("kids_secret_tunnel" in vm.uiState.value.inspectedHotspots)
+        vm.onHotspotTapped(kidsWing.hotspots.first { it.id == "kids_bubble_bathroom" })
+        assertTrue(vm.uiState.value.kidsWingBubblesActive)
+
+        // Step back out to the world and visit Chapter 11 Tom's Apothecary
+        vm.openPlayableWorld()
+        assertEquals(ScreenMode.WORLD_MAP, vm.uiState.value.screenMode)
+        vm.enterRoomFromWorld(RoomId.APOTHECARY)
+        assertEquals(RoomId.APOTHECARY, vm.uiState.value.currentRoomId)
+        val apothecary = FaradayStoryData.roomFor(RoomId.APOTHECARY)
+        vm.onHotspotTapped(apothecary.hotspots.first { it.id == "apothecary_glowing_cellar" })
+        assertTrue("apothecary_glowing_cellar" in vm.uiState.value.inspectedHotspots)
+        vm.onHotspotTapped(apothecary.hotspots.first { it.id == "apothecary_salve_bench" })
+        assertTrue(vm.uiState.value.apothecarySalveMixed)
+        assertTrue(ItemId.MINERAL_CHARM in vm.uiState.value.inventory)
+    }
+
+    @Test
+    fun `storefront exterior opens before interior, Exit Building returns outside, and Back to Map preserves position and zoom`() {
+        val vm = FaradayGameViewModel()
+        vm.openPlayableWorld()
+
+        // Open Town Tour unlocks every town location right from the start
+        assertEquals(RoomId.entries.toSet(), vm.uiState.value.unlockedRooms)
+
+        // Move Lyra & Fluff and adjust zoom on the overworld map
+        vm.updateWorldPlayerPosition(0.31f, 0.58f, facingRight = true)
+        vm.updateWorldZoomScale(1.85f)
+
+        // Verify all 4 Main Street establishments show their storefront exterior first
+        val storefrontRooms = listOf(
+            RoomId.RISING_SPOON to "ext_rising_spoon_door",
+            RoomId.APOTHECARY to "ext_pebble_pestle_door",
+            RoomId.CLOCKWORK_MERCANTILE to "ext_clockwork_mercantile_door",
+            RoomId.GRAVY_TRAIN to "ext_whistle_stop_door"
+        )
+        for ((roomId, doorId) in storefrontRooms) {
+            vm.enterRoomFromWorld(roomId)
+            assertEquals(ScreenMode.PLAYING, vm.uiState.value.screenMode)
+            assertEquals(roomId, vm.uiState.value.currentRoomId)
+            assertTrue("Expected exterior view first for $roomId", vm.uiState.value.isShowingBuildingExterior)
+            assertFalse(vm.uiState.value.canExitToBuildingExterior)
+
+            // Tap the front door hotspot to step inside
+            val doorHotspot = vm.uiState.value.activeSceneHotspots.first { it.id == doorId }
+            vm.onHotspotTapped(doorHotspot)
+            assertFalse("Expected interior view after tapping front door for $roomId", vm.uiState.value.isShowingBuildingExterior)
+            assertTrue(vm.uiState.value.canExitToBuildingExterior)
+
+            // Exit Building returns smoothly back to the storefront exterior
+            vm.exitBuildingToExterior()
+            assertTrue("Expected Exit Building to return to storefront exterior for $roomId", vm.uiState.value.isShowingBuildingExterior)
+
+            // Back to Map preserves player position and zoom level
+            vm.openPlayableWorld()
+            assertEquals(ScreenMode.WORLD_MAP, vm.uiState.value.screenMode)
+            assertEquals(0.31f, vm.uiState.value.worldMapState.playerX, 0.001f)
+            assertEquals(0.58f, vm.uiState.value.worldMapState.playerY, 0.001f)
+            assertEquals(1.85f, vm.uiState.value.worldMapState.zoomScale ?: 0f, 0.001f)
+        }
+    }
+
+    @Test
+    fun `every room exterior sub-room and world map drawable decodes to a valid bitmap`() {
+        val resources = ApplicationProvider.getApplicationContext<Context>().resources
+        val allDrawables = buildList {
+            add(R.drawable.img_world_faraday_map)
+            add(R.drawable.img_room_smart_house_great_room)
+            add(R.drawable.img_room_smart_house_kitchen_pantry)
+            add(R.drawable.img_room_smart_house_living_hearth)
+            add(R.drawable.img_room_kids_ayla_aurora)
+            add(R.drawable.img_room_kids_zoey_stars)
+            add(R.drawable.img_room_kids_ocean_bath)
+            add(R.drawable.img_room_master_suite)
+            add(R.drawable.img_room_little_sprouts_depot)
+            add(R.drawable.img_room_sledding_hill)
+            FaradayStoryData.rooms.forEach { room ->
+                add(room.imageRes)
+                room.exteriorView?.let { add(it.imageRes) }
+            }
+        }.distinct()
+
+        allDrawables.forEach { resId ->
+            val name = resources.getResourceEntryName(resId)
+            val bitmap = BitmapFactory.decodeResource(resources, resId)
+            assertNotNull("Failed to decode drawable $name", bitmap)
+            assertTrue("Decoded width invalid for $name", bitmap.width > 0)
+            assertTrue("Decoded height invalid for $name", bitmap.height > 0)
+        }
+    }
+
+    @Test
+    fun `StyleConfig registers all 10 canonical assets and assembles consistent prompts`() {
+        val resources = ApplicationProvider.getApplicationContext<Context>().resources
+        val expectedAssets = listOf(
+            "17601.png" to "Whistle-Stop World Kitchen",
+            "17602.png" to "Sterling Rock Lab",
+            "17599.png" to "The Little Sprouts Depot",
+            "17598.png" to "Faraday Falls General Grocery",
+            "17597.png" to "Faraday Falls Apothecary",
+            "17596.png" to "The Rising Spoon",
+            "17595.png" to "Sterling Living Room",
+            "17594.png" to "Sterling Kitchen",
+            "17588.png" to "Sterling Mudroom",
+            "17587.png" to "Sterling Bathroom"
+        )
+        assertEquals(10, StyleConfig.canonicalReferences.size)
+        expectedAssets.forEach { (assetId, title) ->
+            val ref = StyleConfig.referenceByAssetId(assetId)
+            assertNotNull("Missing canonical reference $assetId", ref)
+            assertEquals(title, ref!!.landmarkTitle)
+            val bitmap = BitmapFactory.decodeResource(resources, ref.drawableRes)
+            assertNotNull("Canonical drawable failed to decode for $assetId", bitmap)
+        }
+
+        // Verify TOWN_WARM vs SMART_TWILIGHT palette assignment & prompt assembly order
+        val warmSpec = StyleConfig.assemblePrompt(
+            roomId = RoomId.CLOCKWORK_MERCANTILE,
+            sceneDescription = "Close-up of brass rotating grocery carousel gears.",
+            quarkCharged = true,
+            gateOpen = false
+        )
+        assertEquals("17598.png", warmSpec.referenceAsset.assetId)
+        assertEquals(StyleConfig.PaletteChip.TOWN_WARM, warmSpec.paletteChip)
+        assertTrue(warmSpec.fullPrompt.startsWith(StyleConfig.MASTER_STYLE_ANCHOR))
+        assertTrue(warmSpec.fullPrompt.contains(StyleConfig.PaletteChip.TOWN_WARM.promptFragment))
+        assertTrue(warmSpec.fullPrompt.contains(StyleConfig.StateChip.QUARK_CHARGED.promptFragment))
+        assertTrue(warmSpec.fullPrompt.contains(StyleConfig.StateChip.GATE_SEALED.promptFragment))
+
+        val twilightSpec = StyleConfig.assemblePrompt(
+            roomId = RoomId.MUDROOM,
+            quarkCharged = false,
+            gateOpen = true
+        )
+        assertEquals("17588.png", twilightSpec.referenceAsset.assetId)
+        assertEquals(StyleConfig.PaletteChip.SMART_TWILIGHT, twilightSpec.paletteChip)
+        assertTrue(twilightSpec.fullPrompt.startsWith(StyleConfig.MASTER_STYLE_ANCHOR))
+        assertTrue(twilightSpec.fullPrompt.contains(StyleConfig.PaletteChip.SMART_TWILIGHT.promptFragment))
+        assertTrue(twilightSpec.fullPrompt.contains(StyleConfig.StateChip.QUARK_LOW_POWER.promptFragment))
+        assertTrue(twilightSpec.fullPrompt.contains(StyleConfig.StateChip.GATE_OPEN.promptFragment))
+
+        // Verify direct Sterling House interior navigation across all 5 canonical Sterling rooms
+        val vm = FaradayGameViewModel()
+        vm.navigateToSterlingRoom(RoomId.SMART_HOUSE, smartHouseView = SmartHouseView.LIVING_HEARTH)
+        assertEquals("17595.png", StyleConfig.closestReferenceFor(vm.uiState.value.currentRoomId, vm.uiState.value.smartHouseState.activeView, vm.uiState.value.kidsWingSubRoom).assetId)
+        vm.navigateToSterlingRoom(RoomId.SMART_HOUSE, smartHouseView = SmartHouseView.KITCHEN_PANTRY)
+        assertEquals("17594.png", StyleConfig.closestReferenceFor(vm.uiState.value.currentRoomId, vm.uiState.value.smartHouseState.activeView, vm.uiState.value.kidsWingSubRoom).assetId)
+        vm.navigateToSterlingRoom(RoomId.MUDROOM)
+        assertEquals("17588.png", StyleConfig.closestReferenceFor(vm.uiState.value.currentRoomId, vm.uiState.value.smartHouseState.activeView, vm.uiState.value.kidsWingSubRoom).assetId)
+        vm.navigateToSterlingRoom(RoomId.KIDS_WING, kidsWingSubRoom = KidsWingSubRoom.OCEAN_BATHROOM)
+        assertEquals("17587.png", StyleConfig.closestReferenceFor(vm.uiState.value.currentRoomId, vm.uiState.value.smartHouseState.activeView, vm.uiState.value.kidsWingSubRoom).assetId)
+        vm.navigateToSterlingRoom(RoomId.SECRET_LAB)
+        assertEquals("17602.png", StyleConfig.closestReferenceFor(vm.uiState.value.currentRoomId, vm.uiState.value.smartHouseState.activeView, vm.uiState.value.kidsWingSubRoom).assetId)
+    }
+
+    @Test
+    fun `SceneEffectProfile maps all 10 canonical scenes and interactive grocery and mudroom triggers update state`() {
+        val resolvedProfiles = listOf(
+            SceneEffectProfile.resolve(RoomId.GRAVY_TRAIN, false, SmartHouseView.GREAT_ROOM, KidsWingSubRoom.AURORA_LAB),
+            SceneEffectProfile.resolve(RoomId.SECRET_LAB, false, SmartHouseView.GREAT_ROOM, KidsWingSubRoom.AURORA_LAB),
+            SceneEffectProfile.resolve(RoomId.LITTLE_SPROUTS_DEPOT, false, SmartHouseView.GREAT_ROOM, KidsWingSubRoom.AURORA_LAB),
+            SceneEffectProfile.resolve(RoomId.CLOCKWORK_MERCANTILE, false, SmartHouseView.GREAT_ROOM, KidsWingSubRoom.AURORA_LAB),
+            SceneEffectProfile.resolve(RoomId.APOTHECARY, false, SmartHouseView.GREAT_ROOM, KidsWingSubRoom.AURORA_LAB),
+            SceneEffectProfile.resolve(RoomId.RISING_SPOON, false, SmartHouseView.GREAT_ROOM, KidsWingSubRoom.AURORA_LAB),
+            SceneEffectProfile.resolve(RoomId.SMART_HOUSE, false, SmartHouseView.LIVING_HEARTH, KidsWingSubRoom.AURORA_LAB),
+            SceneEffectProfile.resolve(RoomId.SMART_HOUSE, false, SmartHouseView.KITCHEN_PANTRY, KidsWingSubRoom.AURORA_LAB),
+            SceneEffectProfile.resolve(RoomId.MUDROOM, false, SmartHouseView.GREAT_ROOM, KidsWingSubRoom.AURORA_LAB),
+            SceneEffectProfile.resolve(RoomId.KIDS_WING, false, SmartHouseView.GREAT_ROOM, KidsWingSubRoom.OCEAN_BATHROOM)
+        )
+        assertEquals(SceneEffectProfile.entries, resolvedProfiles)
+        assertEquals(null, SceneEffectProfile.resolve(RoomId.CLOCKWORK_MERCANTILE, true, SmartHouseView.GREAT_ROOM, KidsWingSubRoom.AURORA_LAB))
+
+        // Interactive General Grocery Aisle Control console triggers 2s gear/arrow spin
+        val vm = FaradayGameViewModel()
+        vm.selectGroceryAisle(GeneralGroceryAisle.BAKING)
+        assertEquals(GeneralGroceryAisle.BAKING, vm.uiState.value.mercantileSelectedAisle)
+        assertEquals(1, vm.uiState.value.mercantileSpinNonce)
+        assertTrue(vm.uiState.value.mercantileCarouselSpun)
+
+        // Interactive Mudroom Flood & Drain sequence increments nonce and completes cleanly
+        vm.navigateToSterlingRoom(RoomId.MUDROOM)
+        val mudroom = FaradayStoryData.roomFor(RoomId.MUDROOM)
+        vm.onHotspotTapped(mudroom.hotspots.first { it.id == "mudroom_system_button" })
+        assertTrue(vm.uiState.value.mudroomState.isFlooding)
+        assertEquals(1, vm.uiState.value.mudroomState.floodSequenceNonce)
+        vm.completeMudroomFloodSequence()
+        assertFalse(vm.uiState.value.mudroomState.isFlooding)
+    }
+
+    @Test
+    fun `Whistle-Stop Express tracks launch mini-game, collect dishes, return empty plates, and award Quark energy and Dessert World clue`() {
+        val vm = FaradayGameViewModel()
+        vm.enterRoomFromWorld(RoomId.GRAVY_TRAIN)
+        vm.enterBuildingInterior()
+
+        val gravyRoom = FaradayStoryData.roomFor(RoomId.GRAVY_TRAIN)
+        val trackIds = listOf("track_mexico", "track_italia", "track_paris", "track_china")
+        trackIds.forEach { trackId ->
+            val spot = gravyRoom.hotspots.firstOrNull { it.id == trackId }
+            assertNotNull("Expected clickable track hotspot $trackId", spot)
+        }
+
+        // Clicking any of the four booth train tracks opens Whistle-Stop Express on Order #1 (2 dishes)
+        vm.onHotspotTapped(gravyRoom.hotspots.first { it.id == "track_mexico" })
+        val initialExpress = vm.uiState.value.whistleStopExpress
+        assertTrue(initialExpress.isActive)
+        assertEquals(1, initialExpress.currentOrderNumber)
+        assertEquals(2, initialExpress.targetDishes.size)
+        assertEquals(0, initialExpress.ordersCompleted)
+        assertEquals(0, initialExpress.highScore)
+        assertEquals(1.0f, initialExpress.speedMultiplier, 0.001f)
+        assertEquals(0, initialExpress.emptyPlatesReturned)
+        assertEquals(3, initialExpress.emptyPlatesRemaining)
+        assertEquals(ExpressSpeed.LOCAL_EXPRESS, initialExpress.speed)
+
+        // Speed toggle switches between Local Express and Bullet Train
+        vm.toggleWhistleStopSpeed()
+        assertEquals(ExpressSpeed.BULLET_TRAIN, vm.uiState.value.whistleStopExpress.speed)
+        vm.toggleWhistleStopSpeed()
+        assertEquals(ExpressSpeed.LOCAL_EXPRESS, vm.uiState.value.whistleStopExpress.speed)
+
+        // Clicking a mismatched inbound car lets out a steam puff without collecting it
+        val mismatchCar = vm.uiState.value.whistleStopExpress.cars.first { car ->
+            !car.isOutboundFlatcar && car.dish !in vm.uiState.value.whistleStopExpress.targetDishes
+        }
+        vm.tapExpressTrainCar(mismatchCar.id, 0.25f, 0.55f)
+        assertNotNull(vm.uiState.value.whistleStopExpress.steamPuff)
+        assertTrue(vm.uiState.value.whistleStopExpress.collectedDishes.isEmpty())
+
+        // Clicking all matching inbound cars for Order #1 collects them onto the tray with flying cloche animation
+        val matchingCars = vm.uiState.value.whistleStopExpress.cars.filter { car ->
+            !car.isOutboundFlatcar && car.dish in vm.uiState.value.whistleStopExpress.targetDishes
+        }
+        assertEquals(initialExpress.targetDishes.size, matchingCars.size)
+        matchingCars.forEach { car ->
+            vm.tapExpressTrainCar(car.id, 0.40f, 0.60f)
+        }
+        assertEquals(initialExpress.targetDishes.size, vm.uiState.value.whistleStopExpress.collectedDishes.size)
+        assertNotNull(vm.uiState.value.whistleStopExpress.flyingDish)
+        assertFalse(vm.uiState.value.whistleStopExpress.isOrderComplete)
+
+        // Loading 3 empty plates onto outbound return flatcars increments Empty Plates Returned to 3/3
+        val outboundCars = vm.uiState.value.whistleStopExpress.cars.filter { it.isOutboundFlatcar }
+        assertEquals(4, outboundCars.size)
+        val energyBefore = vm.uiState.value.quarkEnergy
+        assertFalse(vm.uiState.value.dessertWorldClueUnlocked)
+
+        // Load first plate by selecting plate stack + tapping return car, next two via drag-and-drop callback
+        vm.toggleExpressPlateSelection()
+        assertTrue(vm.uiState.value.whistleStopExpress.selectedPlateFromTray)
+        vm.tapExpressTrainCar(outboundCars[0].id, 0.20f, 0.62f)
+        assertEquals(1, vm.uiState.value.whistleStopExpress.emptyPlatesReturned)
+
+        vm.loadEmptyPlateOntoFlatcar(outboundCars[1].id)
+        vm.loadEmptyPlateOntoFlatcar(outboundCars[2].id)
+        assertEquals(3, vm.uiState.value.whistleStopExpress.emptyPlatesReturned)
+        assertEquals(0, vm.uiState.value.whistleStopExpress.emptyPlatesRemaining)
+        assertTrue(vm.uiState.value.whistleStopExpress.isOrderComplete)
+        assertTrue(vm.uiState.value.whistleStopExpress.rewardClaimed)
+        assertEquals(1, vm.uiState.value.whistleStopExpress.ordersCompleted)
+        assertEquals(1, vm.uiState.value.whistleStopExpress.highScore)
+        assertTrue(vm.uiState.value.whistleStopExpress.isNewHighScore)
+
+        // Completing both dishes and plates awards +20 Quark energy and unlocks Dessert World Clue Token
+        assertEquals(energyBefore + 20, vm.uiState.value.quarkEnergy)
+        assertTrue(vm.uiState.value.dessertWorldClueUnlocked)
+        assertTrue(vm.uiState.value.journal.any { it.title.contains("Dessert World Clue Token") })
+    }
+
+    @Test
+    fun `Whistle-Stop Express scales order length up to 6, speeds up smoothly with cap, persists high score, and resets run cleanly`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences(SharedPrefsExpressHighScoreStore.PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().clear().commit()
+
+        val store = SharedPrefsExpressHighScoreStore(context)
+        val vm = FaradayGameViewModel()
+        vm.attachHighScoreStore(store)
+        vm.openWhistleStopExpress(resetOrder = false)
+
+        // Verify progressive order length across Orders 1..8 and guaranteed solvability on active cars
+        val expectedCounts = listOf(2, 2, 3, 3, 4, 5, 6, 6)
+        var lastSpeedMultiplier = 0.99f
+        expectedCounts.forEachIndexed { index, expectedCount ->
+            val orderNum = index + 1
+            val exp = vm.uiState.value.whistleStopExpress
+            assertEquals("Order #$orderNum number", orderNum, exp.currentOrderNumber)
+            assertEquals("Order #$orderNum dish count", expectedCount, exp.targetDishes.size)
+            assertTrue("Speed multiplier should increase smoothly", exp.speedMultiplier > lastSpeedMultiplier)
+            lastSpeedMultiplier = exp.speedMultiplier
+
+            // Every required dish must exist on an active inbound train car
+            val activeDishes = exp.cars.filter { !it.isOutboundFlatcar }.mapNotNull { it.dish }.toSet()
+            assertTrue("Order #$orderNum dishes must spawn on trains", exp.targetDishes.all { it in activeDishes })
+
+            // Complete all target dishes + 3 empty plates
+            exp.targetDishes.forEach { dish ->
+                val car = vm.uiState.value.whistleStopExpress.cars.first { !it.isOutboundFlatcar && it.dish == dish }
+                vm.tapExpressTrainCar(car.id, 0.35f, 0.58f)
+            }
+            val returnCars = vm.uiState.value.whistleStopExpress.cars.filter { it.isOutboundFlatcar }
+            vm.loadEmptyPlateOntoFlatcar(returnCars[0].id)
+            vm.loadEmptyPlateOntoFlatcar(returnCars[1].id)
+            vm.loadEmptyPlateOntoFlatcar(returnCars[2].id)
+
+            val after = vm.uiState.value.whistleStopExpress
+            assertTrue(after.isOrderComplete)
+            assertEquals(orderNum, after.ordersCompleted)
+            assertEquals(orderNum, after.highScore)
+            assertTrue(after.isNewHighScore)
+            assertEquals(orderNum, store.getHighScore())
+
+            // Advance to next order
+            vm.openWhistleStopExpress(resetOrder = true)
+        }
+
+        // Verify progressive train speed-up caps cleanly at MAX_SPEED_MULTIPLIER
+        assertEquals(
+            WhistleStopExpressState.MAX_SPEED_MULTIPLIER,
+            WhistleStopExpressState.speedMultiplierFor(ordersCompleted = 30),
+            0.0001f
+        )
+
+        // Resetting the run resets Orders Completed to 0 and speed to 1.00x while keeping saved High Score intact
+        vm.resetWhistleStopRun()
+        val afterReset = vm.uiState.value.whistleStopExpress
+        assertEquals(0, afterReset.ordersCompleted)
+        assertEquals(1, afterReset.currentOrderNumber)
+        assertEquals(2, afterReset.targetDishes.size)
+        assertEquals(1.0f, afterReset.speedMultiplier, 0.001f)
+        assertEquals(8, afterReset.highScore)
+        assertFalse(afterReset.isNewHighScore)
+
+        // A brand-new ViewModel session reloads the persisted High Score from SharedPreferences
+        val nextSessionVm = FaradayGameViewModel()
+        nextSessionVm.attachHighScoreStore(SharedPrefsExpressHighScoreStore(context))
+        assertEquals(8, nextSessionVm.uiState.value.whistleStopExpress.highScore)
+    }
+
+    @Test
+    fun `architectural snow masks, hearth firebox bounds, and perspective-scaled miniature trains stay within exact boundaries`() {
+        // 1. All 5 snowy-window rooms define exact non-empty glass pane polygons strictly inside [0..1]
+        val allWindowSets = listOf(
+            SceneArchitecturalMasks.livingRoomWindowPolygons,
+            SceneArchitecturalMasks.kitchenWindowPolygons,
+            SceneArchitecturalMasks.risingSpoonWindowPolygons,
+            SceneArchitecturalMasks.generalGroceryWindowPolygons,
+            SceneArchitecturalMasks.apothecaryWindowPolygons
+        )
+        allWindowSets.forEach { polygons ->
+            assertTrue(polygons.isNotEmpty())
+            polygons.forEach { poly ->
+                assertTrue("Window polygon needs >= 3 vertices", poly.size >= 3)
+                poly.forEach { pt ->
+                    assertTrue(pt.x in 0f..1f && pt.y in 0f..1f)
+                }
+            }
+        }
+        // Living Room cathedral windows stay strictly on the left wall (x <= 0.25) so zero snow enters the room
+        assertTrue(SceneArchitecturalMasks.livingRoomWindowPolygons.flatten().all { it.x <= 0.25f && it.y <= 0.74f })
+
+        // 2. Living Room stone firebox and Rising Spoon brick oven mouth stay strictly inside their openings
+        val firebox = SceneArchitecturalMasks.livingRoomFireboxBounds
+        assertTrue(firebox.left >= 0.52f && firebox.right <= 0.63f)
+        assertTrue(firebox.top >= 0.62f && firebox.bottom <= 0.73f)
+
+        val ovenMouth = SceneArchitecturalMasks.risingSpoonOvenMouthBounds
+        assertTrue(ovenMouth.left >= 0.52f && ovenMouth.right <= 0.63f)
+        assertTrue(ovenMouth.top >= 0.40f && ovenMouth.bottom <= 0.52f)
+
+        // 3. Coupled miniature trains scale larger in perspective at front U-bend than at back brick tunnels
+        ExpressRegion.entries.forEach { region ->
+            val backTunnelPose = sampleWhistleStopTrackPose(region, 0.08f)
+            val frontUBendPose = sampleWhistleStopTrackPose(region, 0.50f)
+            assertTrue(
+                "Expected front U-bend scale > back tunnel scale for $region",
+                frontUBendPose.perspectiveScale > backTunnelPose.perspectiveScale + 0.35f
+            )
+            assertTrue(frontUBendPose.position.y > backTunnelPose.position.y + 0.18f)
+        }
+        assertTrue(TrainConsistOffsets.LOCOMOTIVE < TrainConsistOffsets.DISH_CAR_1)
+        assertTrue(TrainConsistOffsets.DISH_CAR_1 < TrainConsistOffsets.DISH_CAR_2)
+        assertTrue(TrainConsistOffsets.DISH_CAR_2 < TrainConsistOffsets.RETURN_FLATCAR)
+        assertTrue(TrainConsistOffsets.RETURN_FLATCAR < TrainConsistOffsets.CABOOSE)
+    }
+}

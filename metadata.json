@@ -1,0 +1,8 @@
+{
+  "name": "Faraday Falls Town",
+  "description": "An interactive playable town world and cozy winter mystery adapted from Faraday Falls: The Fuzz That Changed It All — explore the snowy valley, Sterling Smart House, Kids' Wing, Rising Spoon, Tom's Apothecary, and Gravy Train.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

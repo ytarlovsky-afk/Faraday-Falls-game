@@ -1,0 +1,469 @@
+(function (global) {
+  const FW = (global.FaradayWeb = global.FaradayWeb || {});
+  const IMG_BASE = global.FARADAY_IMG_BASE || './app/src/main/res/drawable-nodpi';
+  const imgPath = (filename) => `${IMG_BASE}/${filename}`;
+
+  const ITEMS = {
+    SMART_HOUSE_MANUAL: {
+      id: 'SMART_HOUSE_MANUAL',
+      name: 'Tattered Lab Notebook',
+      shortName: 'House Manual',
+      emoji: '📜',
+      description:
+        "Handed over by the nervous realtor like an unexploded firework! Crammed with erratic arrows and the safe reset sequence for the dining table.",
+      clueText:
+        'Benevolent Overlord Safe Reset:\n1. Mudroom Wash\n2. Instant Hearth\n3. Stealth TV\n4. Rotating Pantry\n(Never flip the unlabeled brass switch!)',
+    },
+    BRASS_OVERRIDE_KEY: {
+      id: 'BRASS_OVERRIDE_KEY',
+      name: 'Brass Override Key',
+      shortName: 'Brass Key',
+      image: imgPath('img_item_brass_key.png'),
+      emoji: '🗝️',
+      description:
+        "A gleaming vintage brass key riding on the impossibly deep rotating pantry carousel! Unlocks the dining nook's hidden mechanical control panel.",
+    },
+    CRYSTALLIZED_HONEY: {
+      id: 'CRYSTALLIZED_HONEY',
+      name: 'Crystallized Honey',
+      shortName: 'Honey Jar',
+      image: imgPath('img_item_honey_jar.png'),
+      emoji: '🍯',
+      description:
+        'Who puts honey in the fridge?! Still, a warm dab of sweet honey is just the thing to perk up a shivering pocket-sized puffball.',
+    },
+    LAB_NOTEBOOK: {
+      id: 'LAB_NOTEBOOK',
+      name: 'Quantum Menu & Lab Note',
+      shortName: 'Oven Clue',
+      emoji: '📋',
+      description:
+        "Tilly's chalkboard recipe note scribbled alongside Frank's brass-dial sketch for the opinionated steampunk oven.",
+      clueText:
+        'Oven Calibration Order:\n1. Snowflake (Snowbank Rescue)\n2. Candy Cane (Sparkling Lemonade)\n3. Cinnamon Swirl (Mini Pastries)\n4. Golden Star (Quantum Harmony)',
+    },
+    CONDUCTOR_KEY: {
+      id: 'CONDUCTOR_KEY',
+      name: "Walt's Conductor Key",
+      shortName: 'Train Key',
+      image: imgPath('img_item_conductor_key.png'),
+      emoji: '🔑',
+      description:
+        "A gleaming brass key tucked in the caboose of Walt Bellwether's painted steam locomotive. Unlocks the Gravy Train chime switchboard!",
+    },
+    TRAIN_SCHEDULE: {
+      id: 'TRAIN_SCHEDULE',
+      name: "Sylvie's Route Schedule",
+      shortName: 'Route Clue',
+      emoji: '🎵',
+      description:
+        "A flour-dusted route card tucked by the Paris diorama showing the exact 4-bell dispatch order so Walt's trains never collide!",
+      clueText:
+        'Gravy Train 4-Chime Sequence:\n1st: Tuscan Red\n2nd: Dessert Gold\n3rd: Irish Pine\n4th: Frost Blue',
+    },
+    COPPER_LEAD: {
+      id: 'COPPER_LEAD',
+      name: 'Copper Coupling Lead',
+      shortName: 'Copper Lead',
+      image: imgPath('img_item_copper_lead.png'),
+      emoji: '⚡',
+      description:
+        "A gleaming hand-wound copper lab lead (with a suspiciously helpful hint of chocolate pudding luck!) for Finn's secret basement bedrock panel.",
+    },
+    RIDGE_CRYSTAL: {
+      id: 'RIDGE_CRYSTAL',
+      name: 'Battery Bedrock Crystal',
+      shortName: 'Glow Stone',
+      image: imgPath('img_item_ridge_crystal.png'),
+      emoji: '💎',
+      description:
+        "A pale translucent crystal from the glowing subterranean vein beneath the Sterling house—just like Tom's ridge rock that lights up whenever Fluff hops near!",
+    },
+    MINERAL_CHARM: {
+      id: 'MINERAL_CHARM',
+      name: "Tom's Two-Rock Charm",
+      shortName: 'Salve Charm',
+      image: imgPath('img_item_mineral_charm.png'),
+      emoji: '🎀',
+      description:
+        "A festive crimson-ribboned charm from Tom's Apothecary & Mabel's General Store, blending Faraday Falls' two-rock herbal wonder with holiday cheer.",
+    },
+  };
+
+  const MUDROOM_ZONES = {
+    CUBBY_BASKETS: { id: 'CUBBY_BASKETS', label: 'Upper Cubby Baskets' },
+    COAT_HOOKS: { id: 'COAT_HOOKS', label: 'Brass Coat Hooks' },
+    FLOOR_TILES: { id: 'FLOOR_TILES', label: 'Tiled Floor Sensors' },
+  };
+
+  const MUDROOM_ITEMS = [
+    { id: 'FALLEN_PARKA', name: 'Fallen Parka', shortName: 'Parka', targetZone: 'COAT_HOOKS', image: imgPath('img_item_fallen_parka.png'), normX: 0.28, normY: 0.72, w: 0.11, h: 0.16 },
+    { id: 'PUFFER_COAT', name: 'Striped Puffer', shortName: 'Puffer', targetZone: 'COAT_HOOKS', image: imgPath('img_item_puffer_coat.png'), normX: 0.66, normY: 0.75, w: 0.10, h: 0.15 },
+    { id: 'KNIT_MITTENS', name: 'Knit Mittens', shortName: 'Mittens', targetZone: 'CUBBY_BASKETS', image: imgPath('img_item_knit_mittens.png'), normX: 0.46, normY: 0.69, w: 0.10, h: 0.12 },
+    { id: 'PLAID_SCARF', name: 'Beanie & Scarf', shortName: 'Scarf', targetZone: 'CUBBY_BASKETS', image: imgPath('img_item_plaid_scarf.png'), normX: 0.57, normY: 0.70, w: 0.11, h: 0.12 },
+    { id: 'SNOW_BOOTS', name: 'Snow Boots', shortName: 'Boots', targetZone: 'FLOOR_TILES', image: imgPath('img_item_snow_boots.png'), normX: 0.40, normY: 0.87, w: 0.12, h: 0.13 },
+    { id: 'WET_SNEAKERS', name: 'Muddy Sneakers', shortName: 'Shoes', targetZone: 'FLOOR_TILES', image: imgPath('img_item_wet_sneakers.png'), normX: 0.60, normY: 0.89, w: 0.12, h: 0.13 },
+  ];
+
+  const GROCERY_AISLES = [
+    { id: 'CEREAL', label: 'Cereal', summary: 'Honey-oat loops, starry cornflakes, and alpine granola spin into reach!' },
+    { id: 'DRY_GOODS', label: 'Dry Goods', summary: 'Mason jars of wild rice, lentils, rolled oats, and winter beans glide forward!' },
+    { id: 'BAKING', label: 'Baking', summary: 'Pastry flour, cinnamon tins, maple sugar, and cocoa rotate into the archway!' },
+    { id: 'CANNED', label: 'Canned', summary: 'Heirloom tomato jars, spiced pears, and alpine broth tins lock into place!' },
+    { id: 'SNACKS', label: 'Snacks', summary: 'Peppermint bark, spiced winter crackers, and honey-roasted nuts roll around!' },
+    { id: 'HOUSEHOLD', label: 'Household', summary: 'Beeswax tapers, brass polish, wool soaps, and lantern wicks slide right up!' },
+  ];
+
+  const CHOICES = {
+    SMART_HOUSE_SCIENCE: {
+      id: 'SMART_HOUSE_SCIENCE',
+      speakerName: 'Zoey & Finn',
+      speakerRole: 'NASA-Grade House Testers',
+      prompt: 'Zoey bounces on the sectional, deploys the Stealth TV, and grins. "Don\'t worry, Mom! I\'ll test every switch and button. Can I keep investigating? For science?"',
+      options: [
+        { id: 'for_science', label: '"For science!" (Explore Boldly)', subtitle: "Cheer on Zoey and Finn's fearless curiosity!", reaction: '"YES!" Zoey cheers. "Check the endless rotating pantry on the left for a brass key so we can get our dinner back!"', cheerTag: 'For Science!', finaleSnippet: "Zoey and Finn laughed about conquering The Benevolent Overlord on day one 'for science!'" },
+        { id: 'lab_protocol', label: '"Check the Lab Notebook First!"', subtitle: 'Run a careful, peer-reviewed household experiment with Finn', reaction: 'Finn salutes with the tattered lab notebook! "Smart call, Dr. Sterling—check the rotating pantry for the brass key!"', cheerTag: 'Lab Protocol', finaleSnippet: "Lyra's careful lab notebook notes finally tamed every quirky button inside The Benevolent Overlord" },
+      ],
+    },
+    KIDS_WING_EXPLORE: {
+      id: 'KIDS_WING_EXPLORE',
+      speakerName: 'Zoey Sterling',
+      speakerRole: 'Chief Lab Officer of Upstairs Wing',
+      prompt: 'Zoey grins beneath shimmering Aurora lights. "Mom! Real borosilicate flasks AND a 25-foot secret crawl tunnel! What should we test first?"',
+      options: [
+        { id: 'crawl_tunnel', label: "Crawl the Secret Tunnel to Ayla's Stars", subtitle: "Commute on hands and knees to Ayla's starry planetarium ('Tars!')", reaction: "Halfway through the softly lit tunnel, Ayla points straight up at Orion and whispers, 'Tars...'", cheerTag: 'Starlight Explorer', finaleSnippet: 'Zoey and Ayla giggled in their starry observatory and rope-suspended Aurora lair' },
+        { id: 'bubble_bathroom', label: 'Test Page 22: The Bubble Bathroom!', subtitle: "Flip Finn's kid-safe brass toggle for dry-touch vanilla rainbow bubbles", reaction: "BLOOP-BLOOP! Iridescent dry-touch bubbles cascade floor-to-ceiling! 'Can we take a bath every morning?!'", cheerTag: 'Bubble Nobel Prize', finaleSnippet: "rainbow dry-touch soap bubbles drifted cheerfully out of the girls' famous bubble bathroom" },
+      ],
+    },
+    RISING_SPOON_BAKE: {
+      id: 'RISING_SPOON_BAKE',
+      speakerName: 'Tilly',
+      speakerRole: 'Owner of The Rising Spoon',
+      prompt: '"Oh, look at those sparkling sapphire eyes peeking out of your pocket! My opinionated oven has been acting moody. What shall we let him bake?"',
+      options: [
+        { id: 'cinnamon_pastries', label: 'Cinnamon-Cherry Mini Pastries', subtitle: 'Golden swirls that make Fluff purr', reaction: '"Head Chef Fluff approves! Check my giant Quantum Chalkboard Menu behind the counter to calibrate the oven\'s 4 brass dials!"', cheerTag: 'Cozy Purr', finaleSnippet: "Tilly passed out warm trays of Fluff's favorite cinnamon-cherry mini pastries" },
+        { id: 'quantum_pizzas', label: 'Oven-Vetoed Pepperoni & Cheese Pizzas', subtitle: 'Piping-hot slices with sparkling lemonade', reaction: '"Ha! Never argue with a sentient brick oven when the girls are hungry! Peek at the Quantum Chalkboard to calibrate the dials!"', cheerTag: 'Oven Approved', finaleSnippet: "Tilly's opinionated oven triumphantly served bubbling holiday pizzas and sparkling lemonade" },
+      ],
+    },
+    GRAVY_TRAIN_TEST: {
+      id: 'GRAVY_TRAIN_TEST',
+      speakerName: 'Walt & Sylvie Bellwether',
+      speakerRole: 'Conductors of Whistle-Stop World Kitchen',
+      prompt: '"Welcome back aboard, eccentric misfits!" Sylvie laughs softly. "How should we test whether happy Fluff steadies our kitchen and tracks?"',
+      options: [
+        { id: 'purr_lasagna', label: "Sylvie's Purr-Baked Lasagna Test", subtitle: "Let Sylvie rub Fluff's belly right beside the kitchen ovens", reaction: '"Mon dieu—he purred and the lasagna baked three minutes early! Grab Walt\'s Conductor Key on the México locomotive!"', cheerTag: 'Purr-Baked Magic', finaleSnippet: "Sylvie unveiled a bubbling feast of purr-baked holiday lasagna while Walt's trains chimed in harmony" },
+        { id: 'dessert_world', label: 'Dessert World Chocolate Mountain Lap', subtitle: 'Let Zoey, Ayla, and Fluff sample vanilla cream & churros', reaction: '"Look at Fluff licking vanilla cream—the candy-lit carnival track brightened right up! Check the México locomotive for Walt\'s key!"', cheerTag: 'Dessert Express', finaleSnippet: 'the Bellwether Express looped merrily through Dessert World with churros and a chocolate fountain' },
+      ],
+    },
+    APOTHECARY_REMEDY: {
+      id: 'APOTHECARY_REMEDY',
+      speakerName: 'Tom',
+      speakerRole: 'Herbalist, Chemist & Rock Collector',
+      prompt: 'Tom sets down his stoneware jar of two-rock salve as Fluff peeks out. "Well, hello there! What brings a biologist and a sparkling puffball to my apothecary?"',
+      options: [
+        { id: 'biologist_notes', label: "Share Lyra's Biologist Field Notes", subtitle: 'Discuss thermoregulation, honey metabolism, and mineral resonance', reaction: "Tom chuckles warmly. 'Half the town talks like that before breakfast! Check my glowing crystal cabinet on the right!'", cheerTag: 'Field Biologist', finaleSnippet: 'Lyra and Tom swapped chemistry stories beside his greenhouse apothecary and mineral cabinet' },
+        { id: 'fly_me_moon', label: 'Ask About His Two-Rock Salve Discovery', subtitle: "Hear the hilarious 'Fly Me to the Moon' story!", reaction: "Tom laughs! 'Three weeks of humming Fly Me to the Moon before I realized it was rock dust from two minerals!'", cheerTag: 'Two-Rock Chemist', finaleSnippet: "Tom laughed about lucky socks and 'Fly Me to the Moon' while mixing jars of his legendary mineral salve" },
+      ],
+    },
+    THINK_TANK_SECRET: {
+      id: 'THINK_TANK_SECRET',
+      speakerName: 'Finn Sterling',
+      speakerRole: 'Think Tank Physicist & Dad',
+      prompt: '"Whoa—Fluff isn\'t a battery, he\'s resonating with the Battery Bedrock itself!" Finn grins. "What\'s our official scientific plan for tomorrow?"',
+      options: [
+        { id: 'misfits_secret', label: 'Keep Fluff Safe with the Eccentric Misfits', subtitle: "Go at Fluff's pace with Tilly, Sylvie, and Tom!", reaction: '"You\'re right, Dr. Sterling! Connect the Copper Lead to the switchboard and let\'s steady the house lights!"', cheerTag: 'Gentle Biology', finaleSnippet: "Lyra, Finn, Tilly, Sylvie, and Tom raised mugs to their secret 'Eccentric Misfits' pact" },
+        { id: 'pudding_physics', label: 'Quiet Resonance Notes + Chocolate Pudding!', subtitle: 'Share calm coupling insights without exposing Fluff', reaction: '"Ha! Chocolate pudding logged right beside calm resonance! Pop the Copper Lead onto the brass panel!"', cheerTag: 'Pudding Physics', finaleSnippet: 'Finn grinned over his Think Tank badge as calm resonance kept the valley lights humming' },
+      ],
+    },
+    MAIN_STREET_TOAST: {
+      id: 'MAIN_STREET_TOAST',
+      speakerName: 'Mabel, Jasper & Tom',
+      speakerRole: 'Faraday Falls Neighbors',
+      prompt: '"Look at Zoey chatting with Rose and Lily, and Ayla clapping at the stars!" Mabel smiles. "Lyra, give us your official Faraday Falls holiday toast!"',
+      options: [
+        { id: 'science_magic', label: '"To Science Waiting to Be Explained!"', subtitle: 'Celebrating lateral thinkers, bubble bathrooms, and glowing fluffballs', reaction: '"Hear, hear!" Tom beams. "Place your Glow Stone and Two-Rock Charm on the Grand Tree to align the starlight rings!"', cheerTag: 'Curious Hearts', finaleSnippet: 'everyone lifted steaming cocoa mugs to Lyra\'s bright toast: "To Science Waiting to Be Explained!"' },
+        { id: 'eccentric_misfits', label: '"To Eccentric Misfits & Found Family!"', subtitle: "Celebrating Tilly's window booth, Miss Winnie's hugs, and home at last", reaction: '"Welcome home, Sterlings!" Mabel cheers. "Place the Glow Stone and Two-Rock Charm on the Grand Tree!"', cheerTag: 'Found Family', finaleSnippet: 'the whole square echoed Lyra\'s heartwarming toast: "To Eccentric Misfits & Found Family!"' },
+      ],
+    },
+  };
+
+  const WORLD_PINS = [
+    { id: 'pin_main_street', title: 'Downtown Main Street', subtitle: 'Holiday Tree Plaza', roomId: 'MAIN_STREET', normX: 0.34, normY: 0.73, accent: '#E57373' },
+    { id: 'pin_rising_spoon', title: 'The Rising Spoon', subtitle: "Tilly's Steampunk Bakery", roomId: 'RISING_SPOON', normX: 0.43, normY: 0.62, accent: '#FFB74D' },
+    { id: 'pin_apothecary', title: 'Apothecary', subtitle: 'The Pebble & Pestle', roomId: 'APOTHECARY', normX: 0.11, normY: 0.82, accent: '#81C784' },
+    { id: 'pin_mercantile', title: 'General Grocery', subtitle: 'Clockwork Mercantile', roomId: 'CLOCKWORK_MERCANTILE', normX: 0.20, normY: 0.70, accent: '#D4A74F' },
+    { id: 'pin_whistle_stop', title: 'Whistle-Stop Kitchen', subtitle: 'Toy-Train Restaurant', roomId: 'GRAVY_TRAIN', normX: 0.28, normY: 0.56, accent: '#D96B43' },
+    { id: 'pin_sterling_house', title: 'Sterling Smart House', subtitle: 'Mudroom, Kitchen & Hearth', roomId: 'EXTERIOR', normX: 0.86, normY: 0.45, accent: '#5FA8D3' },
+    { id: 'pin_kids_wing', title: "Upstairs Kids' Wing", subtitle: 'Aurora, Stars & Bath', roomId: 'KIDS_WING', normX: 0.86, normY: 0.33, accent: '#5AE4A7' },
+    { id: 'pin_master_suite', title: 'Master Suite', subtitle: 'Canopy Bed & Copper Tub', roomId: 'MASTER_SUITE', normX: 0.72, normY: 0.35, accent: '#E6A756' },
+    { id: 'pin_little_sprouts', title: 'Little Sprouts Depot', subtitle: 'Tree-Canopy Daycare', roomId: 'LITTLE_SPROUTS_DEPOT', normX: 0.23, normY: 0.45, accent: '#9CCC65' },
+    { id: 'pin_sledding_hill', title: 'Sledding Hill', subtitle: 'Vintage Sled & Snowman', roomId: 'SLEDDING_HILL', normX: 0.88, normY: 0.58, accent: '#81D4FA' },
+    { id: 'pin_secret_lab', title: 'Sterling Rock Lab', subtitle: 'Battery Bedrock Vein', roomId: 'SECRET_LAB', normX: 0.73, normY: 0.49, accent: '#42C5FF' },
+  ];
+
+  const WORLD_DISCOVERIES = [
+    { id: 'disc_academy', title: 'Faraday Falls Academy', badge: 'Civic Campus', description: 'Along the snowy campus edge stand the red-brick bell tower of Faraday Falls Academy and its glass science commons!', normX: 0.14, normY: 0.37 },
+    { id: 'disc_waterfall', title: 'Faraday Falls & Skating Pond', badge: 'Upper Bend', description: 'Glistening winter water plunges down icy basalt cliffs into the frozen Skating Pond—while deep below hums the Battery Bedrock vein!', normX: 0.51, normY: 0.47 },
+    { id: 'disc_think_tank', title: 'The Think Tank & Observatory', badge: 'Mountain Crest', description: "Crowning the snowy mountain crest stands the glowing Think Tank & Observatory where Finn lands his mysterious 'thinking' job!", normX: 0.78, normY: 0.20 },
+    { id: 'disc_clinic', title: "Dr. Arthur's Clinic Cottage", badge: 'Riverside Road', description: "Smelling of gingerbread cookies and winter pine, here Dr. Arthur patched up Zoey's forehead after she met the rogue ceiling ladder!", normX: 0.84, normY: 0.75 },
+  ];
+
+  const ROOMS = {
+    EXTERIOR: {
+      id: 'EXTERIOR', title: 'Sterling Smart House', subtitle: 'Heated Driveway & Twin-Turret Arrival',
+      image: imgPath('img_scene_01_house_exterior.jpg'), aspect: 1448 / 1086, effectId: 'OUTDOOR_SNOW',
+      introStory: 'Your car rolls onto the steaming heated driveway! Light-blue siding, twin turrets, and a snowy waterfall welcome the Sterlings to Faraday Falls. Tap the front porch to step closer!',
+      nextRoomId: 'PORCH', exitLabel: 'Step onto Front Porch',
+      hotspots: [{ id: 'exterior_front_porch', label: 'Front Porch & Door', x: 0.44, y: 0.60, w: 0.22, h: 0.26, kind: 'TRANSITION', target: 'PORCH' }],
+    },
+    PORCH: {
+      id: 'PORCH', title: 'Front Porch', subtitle: 'Open Doorway to The Benevolent Overlord',
+      image: imgPath('img_scene_02_porch_open_door.jpg'), aspect: 16 / 9, effectId: 'OUTDOOR_SNOW',
+      introStory: 'Warm string lights glow overhead and the stained-glass front door stands invitingly open into the mudless mudroom. Tap the open doorway to step inside!',
+      nextRoomId: 'MUDROOM', exitLabel: 'Enter the Mudroom',
+      hotspots: [{ id: 'porch_open_doorway', label: 'Open Doorway Inside', x: 0.55, y: 0.49, w: 0.22, h: 0.58, kind: 'TRANSITION', target: 'MUDROOM' }],
+    },
+    MUDROOM: {
+      id: 'MUDROOM', title: 'The Mudless Mudroom', subtitle: 'Pick Up & Sort All 6 Winter Items!',
+      image: imgPath('img_scene_04_mudroom_clean.jpg'), aspect: 1536 / 1024, effectId: 'MUDROOM', puzzleType: 'MUDROOM_SYSTEM',
+      introStory: 'Tap the 6 scattered winter items to pick them up, then select each from your tray and tap the Coat Hooks, Upper Cubbies, or Floor Tiles BEFORE pressing the left wall Smart Panel!',
+      nextRoomId: 'SMART_HOUSE', exitLabel: 'Enter Smart House',
+      hotspots: [
+        { id: 'mudroom_zone_cubbies', label: 'Cubbies (Mittens/Scarf)', x: 0.50, y: 0.23, w: 0.44, h: 0.14, kind: 'MUDROOM_DROP', zone: 'CUBBY_BASKETS' },
+        { id: 'mudroom_zone_hooks', label: 'Brass Coat Hooks', x: 0.50, y: 0.46, w: 0.44, h: 0.24, kind: 'MUDROOM_DROP', zone: 'COAT_HOOKS' },
+        { id: 'mudroom_zone_floor', label: 'Tiled Floor Sensors', x: 0.52, y: 0.87, w: 0.42, h: 0.18, kind: 'MUDROOM_DROP', zone: 'FLOOR_TILES' },
+        { id: 'mudroom_system_button', label: 'SYSTEM START Panel', x: 0.10, y: 0.44, w: 0.13, h: 0.22, kind: 'MUDROOM_SYSTEM' },
+        { id: 'mudroom_interior_door', label: 'Door to Living Room', x: 0.93, y: 0.55, w: 0.14, h: 0.68, kind: 'MUDROOM_EXIT' },
+      ],
+    },
+    SMART_HOUSE: {
+      id: 'SMART_HOUSE', title: 'Sterling Smart House', subtitle: 'Great Room, Kitchen Pantry & Stone Hearth',
+      image: imgPath('img_room_smart_house_great_room.jpg'), aspect: 1672 / 941,
+      subViews: {
+        GREAT_ROOM: { label: 'Great Room', image: imgPath('img_room_smart_house_great_room.jpg'), effectId: 'NONE' },
+        KITCHEN_PANTRY: { label: 'Kitchen & Pantry', image: imgPath('img_room_smart_house_kitchen_pantry.jpg'), effectId: 'KITCHEN' },
+        LIVING_HEARTH: { label: 'Fireplace Lounge', image: imgPath('img_room_smart_house_living_hearth.jpg'), effectId: 'LIVING_ROOM' },
+      },
+      puzzleType: 'SMART_HOUSE_PANEL',
+      introStory: 'Switch views above between Great Room, Kitchen & Pantry, and Fireplace Lounge! Grab the Lab Notebook on the island, open the tall pantry for the Brass Override Key, and calm the dining table!',
+      nextRoomId: 'RISING_SPOON', exitLabel: 'Visit The Rising Spoon',
+      hotspots: [
+        { id: 'house_mudroom_panel', label: 'Kitchen Island Smart Panel', x: 0.19, y: 0.78, w: 0.16, h: 0.22, kind: 'FIND_ITEM', itemId: 'SMART_HOUSE_MANUAL', title: 'Found: Tattered Lab Notebook!', story: "Tucked beside the glowing droplet smart-home panel on the kitchen island sits the nervous realtor's Tattered Lab Notebook with the 4-step Smart-House reset order!" },
+        { id: 'house_fireplace_button', label: 'Fireplace Push-Button', x: 0.37, y: 0.46, w: 0.12, h: 0.16, kind: 'SMART_FIREPLACE_BTN' },
+        { id: 'house_stone_fireplace', label: 'Instant Stone Hearth', x: 0.57, y: 0.65, w: 0.16, h: 0.20, kind: 'SMART_FIREPLACE_INSPECT' },
+        { id: 'house_sectional_couch', label: 'Zoey & Finn on Sectional', x: 0.86, y: 0.72, w: 0.24, h: 0.30, kind: 'CHOICE', choiceId: 'SMART_HOUSE_SCIENCE' },
+        { id: 'house_rotating_pantry', label: 'Tall Rotating Pantry', x: 0.14, y: 0.50, w: 0.22, h: 0.46, kind: 'SMART_PANTRY' },
+        { id: 'house_unlabeled_switch', label: 'Unlabeled Brass Switch', x: 0.72, y: 0.45, w: 0.12, h: 0.16, kind: 'LORE', title: 'Rogue Ceiling Ladder!', story: "CLATTER! A heavy vintage wooden ladder drops out of the upstairs ceiling hatch! 'The house hit me!' Zoey squeaks—thank goodness Dr. Arthur's clinic is just fifteen minutes away." },
+        { id: 'house_dining_table', label: 'The Table That Ate Dinner', x: 0.55, y: 0.68, w: 0.22, h: 0.24, kind: 'PUZZLE', puzzleType: 'SMART_HOUSE_PANEL', requiredItems: ['BRASS_OVERRIDE_KEY'], missingPrompt: 'Whir-CLICK! The dining table swallowed the dinner plates straight down into its pedestal! Open the tall wooden pantry on the left to find the Brass Override Key.', solvedMessage: "WHIRRR-DING! The tabletop glides open to return the dishes and the house lights steady—time to visit Tilly's Rising Spoon!" },
+      ],
+    },
+    KIDS_WING: {
+      id: 'KIDS_WING', title: "Upstairs Kids' Wing", subtitle: 'Aurora Lab, Starry Nest & Ocean Bubble Bath',
+      image: imgPath('img_room_kids_ayla_aurora.jpg'), aspect: 1670 / 942,
+      subViews: {
+        AURORA_LAB: { label: 'Aurora Lab', image: imgPath('img_room_kids_ayla_aurora.jpg'), effectId: 'NONE' },
+        STARRY_NEST: { label: 'Starry Nest', image: imgPath('img_room_kids_zoey_stars.jpg'), effectId: 'NONE' },
+        OCEAN_BATHROOM: { label: 'Ocean Bath', image: imgPath('img_room_kids_ocean_bath.jpg'), effectId: 'BATHROOM' },
+      },
+      introStory: 'Shimmering Aurora lights dance above glowing marine flasks, a 25-foot crawl tunnel connects to the Starry Nest, and the bioluminescent Ocean Bathroom bursts with rainbow bubbles!',
+      nextRoomId: 'RISING_SPOON', exitLabel: 'Visit The Rising Spoon',
+      hotspots: [
+        { id: 'kids_aurora_bed', label: 'Aurora Ceiling & Bed', x: 0.20, y: 0.62, w: 0.30, h: 0.36, kind: 'KIDS_AURORA' },
+        { id: 'kids_lab_bench', label: 'Marine Science Bench', x: 0.72, y: 0.54, w: 0.28, h: 0.30, kind: 'CHOICE', choiceId: 'KIDS_WING_EXPLORE' },
+        { id: 'kids_secret_tunnel', label: '25-Foot Secret Tunnel', x: 0.92, y: 0.72, w: 0.15, h: 0.34, kind: 'KIDS_TUNNEL' },
+        { id: 'kids_bubble_bathroom', label: 'Ocean Bubble Bathroom', x: 0.49, y: 0.46, w: 0.20, h: 0.34, kind: 'KIDS_BUBBLES' },
+      ],
+    },
+    MASTER_SUITE: {
+      id: 'MASTER_SUITE', title: "Lyra & Finn's Master Suite", subtitle: 'Living-Branch Canopy, Hearth & Copper Tub',
+      image: imgPath('img_room_master_suite.jpg'), aspect: 1671 / 941, effectId: 'NONE',
+      introStory: 'Carved living tree branches arch over a forest-green canopy bed, scarlet cardinals perch outside the grand sunset window, and a copper soaking tub glows through the stone arch.',
+      nextRoomId: 'RISING_SPOON', exitLabel: 'Visit The Rising Spoon',
+      hotspots: [
+        { id: 'master_bed', label: 'Forest-Canopy Bed', x: 0.21, y: 0.62, w: 0.30, h: 0.42, kind: 'LORE', title: 'Living-Branch Canopy Bed', story: 'Twisted timber pillars carved like mountain pines hold draped linen curtains above a deep emerald quilt.' },
+        { id: 'master_window', label: 'Arched Sunset Window', x: 0.49, y: 0.38, w: 0.26, h: 0.44, kind: 'LORE', title: 'Faraday Valley Sunset & Cardinals', story: 'Through towering cathedral panes, scarlet cardinals watch the alpine lake glow gold and violet beneath snow-crowned peaks.' },
+        { id: 'master_hearth', label: 'Stone Hearth & Amethyst', x: 0.74, y: 0.56, w: 0.18, h: 0.36, kind: 'LORE', title: 'Resonant Amethyst Hearthstone', story: 'Luminous lavender amethyst glows beside the river-stone fireplace—and whenever Fluff purrs nearby, the crystal shimmers softly!' },
+        { id: 'master_tub', label: 'Copper Soaking Tub', x: 0.89, y: 0.60, w: 0.14, h: 0.36, kind: 'LORE', title: 'Candlelit Copper Tub', story: 'Through the arched stone doorway waits a hammered copper soaking tub warmed by glowing pillar candles.' },
+      ],
+    },
+    RISING_SPOON: {
+      id: 'RISING_SPOON', title: 'The Rising Spoon', subtitle: "Quantum Chalkboard & Tilly's Steampunk Oven",
+      image: imgPath('img_room_rising_spoon.jpg'), aspect: 1672 / 941, effectId: 'RISING_SPOON', puzzleType: 'OVEN_DIAL_LOCK',
+      exterior: {
+        title: 'The Rising Spoon — Storefront', subtitle: "Tap the glowing front door to step inside Tilly's bakery",
+        image: imgPath('img_ext_rising_spoon.jpg'), aspect: 16 / 9,
+        introStory: 'Golden light pours through the frosted bakery windows of The Rising Spoon beneath snow-draped Tudor gables! Tap the wooden front door to step inside!',
+        hotspots: [
+          { id: 'ext_rising_door', label: 'Enter The Rising Spoon', x: 0.65, y: 0.68, w: 0.18, h: 0.38, kind: 'ENTER_INTERIOR' },
+          { id: 'ext_rising_win', label: 'Pastry Display Window', x: 0.40, y: 0.59, w: 0.20, h: 0.28, kind: 'LORE', title: 'Fresh Daily Pastries', story: 'Golden braided loaves, flaky croissants, and frosted holiday buns glow warmly behind the multipaned bakery glass.' },
+        ],
+      },
+      introStory: "The brass door bell chimes over a wave of cinnamon and butter! Check the arched snowy window on the right—something tiny is sparkling in the snowbank—then grab the Honey Jar and Quantum Chalkboard note to calm Tilly's steampunk oven!",
+      nextRoomId: 'GRAVY_TRAIN', exitLabel: 'Visit Whistle-Stop Kitchen',
+      hotspots: [
+        { id: 'bakery_snowbank_window', label: 'Arched Snowy Window (Fluff!)', x: 0.82, y: 0.34, w: 0.18, h: 0.38, kind: 'RESCUE_FLUFF', title: 'Rescued: Fluff!', story: 'Outside the arched snowy window beside the steaming exhaust grate, you scoop up a shivering white puffball! Warmed in your scarf, it puffs into a living marshmallow with sapphire-blue eyes and hops right into your coat pocket!' },
+        { id: 'bakery_honey_jars', label: 'Curved Pastry Case & Honey', x: 0.14, y: 0.62, w: 0.26, h: 0.34, kind: 'FIND_ITEM', itemId: 'CRYSTALLIZED_HONEY', title: 'Found: Crystallized Honey!', story: "Beside Tilly's curved glass pastry case piled high with Schrödinger's Croissants, you scoop a warm jar of sweet Crystallized Honey—perfect for perking up your shivering pocket puffball!" },
+        { id: 'bakery_quantum_note', label: 'Giant Quantum Chalkboard', x: 0.31, y: 0.24, w: 0.28, h: 0.32, kind: 'FIND_ITEM', itemId: 'LAB_NOTEBOOK', title: 'Found: Quantum Menu & Lab Note!', story: "Scribbled on Tilly's giant chalkboard is Frank's brass-dial calibration order: Snowflake, Candy Cane, Cinnamon Swirl, Golden Star!" },
+        { id: 'bakery_tilly', label: "Tilly's Pastry Counter", x: 0.36, y: 0.54, w: 0.18, h: 0.22, kind: 'CHOICE', choiceId: 'RISING_SPOON_BAKE' },
+        { id: 'bakery_opinionated_oven', label: 'Steampunk Brick & Brass Oven', x: 0.58, y: 0.40, w: 0.24, h: 0.44, kind: 'PUZZLE', puzzleType: 'OVEN_DIAL_LOCK', requiresFluff: true, missingFluffPrompt: "Tilly's massive steampunk oven gives a moody whir—and look out the arched snowy window on the right! Something tiny and sparkling is shivering in the snowbank outside!", requiredItems: ['CRYSTALLIZED_HONEY'], missingPrompt: 'Fluff is curled in your pocket, still a little chilly! Grab the Crystallized Honey by the curved glass pastry case on the left to perk Fluff up and steady the oven dials.', solvedMessage: "DING! Tilly's steampunk oven pops open with golden cinnamon-cherry mini pastries! Fluff purrs happily as you head to Whistle-Stop World Kitchen!" },
+      ],
+    },
+    GRAVY_TRAIN: {
+      id: 'GRAVY_TRAIN', title: 'Whistle-Stop World Kitchen', subtitle: '4 Moving Train Loops & Whistle-Stop Express',
+      image: imgPath('img_room_gravy_train.jpg'), aspect: 1670 / 942, effectId: 'WHISTLE_STOP', puzzleType: 'TRAIN_CHIMES',
+      exterior: {
+        title: 'Whistle-Stop World Kitchen — Exterior', subtitle: 'Tap the glowing double entrance to step inside',
+        image: imgPath('img_ext_whistle_stop.jpg'), aspect: 16 / 9,
+        introStory: 'Steam puffs merrily from the brick chimneys and brass locomotive sign of Whistle-Stop World Kitchen! Tap the glowing double doorway to step inside for toy-train dinner!',
+        hotspots: [
+          { id: 'ext_ws_door', label: 'Enter Whistle-Stop Kitchen', x: 0.50, y: 0.65, w: 0.16, h: 0.30, kind: 'ENTER_INTERIOR' },
+          { id: 'ext_ws_sign', label: 'Steaming Locomotive Sign', x: 0.51, y: 0.46, w: 0.24, h: 0.16, kind: 'LORE', title: "Walt & Sylvie's Sign", story: 'Crowned with a miniature steaming locomotive, the carved timber sign puffs real curls of warm steam into the twilight!' },
+        ],
+      },
+      introStory: "All aboard! Tap any of the 4 miniature train tracks (or the Play Express button above) to play the Whistle-Stop Express dining mini-game—and find Walt's Conductor Key & Sylvie's Route Schedule to harmonize the railway bells!",
+      nextRoomId: 'SECRET_LAB', exitLabel: 'Explore Secret Rock Lab',
+      hotspots: [
+        { id: 'track_mexico', label: 'Play Express (México)', x: 0.16, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'track_italia', label: 'Play Express (Italia)', x: 0.37, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'track_paris', label: 'Play Express (Paris)', x: 0.63, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'track_china', label: 'Play Express (China)', x: 0.84, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'train_shelves', label: 'México Brass Locomotive', x: 0.14, y: 0.74, w: 0.18, h: 0.20, kind: 'FIND_ITEM', itemId: 'CONDUCTOR_KEY', title: "Found: Walt's Conductor Key!", story: "Tucked behind the brass steam dome of the México Express locomotive on the left track is Walt Bellwether's gleaming Conductor Key!" },
+        { id: 'train_diorama', label: 'Paris Eiffel Diorama', x: 0.63, y: 0.74, w: 0.18, h: 0.20, kind: 'FIND_ITEM', itemId: 'TRAIN_SCHEDULE', title: "Found: Sylvie's Route Schedule!", story: "Nestled beside the miniature Eiffel Tower is Sylvie's route card listing the 4-chime dispatch sequence: Tuscan Red, Dessert Gold, Irish Pine, then Frost Blue!" },
+        { id: 'train_walt_zoey', label: 'Central Open Kitchen', x: 0.50, y: 0.38, w: 0.20, h: 0.22, kind: 'CHOICE', choiceId: 'GRAVY_TRAIN_TEST' },
+        { id: 'train_chime_box', label: 'Track Chime Switchboard', x: 0.86, y: 0.74, w: 0.18, h: 0.20, kind: 'PUZZLE', puzzleType: 'TRAIN_CHIMES', requiredItems: ['CONDUCTOR_KEY'], missingPrompt: "Five gleaming railway signal bells sit along the China loop rail, locked tight! Check the México brass locomotive on the bottom-left for Walt's Conductor Key.", solvedMessage: "DING-DING! Every locomotive glides smoothly past Dessert World's chocolate fountain! Walt hands you a Copper Coupling Lead for Finn's Secret Rock Lab!", rewardItemId: 'COPPER_LEAD' },
+      ],
+    },
+    APOTHECARY: {
+      id: 'APOTHECARY', title: 'The Pebble & Pestle', subtitle: 'Faraday Falls Apothecary & Glowing Minerals',
+      image: imgPath('img_room_apothecary_cellar.jpg'), aspect: 1672 / 941, effectId: 'APOTHECARY',
+      exterior: {
+        title: 'The Pebble & Pestle — Storefront', subtitle: "Tap the wreath-hung oak door to step inside Tom's apothecary",
+        image: imgPath('img_ext_pebble_pestle.jpg'), aspect: 16 / 9,
+        introStory: 'Warm golden light glows through the stone-and-timber windows of The Pebble & Pestle! Tap the wreath-hung wooden door to step inside!',
+        hotspots: [
+          { id: 'ext_apoth_door', label: 'Enter The Pebble & Pestle', x: 0.50, y: 0.64, w: 0.16, h: 0.44, kind: 'ENTER_INTERIOR' },
+          { id: 'ext_apoth_win', label: 'Herb & Crystal Window', x: 0.25, y: 0.56, w: 0.28, h: 0.48, kind: 'LORE', title: 'Hanging Herbs & Geodes', story: 'Fragrant rosemary and lavender hang above glass mortar-and-pestle displays and glowing quartz geodes.' },
+        ],
+      },
+      introStory: 'Bundles of hanging lavender scent the warm oak shelves, a glowing violet alembic bubbles beneath the stone arch, and luminous amethyst geodes pulse on the right whenever Fluff peeks out!',
+      nextRoomId: 'MAIN_STREET', exitLabel: 'Step Out to Main Street',
+      hotspots: [
+        { id: 'apoth_cellar', label: 'Glowing Crystal Cabinet', x: 0.90, y: 0.66, w: 0.20, h: 0.36, kind: 'LORE', title: 'Upper Ridge Glowing Minerals', story: "Tom's amethyst and cyan crystal specimens flare brightly whenever Fluff hops near—just like the Battery Bedrock vein under the Sterling house!" },
+        { id: 'apoth_herbs', label: 'Hanging Herbs & Tinctures', x: 0.33, y: 0.30, w: 0.30, h: 0.34, kind: 'LORE', title: 'Greenhouse Meets Pharmacy', story: "Trailing ivy, dried lavender, chamomile bundles, and rows of amber tincture bottles fill Tom's oak cabinets." },
+        { id: 'apoth_tom', label: 'Violet Alembic & Tom', x: 0.51, y: 0.42, w: 0.18, h: 0.30, kind: 'CHOICE', choiceId: 'APOTHECARY_REMEDY' },
+        { id: 'apoth_salve', label: 'Mix Two-Rock Salve', x: 0.34, y: 0.68, w: 0.34, h: 0.28, kind: 'APOTHECARY_SALVE' },
+      ],
+    },
+    CLOCKWORK_MERCANTILE: {
+      id: 'CLOCKWORK_MERCANTILE', title: 'Clockwork Mercantile', subtitle: 'Faraday Falls General Grocery & Rotating Aisle',
+      image: imgPath('img_room_clockwork_mercantile.jpg'), aspect: 1672 / 941, effectId: 'GENERAL_GROCERY',
+      exterior: {
+        title: 'Clockwork Mercantile — Storefront', subtitle: 'Tap the wreath-trimmed double doors to step inside',
+        image: imgPath('img_ext_clockwork_mercantile.jpg'), aspect: 16 / 9,
+        introStory: "Interlocking brass clockwork gears gleam in the left display window of Mabel & Jasper's General Grocery! Tap the double oak doors to step inside!",
+        hotspots: [
+          { id: 'ext_merc_door', label: 'Enter Clockwork Mercantile', x: 0.50, y: 0.64, w: 0.18, h: 0.38, kind: 'ENTER_INTERIOR' },
+          { id: 'ext_merc_gears', label: 'Brass Clockwork Window', x: 0.28, y: 0.58, w: 0.20, h: 0.34, kind: 'LORE', title: "Jasper's Window Clockwork", story: 'Slowly turning brass cogs tick serenely behind frosted glass—hinting at the motorized carousel shelves humming inside!' },
+        ],
+      },
+      introStory: "Welcome to Mabel & Jasper's General Grocery! Tap any Aisle Control button above (or tap the brass carousel!) to spin the rotating overhead gears and summon groceries!",
+      nextRoomId: 'MAIN_STREET', exitLabel: 'Step Out to Downtown',
+      hotspots: [
+        { id: 'merc_carousel', label: 'Spin Rotating Aisle', x: 0.62, y: 0.46, w: 0.34, h: 0.52, kind: 'MERCANTILE_SPIN' },
+        { id: 'merc_produce', label: 'Timber Produce Island', x: 0.30, y: 0.72, w: 0.32, h: 0.34, kind: 'LORE', title: "Mabel's Harvest Island", story: 'Heaped crates of russet potatoes, crisp carrots, golden onions, and sunflowers anchor the heart of the mercantile.' },
+        { id: 'merc_dry', label: 'Hardware & Wool Sweaters', x: 0.14, y: 0.44, w: 0.24, h: 0.42, kind: 'LORE', title: 'Provisions & Knitwear', story: 'Cozy Fair Isle sweaters, iron lanterns, hand tools, and mason jars line the warm oak wall.' },
+      ],
+    },
+    LITTLE_SPROUTS_DEPOT: {
+      id: 'LITTLE_SPROUTS_DEPOT', title: 'Little Sprouts Depot', subtitle: 'Tree-Canopy Daycare, Sensory Garden & Train Table',
+      image: imgPath('img_room_little_sprouts_depot.jpg'), aspect: 1672 / 941, effectId: 'LITTLE_SPROUTS',
+      introStory: 'Giant leafy indoor branches arch above storybook cottages, a bubbling stone Sensory Garden waterfall, a rainbow Music Wall, and a mountain wooden train table!',
+      nextRoomId: 'MAIN_STREET', exitLabel: 'Step Out to Main Street',
+      hotspots: [
+        { id: 'sprouts_garden', label: 'Sensory Garden Waterfall', x: 0.58, y: 0.58, w: 0.22, h: 0.24, kind: 'LORE', title: 'Mossy Sensory Garden', story: 'Cool mountain water trickles over smooth river pebbles surrounded by lavender, ferns, and tree-stump stools.' },
+        { id: 'sprouts_train', label: 'Wooden Train Table', x: 0.82, y: 0.72, w: 0.24, h: 0.22, kind: 'LORE', title: 'Miniature Train Table', story: "A red-and-yellow wooden locomotive winds through twin mountain tunnels—modeled right after Walt & Sylvie's Whistle-Stop World Kitchen!" },
+        { id: 'sprouts_music', label: 'Rainbow Music Wall', x: 0.80, y: 0.48, w: 0.16, h: 0.24, kind: 'LORE', title: 'Acoustic Chime & Rhythm Wall', story: "Rainbow xylophone bars, copper wind chimes, and bongo drums make Fluff's tiny ears twitch in rhythm!" },
+        { id: 'sprouts_cottages', label: 'Storybook Cottages', x: 0.44, y: 0.40, w: 0.34, h: 0.24, kind: 'LORE', title: 'Four Learning Cottages', story: "Discovery Lodge, Creative Cottage, Builders' Barn, and Storybook Room tuck warmly beneath the giant canopy tree!" },
+      ],
+    },
+    SLEDDING_HILL: {
+      id: 'SLEDDING_HILL', title: 'Sterling Sledding Hill', subtitle: 'Back Porch, Vintage Runner Sled & Frozen Lake',
+      image: imgPath('img_room_sledding_hill.jpg'), aspect: 1672 / 941, effectId: 'OUTDOOR_SNOW',
+      introStory: 'Step onto the fairy-lit timber back porch! Fresh twin runner tracks swoop down the snowy hillside toward the frozen alpine lake while a vintage wooden sled waits beside the snowman.',
+      nextRoomId: 'SMART_HOUSE', exitLabel: 'Step Back Inside',
+      hotspots: [
+        { id: 'sled_runner', label: 'Vintage Runner Sled', x: 0.20, y: 0.80, w: 0.28, h: 0.24, kind: 'LORE', title: 'Vintage Wooden Sled', story: 'Polished varnished slats and curved steel runners sit ready on the snowy deck—Zoey and Ayla claimed it on day one!' },
+        { id: 'sled_snowman', label: 'Knitted-Hat Snowman', x: 0.84, y: 0.64, w: 0.20, h: 0.34, kind: 'LORE', title: "Ayla & Zoey's Snowman", story: 'Crowned with a pom-pom beanie, red scarf, carrot nose, and pinecone buttons, guarding the top of the sled run!' },
+        { id: 'sled_valley', label: 'Frozen Alpine Lake', x: 0.54, y: 0.56, w: 0.32, h: 0.28, kind: 'LORE', title: 'Faraday Valley View', story: 'Fresh sled tracks curve between snow-laden evergreens down toward the frozen lake and jagged winter peaks.' },
+      ],
+    },
+    SECRET_LAB: {
+      id: 'SECRET_LAB', title: 'Sterling Rock Lab', subtitle: 'Stone-Arched Vault & Battery Bedrock Vein',
+      image: imgPath('img_room_secret_basement_lab.jpg'), aspect: 1672 / 941, effectId: 'ROCK_LAB', puzzleType: 'BEDROCK_SWITCHBOARD',
+      introStory: 'Behind the living-room bookcase lies a stone-arched subterranean lab! Grab a Battery Bedrock Crystal from the glowing cyan wall vein, chat with Finn, and hook up the Copper Lead to the switchboard!',
+      nextRoomId: 'MAIN_STREET', exitLabel: 'Step Out to Main Street',
+      hotspots: [
+        { id: 'lab_crystal_vein', label: 'Glowing Battery Bedrock Vein', x: 0.26, y: 0.38, w: 0.18, h: 0.32, kind: 'FIND_ITEM', itemId: 'RIDGE_CRYSTAL', title: 'Found: Battery Bedrock Crystal!', story: "Pulsing with electric cyan radiance inside the rocky wall, the Battery Bedrock vein makes Fluff's fur puff twice as bright! You lift a loose translucent crystal." },
+        { id: 'lab_distill', label: 'Copper Distillation Column', x: 0.12, y: 0.56, w: 0.16, h: 0.34, kind: 'LORE', title: 'Geothermal Copper Stills', story: "Burnished copper pipes and bubbling flasks feed Finn's fractional-distillation coffee experiments!" },
+        { id: 'lab_finn', label: "Finn's Blueprint Bench", x: 0.84, y: 0.82, w: 0.28, h: 0.26, kind: 'CHOICE', choiceId: 'THINK_TANK_SECRET' },
+        { id: 'lab_bedrock_panel', label: 'Bedrock Coupling Switchboard', x: 0.43, y: 0.54, w: 0.16, h: 0.24, kind: 'PUZZLE', puzzleType: 'BEDROCK_SWITCHBOARD', requiredItems: ['COPPER_LEAD'], missingPrompt: 'The vintage brass switchboard needs a Copper Coupling Lead to link the bedrock energy! Solve the Track Chime Switchboard at Whistle-Stop World Kitchen to earn the Copper Lead.', solvedMessage: "WOOHOO! All six holiday bulbs blaze without a single flicker! The Benevolent Overlord purrs warmly, and Main Street's holiday lights beckon outside!" },
+      ],
+    },
+    MAIN_STREET: {
+      id: 'MAIN_STREET', title: 'Faraday Falls Main Street', subtitle: 'Holiday Tree Plaza & Downtown Shops',
+      image: imgPath('img_room_main_street_faraday.jpg'), aspect: 4 / 3, effectId: 'OUTDOOR_SNOW', puzzleType: 'RESONANT_RINGS',
+      introStory: "Snowflakes drift over Faraday Falls' lantern-lit shops and the Grand Holiday Tree! Pick up Tom's Two-Rock Charm on the left, share a holiday toast with your neighbors, and align the starlight rings on the Grand Tree!",
+      nextRoomId: 'FINALE', exitLabel: 'Read Faraday Falls Finale!',
+      hotspots: [
+        { id: 'square_ridge', label: 'Faraday Valley Ridge', x: 0.58, y: 0.22, w: 0.26, h: 0.20, kind: 'LORE', title: 'The Glowing Valley Ridge', story: 'High above the snow-blanketed roofs, the waterfall and upper ridge shimmer under the winter stars.' },
+        { id: 'square_apothecary_store', label: "Tom's Apothecary & General Store", x: 0.22, y: 0.56, w: 0.30, h: 0.34, kind: 'FIND_ITEM', itemId: 'MINERAL_CHARM', title: "Found: Tom's Two-Rock Charm!", story: "Tom steps out laughing about 'Fly Me to the Moon,' while Mabel & Jasper hand you hot cocoa plus Tom's crimson-ribboned Two-Rock Charm for the Grand Tree!" },
+        { id: 'square_neighbors', label: 'Faraday Falls Neighbors', x: 0.74, y: 0.78, w: 0.28, h: 0.26, kind: 'CHOICE', choiceId: 'MAIN_STREET_TOAST' },
+        { id: 'square_grand_tree', label: 'Grand Holiday Tree', x: 0.60, y: 0.52, w: 0.22, h: 0.42, kind: 'PUZZLE', puzzleType: 'RESONANT_RINGS', requiredItems: ['RIDGE_CRYSTAL', 'MINERAL_CHARM'], missingPrompt: "To crown Faraday Falls' Grand Holiday Tree, you need both the Battery Bedrock Crystal (from Sterling Rock Lab) and Tom's Two-Rock Charm (from the shops on the left)!", solvedMessage: 'MAGNIFICENT! A warm halo of Christmas starlight sweeps across every cottage, bakery oven, apothecary greenhouse, and toy-train track in Faraday Falls!' },
+        { id: 'square_bakery_door', label: 'Step Into Rising Spoon', x: 0.91, y: 0.60, w: 0.16, h: 0.34, kind: 'TRANSITION', target: 'RISING_SPOON' },
+      ],
+    },
+  };
+
+  FW.data = {
+    imgPath,
+    ITEMS,
+    MUDROOM_ZONES,
+    MUDROOM_ITEMS,
+    GROCERY_AISLES,
+    CHOICES,
+    WORLD_PINS,
+    WORLD_DISCOVERIES,
+    ROOMS,
+    OVEN_DIAL_SYMBOLS: [
+      { name: 'Snowflake', icon: '❄️' },
+      { name: 'Candy Cane', icon: '🍬' },
+      { name: 'Cinnamon', icon: '🌀' },
+      { name: 'Golden Star', icon: '⭐' },
+      { name: 'Brass Bell', icon: '🔔' },
+      { name: 'Pine Tree', icon: '🌲' },
+    ],
+    OVEN_DIAL_SOLUTION: [0, 1, 2, 3],
+    TRAIN_BELLS: [
+      { name: 'Tuscan', color: '#e57373' },
+      { name: 'Irish', color: '#66bb6a' },
+      { name: 'Dessert', color: '#ffd54f' },
+      { name: 'Frost', color: '#64b5f6' },
+      { name: 'Silver', color: '#cfd8dc' },
+    ],
+    TRAIN_CHIME_SOLUTION: [0, 2, 1, 3],
+    SMART_HOUSE_CONTROLS: [
+      { name: 'Mudroom Wash', sub: 'Clean boot wave', danger: false },
+      { name: 'Instant Hearth', sub: 'Half-second blaze', danger: false },
+      { name: 'Stealth TV', sub: 'Ceiling glider', danger: false },
+      { name: 'Rotating Pantry', sub: 'Endless carousel', danger: false },
+      { name: 'Unlabeled Brass', sub: 'Mystery hallway lever', danger: true },
+    ],
+    SMART_HOUSE_SOLUTION: [0, 1, 2, 3],
+    BEDROCK_SWITCHES: [
+      { name: 'Mudroom', flips: [0, 1, 3] },
+      { name: 'Bubble Bath', flips: [1, 2, 4] },
+      { name: 'Bedrock', flips: [3, 4, 5] },
+      { name: 'Aurora', flips: [0, 2, 5] },
+    ],
+  };
+})(window);
