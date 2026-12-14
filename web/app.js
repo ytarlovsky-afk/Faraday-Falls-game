@@ -293,7 +293,7 @@
         title: `${room.title} — ${sv.label}`,
         subtitle: room.subtitle,
         image: sv.image,
-        aspect: room.aspect,
+        aspect: sv.aspect || room.aspect || 16 / 9,
         effectId: sv.effectId,
         hotspots: room.hotspots,
       };
@@ -304,7 +304,7 @@
         title: `${room.title} — ${sv.label}`,
         subtitle: room.subtitle,
         image: sv.image,
-        aspect: room.aspect,
+        aspect: sv.aspect || room.aspect || 16 / 9,
         effectId: sv.effectId,
         hotspots: room.hotspots,
       };
@@ -329,19 +329,23 @@
 
   function applyStageFrame(aspect) {
     const stageEl = document.getElementById('stage-screen');
-    if (!stageEl) return;
+    const worldEl = document.getElementById('scene-world');
     const safeAspect = Number.isFinite(aspect) && aspect > 0.3 && aspect < 4 ? aspect : 16 / 9;
     cam.activeAspect = safeAspect;
-    stageEl.style.setProperty('--stage-aspect', `${safeAspect.toFixed(6)}`);
-    stageEl.style.setProperty('--stage-aspect-num', `${safeAspect.toFixed(6)}`);
-    stageEl.classList.toggle('is-contained-stage', cam.fitMode === 'fit');
+    if (stageEl) {
+      stageEl.style.setProperty('--stage-aspect', `${safeAspect.toFixed(6)}`);
+      stageEl.style.setProperty('--stage-aspect-num', `${safeAspect.toFixed(6)}`);
+      stageEl.classList.toggle('is-contained-stage', cam.fitMode === 'fit');
+    }
+    if (worldEl) {
+      worldEl.style.aspectRatio = `${safeAspect.toFixed(6)}`;
+    }
   }
 
   function computeSceneDimensions(aspect) {
     const safeAspect = Number.isFinite(aspect) && aspect > 0.3 && aspect < 4 ? aspect : cam.activeAspect || 16 / 9;
     applyStageFrame(safeAspect);
-    const { vw: rawVw, vh } = getStageViewportSize();
-    const vw = window.innerWidth > 1280 ? Math.min(rawVw, 1280) : rawVw;
+    const { vw, vh } = getStageViewportSize();
     let w, h;
     if (cam.fitMode === 'fit') {
       if (vw / vh > safeAspect) {
@@ -383,9 +387,13 @@
     const worldEl = document.getElementById('scene-world');
     const vp = document.getElementById('scene-viewport');
     if (!worldEl) return;
-    clampCamera();
     worldEl.style.width = `${cam.baseW}px`;
-    worldEl.style.height = `${cam.baseH}px`;
+    worldEl.style.height = 'auto';
+    worldEl.style.aspectRatio = `${(cam.activeAspect || 16 / 9).toFixed(6)}`;
+    if (worldEl.clientHeight > 0) {
+      cam.baseH = Math.round(worldEl.clientHeight);
+    }
+    clampCamera();
     const isIdentity = Math.abs(cam.scale - 1) < 0.001 && Math.abs(cam.tx) < 0.5 && Math.abs(cam.ty) < 0.5;
     if (isIdentity) {
       // Avoid GPU bitmap rasterization blur at 1x scale so high-DPI displays render native crispness
@@ -1363,6 +1371,10 @@
       sceneImg.dataset.fallbackTried = '';
       sceneImg.src = meta.image;
       sceneImg.alt = meta.title;
+      if (sceneImg.complete && sceneImg.naturalWidth > 0 && sceneImg.naturalHeight > 0) {
+        computeSceneDimensions(sceneImg.naturalWidth / sceneImg.naturalHeight);
+        applyCameraTransform();
+      }
     }
 
     // 1b. Clockwork Mercantile Rotating Cylindrical Shelf Window, Live Chalkboard & Brass Register Controls
@@ -2322,10 +2334,13 @@
       }
     } else if (state.screen === 'PLAYING' || state.screen === 'WORLD_MAP') {
       const c = document.getElementById('scene-effects-canvas');
-      if (c && cam.baseW > 0 && cam.baseH > 0) {
+      const worldEl = document.getElementById('scene-world');
+      const drawW = (worldEl && worldEl.clientWidth) || cam.baseW;
+      const drawH = (worldEl && worldEl.clientHeight) || cam.baseH;
+      if (c && drawW > 0 && drawH > 0) {
         const dpr = getCrispPixelRatio(cam.scale);
-        const rawW = Math.round(cam.baseW * dpr);
-        const rawH = Math.round(cam.baseH * dpr);
+        const rawW = Math.round(drawW * dpr);
+        const rawH = Math.round(drawH * dpr);
         const maxEdge = 4096;
         const clampRatio = Math.min(1, maxEdge / Math.max(1, rawW, rawH));
         const cw = Math.max(1, Math.round(rawW * clampRatio));
@@ -2337,7 +2352,7 @@
         const ctx = c.getContext('2d');
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
-        ctx.setTransform(cw / cam.baseW, 0, 0, ch / cam.baseH, 0, 0);
+        ctx.setTransform(cw / drawW, 0, 0, ch / drawH, 0, 0);
 
         const meta = getActiveSceneMeta();
         const grocerySpinProgress = anim.grocerySpinStart ? Math.min(1, (ts - anim.grocerySpinStart) / 1150) : 0;
@@ -2360,7 +2375,7 @@
           else anim.steamPuff = null;
         }
 
-        drawSceneEffect(ctx, cam.baseW, cam.baseH, meta.effectId, anim.phase, {
+        drawSceneEffect(ctx, drawW, drawH, meta.effectId, anim.phase, {
           trainPhase: anim.trainPhase,
           expressState: meta.effectId === 'WHISTLE_STOP' ? state.express : null,
           grocerySpinProgress,

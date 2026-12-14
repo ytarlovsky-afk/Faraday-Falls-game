@@ -295,7 +295,7 @@
       subViews: {
         GREAT_ROOM: { label: 'Great Room', image: imgPath('img_room_smart_house_great_room.jpg'), effectId: 'NONE' },
         KITCHEN_PANTRY: { label: 'Kitchen & Pantry', image: imgPath('img_room_smart_house_kitchen_pantry.jpg'), effectId: 'KITCHEN' },
-        LIVING_HEARTH: { label: 'Fireplace Lounge', image: imgPath('img_room_smart_house_living_hearth.jpg'), effectId: 'LIVING_ROOM' },
+        LIVING_HEARTH: { label: 'Fireplace Lounge', image: imgPath('img_room_smart_house_living_hearth.jpg'), aspect: 1448 / 1086, effectId: 'LIVING_ROOM' },
       },
       puzzleType: 'SMART_HOUSE_PANEL',
       introStory: 'Switch views above between Great Room, Kitchen & Pantry, and Fireplace Lounge! Grab the Lab Notebook on the island, open the tall pantry for the Brass Override Key, and calm the dining table!',
