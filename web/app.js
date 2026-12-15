@@ -44,6 +44,20 @@
     tapExpressCar,
   } = FW.whistlestop;
   const { handlePuzzleAction, renderPuzzleModalHtml } = FW.puzzles;
+  const ch1Mod = FW.chapter1 || {};
+  const {
+    createInitialCh1State,
+    mergeCh1State,
+    isStageUnlocked,
+    addOrganizedEntry,
+    getCh1Objective,
+    getStoryModeHotspots,
+    PANTRY_SHELVES,
+    renderLabNotebookModalHtml,
+    renderEndlessPantryModalHtml,
+    renderChapterOneCompleteModalHtml,
+    renderCh1ScenePropsOverlayHtml,
+  } = ch1Mod;
 
   const SAVE_KEY = 'faraday_falls_web_save_v1';
   const appEl = document.getElementById('app');
@@ -51,13 +65,15 @@
   function createFreshState() {
     return {
       screen: 'TITLE', // TITLE | WORLD_MAP | PLAYING | FINALE
+      gameMode: 'STORY', // 'STORY' | 'FREE_EXPLORE'
       roomId: 'EXTERIOR',
       unlockedBuildings: ['EXTERIOR', 'PORCH', 'MUDROOM'],
       visitedRooms: ['EXTERIOR'],
       viewingExterior: false,
-      smartHouseView: 'GREAT_ROOM',
+      smartHouseView: 'LIVING_HEARTH',
       kidsWingView: 'AURORA_LAB',
       fluffRescued: false,
+      ch1: createInitialCh1State ? createInitialCh1State() : {},
       inventory: [],
       usedItems: [],
       placedByHotspot: {},
@@ -92,7 +108,9 @@
       showHotspotLabels: false,
       storyTicker: ROOMS.EXTERIOR.introStory,
       dialogue: null,
-      modal: null, // { type: 'PUZZLE'|'CHOICE'|'JOURNAL'|'CLUE'|'ROOMS', payload }
+      dialogueQueue: [],
+      journalTab: 'manual', // 'manual' | 'story'
+      modal: null, // { type: 'PUZZLE'|'CHOICE'|'JOURNAL'|'CLUE'|'ROOMS'|'LAB_NOTEBOOK'|'ENDLESS_PANTRY'|'CH1_COMPLETE', payload }
       toast: null,
       express: createInitialExpressState(),
     };
@@ -112,6 +130,8 @@
       return {
         ...base,
         ...parsed,
+        gameMode: parsed.gameMode === 'FREE_EXPLORE' ? 'FREE_EXPLORE' : 'STORY',
+        ch1: mergeCh1State ? mergeCh1State(parsed.ch1) : base.ch1,
         unlockedBuildings: Array.isArray(parsed.unlockedBuildings) && parsed.unlockedBuildings.length
           ? [...new Set(parsed.unlockedBuildings)]
           : base.unlockedBuildings,
@@ -120,6 +140,7 @@
           : [parsed.roomId || 'EXTERIOR'],
         screen: 'TITLE',
         dialogue: null,
+        dialogueQueue: [],
         modal: null,
         toast: null,
         express: {
@@ -150,6 +171,8 @@
       state.express.highScore = mergedHigh;
       saveExpressHighScore(mergedHigh);
       const snapshot = {
+        gameMode: state.gameMode,
+        ch1: state.ch1,
         roomId: state.roomId,
         unlockedBuildings: [...new Set(state.unlockedBuildings || ['EXTERIOR'])],
         visitedRooms: [...new Set(state.visitedRooms || [state.roomId])],
@@ -200,6 +223,7 @@
     grocerySpinSeq: 0,
     grocerySpinTimer: null,
     mudroomFloodStart: 0,
+    livingRoomFlickerStart: 0,
     flyingDish: null,
     steamPuff: null,
   };
@@ -256,8 +280,29 @@
   }
 
   function showDialogue(speaker, text, extra = {}) {
+    state.dialogueQueue = [];
     state.dialogue = { speaker, text, ...extra };
     state.storyTicker = text;
+  }
+
+  function showDialogueSequence(steps) {
+    if (!Array.isArray(steps) || !steps.length) return;
+    const [first, ...rest] = steps;
+    state.dialogue = { ...first };
+    state.dialogueQueue = rest.map((s) => ({ ...s }));
+    state.storyTicker = first.text;
+  }
+
+  function advanceOrDismissDialogue() {
+    if (Array.isArray(state.dialogueQueue) && state.dialogueQueue.length > 0) {
+      const next = state.dialogueQueue.shift();
+      state.dialogue = next;
+      state.storyTicker = next.text;
+      soundFx.playChime();
+    } else {
+      state.dialogue = null;
+    }
+    render();
   }
 
   function addJournal(roomTitle, title, body) {
@@ -287,15 +332,20 @@
         hotspots: room.exterior.hotspots,
       };
     }
+    const storySpots =
+      state.gameMode === 'STORY' && getStoryModeHotspots
+        ? getStoryModeHotspots(room.id, state.smartHouseView, state.ch1, state.viewingExterior)
+        : null;
+
     if (room.id === 'SMART_HOUSE') {
-      const sv = room.subViews[state.smartHouseView];
+      const sv = room.subViews[state.smartHouseView] || room.subViews.LIVING_HEARTH;
       return {
         title: `${room.title} — ${sv.label}`,
-        subtitle: room.subtitle,
+        subtitle: state.gameMode === 'STORY' ? 'Chapter 1: The House That Ate Dinner' : room.subtitle,
         image: sv.image,
         aspect: sv.aspect || room.aspect || 16 / 9,
         effectId: sv.effectId,
-        hotspots: room.hotspots,
+        hotspots: storySpots || room.hotspots,
       };
     }
     if (room.id === 'KIDS_WING') {
@@ -309,13 +359,26 @@
         hotspots: room.hotspots,
       };
     }
+    if (room.id === 'CLOCKWORK_MERCANTILE') {
+      const aisle = GROCERY_AISLES.find((a) => a.id === state.groceryAisle) || GROCERY_AISLES[0];
+      return {
+        title: room.title,
+        subtitle: `${room.subtitle} — ${aisle ? aisle.label : 'Cereal'}`,
+        image: (aisle && aisle.image) || room.image,
+        aspect: room.aspect || 1672 / 941,
+        effectId: room.effectId || 'GENERAL_GROCERY',
+        hotspots: room.hotspots,
+      };
+    }
     return {
       title: room.title,
-      subtitle: room.subtitle,
+      subtitle: state.gameMode === 'STORY' && ['EXTERIOR', 'PORCH', 'MUDROOM'].includes(room.id)
+        ? 'Chapter 1: The House That Ate Dinner'
+        : room.subtitle,
       image: room.image,
       aspect: room.aspect || 16 / 9,
       effectId: room.effectId || 'NONE',
-      hotspots: room.hotspots,
+      hotspots: storySpots || room.hotspots,
     };
   }
 
@@ -427,10 +490,15 @@
     state.selectedItemId = null;
     state.hintTargetId = null;
     state.dialogue = null;
+    state.dialogueQueue = [];
     state.modal = null;
     state.express.isActive = false;
     state.express.selectedPlate = false;
-    state.storyTicker = state.viewingExterior ? room.exterior.introStory : room.introStory;
+    state.storyTicker = state.viewingExterior
+      ? room.exterior.introStory
+      : state.gameMode === 'STORY' && getCh1Objective
+      ? getCh1Objective(state.ch1).text
+      : room.introStory;
     soundFx.playChime();
     persistState();
     render();
@@ -440,6 +508,7 @@
   function openWorldMap() {
     state.screen = 'WORLD_MAP';
     state.dialogue = null;
+    state.dialogueQueue = [];
     state.modal = null;
     state.express.isActive = false;
     soundFx.playChime();
@@ -447,8 +516,960 @@
     resetCamera(16 / 9);
   }
 
-  // ==================== CONTEXTUAL FLUFF HINT ====================
+  function resumeChapterOneLocation() {
+    state.gameMode = 'STORY';
+    const st = state.ch1.stage;
+    if (st === 'ARRIVAL') {
+      goToRoom('EXTERIOR');
+    } else if (st === 'MUDROOM') {
+      goToRoom('MUDROOM');
+    } else if (st === 'LIVING_ROOM') {
+      state.smartHouseView = 'LIVING_HEARTH';
+      goToRoom('SMART_HOUSE');
+    } else if (st === 'KITCHEN' || st === 'PANTRY') {
+      state.smartHouseView = 'KITCHEN_PANTRY';
+      goToRoom('SMART_HOUSE');
+    } else if (st === 'DINING_ROOM') {
+      state.smartHouseView = 'GREAT_ROOM';
+      goToRoom('SMART_HOUSE');
+    } else {
+      state.smartHouseView = 'UPSTAIRS_HALLWAY';
+      goToRoom('SMART_HOUSE');
+    }
+  }
+
+  // ==================== CHAPTER 1 STORY MODE HANDLERS ====================
+  function enterStoryLivingRoom() {
+    const ch1 = state.ch1;
+    state.smartHouseView = 'LIVING_HEARTH';
+    goToRoom('SMART_HOUSE');
+    if (!ch1.enteredLivingRoom) {
+      ch1.enteredLivingRoom = true;
+      showDialogueSequence([
+        {
+          speaker: 'Lyra Sterling',
+          text: '"This is the absolute perfect spot for a Christmas tree."',
+        },
+        {
+          speaker: 'Zoey Sterling',
+          text: '"I was just thinking that!"',
+        },
+      ]);
+      addJournal(
+        'Sterling Living Room',
+        'A Perfect Spot for a Christmas Tree',
+        'Cathedral windows frame the snowy waterfall outside—and the living room is packed with intriguing switches, a tattered lab notebook on the coffee table, and a very suspicious sectional couch.'
+      );
+      persistState();
+      render();
+    }
+  }
+
+  function checkLivingRoomComplete() {
+    const ch1 = state.ch1;
+    if (ch1.stage === 'LIVING_ROOM' && ch1.notebookFound && ch1.flickerTriggered && ch1.stealthTvDiscovered) {
+      ch1.stage = 'KITCHEN';
+      return true;
+    }
+    return false;
+  }
+
+  function handleCh1PantryAction(action) {
+    const ch1 = state.ch1;
+    if (action === 'rotate') {
+      ch1.pantryShelfIndex = ((ch1.pantryShelfIndex || 0) + 1) % PANTRY_SHELVES.length;
+      if (typeof soundFx.playGearCarouselSpin === 'function') soundFx.playGearCarouselSpin();
+      else soundFx.playChime();
+
+      if (!ch1.pantryRotated) {
+        ch1.pantryRotated = true;
+        if (ch1.stage === 'KITCHEN' || ch1.stage === 'PANTRY') {
+          ch1.stage = 'DINING_ROOM';
+        }
+        addOrganizedEntry(ch1, {
+          id: 'manual_pantry',
+          room: 'Kitchen & Pantry',
+          controlName: 'Endless Pantry Side Button',
+          instruction: 'Press the brass button inside the narrow doorway to glide deep shelves forward like a dry-cleaner rack. Shelf #3 holds the Brass Override Key.',
+          category: 'practical',
+        });
+        addJournal(
+          'Endless Pantry',
+          'Spatial Folding or Stolen Garage?',
+          'The narrow pantry doorway opens onto an impossibly deep motorized track of softly lit shelves.'
+        );
+        state.modal = null;
+        showDialogue(
+          'Finn Sterling',
+          '"Okay, I officially need to see the blueprints for this place. Either the previous owner mastered spatial folding, or he stole half the neighbor\'s garage."',
+          {
+            actionLabel: 'Step Into Dining Room ▸',
+            actionType: 'CH1_GOTO_DINING',
+          }
+        );
+      } else {
+        showToast(`Rotated to ${PANTRY_SHELVES[ch1.pantryShelfIndex].name}`);
+      }
+      persistState();
+      render();
+      return;
+    }
+
+    if (action === 'spices') {
+      ch1.pantrySpicesInspected = true;
+      soundFx.playChime();
+      addOrganizedEntry(ch1, {
+        id: 'manual_spice_carousel',
+        room: 'Endless Pantry',
+        controlName: 'Rotating Spice Carousel',
+        instruction: 'Optional kitchen delight: a concentric brass turntable that brings winter baking spices right to hand.',
+        category: 'optional',
+      });
+      showToast('🌿 Spice carousel spun! Cinnamon, star anise, and cardamom smell wonderful.');
+      persistState();
+      render();
+      return;
+    }
+
+    if (action === 'jars') {
+      ch1.pantryJarsInspected = true;
+      soundFx.playChime();
+      showToast('🫙 Inspected jars & preserves! (More deep-pantry mysteries await in future chapters.)');
+      persistState();
+      render();
+      return;
+    }
+
+    if (action === 'take-key') {
+      if (!state.inventory.includes('BRASS_OVERRIDE_KEY') && !state.usedItems.includes('BRASS_OVERRIDE_KEY')) {
+        state.inventory.push('BRASS_OVERRIDE_KEY');
+        soundFx.playVictory();
+        addJournal('Endless Pantry', 'Found: Brass Override Key!', ITEMS.BRASS_OVERRIDE_KEY.description);
+        showToast('🗝️ Tucked Brass Override Key into your Coat Pocket!');
+        persistState();
+        render();
+      }
+      return;
+    }
+
+    if (action === 'to-dining') {
+      state.modal = null;
+      state.smartHouseView = 'GREAT_ROOM';
+      ch1.enteredDiningRoom = true;
+      soundFx.playChime();
+      persistState();
+      render();
+      resetCamera(getActiveSceneMeta().aspect);
+    }
+  }
+
+  function handleChapterOneAction(action) {
+    const ch1 = state.ch1;
+    switch (action) {
+      case 'ADMIRE_DRIVEWAY':
+        ch1.admiredDriveway = true;
+        soundFx.playChime();
+        addOrganizedEntry(ch1, {
+          id: 'manual_driveway',
+          room: 'Exterior',
+          controlName: 'Heated Driveway',
+          instruction: 'Automatically melts snow and ice under the gravel drive with gentle alpine steam.',
+          category: 'practical',
+        });
+        showDialogue(
+          'Heated Driveway & Twin Turrets',
+          'Steam curls off the completely snow-free heated driveway while twin storybook turrets and light-blue siding gleam beneath the frozen waterfall. A nervous realtor waves from the front walkway!'
+        );
+        persistState();
+        render();
+        return;
+
+      case 'MEET_REALTOR':
+        ch1.admiredDriveway = true;
+        ch1.metRealtor = true;
+        soundFx.playChime();
+        addJournal(
+          'Arrival at Faraday Falls',
+          'Meet the Realtor',
+          'The previous owner was an eccentric scientist who wired the entire house with unlabeled buttons, levers, and switches—leaving a tattered lab notebook inside the living room.'
+        );
+        showDialogueSequence([
+          {
+            speaker: 'Realtor',
+            text: 'Welcome to Faraday Falls! The previous owner was a brilliant—if deeply eccentric—scientist. He left his working lab notebook somewhere in the living room to help explain the house.',
+          },
+          {
+            speaker: 'Realtor',
+            text: '"The biggest issue is that the house is full of buttons, levers, and switches, and I\'m not totally sure what they all do."',
+          },
+          {
+            speaker: 'Zoey Sterling',
+            text: '"Don\'t worry, everyone. I\'ll handle this. I\'ll just test every single switch and button."',
+            actionLabel: 'Head to Front Porch ▸',
+            actionType: 'GOTO',
+            actionPayload: 'PORCH',
+          },
+        ]);
+        persistState();
+        render();
+        return;
+
+      case 'GOTO_PORCH':
+        if (!ch1.metRealtor) {
+          soundFx.playSteamPuff();
+          state.hintTargetId = 'ch1_realtor_arrival';
+          showDialogue(
+            'Realtor Waiting',
+            'The realtor is waving from the left side of the heated driveway with the house keys and an important warning—talk to the realtor before heading inside!'
+          );
+          render();
+          return;
+        }
+        goToRoom('PORCH');
+        return;
+
+      case 'ENTER_MUDROOM':
+        if (ch1.stage === 'ARRIVAL') ch1.stage = 'MUDROOM';
+        goToRoom('MUDROOM');
+        if (!ch1.realtorMudroomWarned) {
+          ch1.realtorMudroomWarned = true;
+          showDialogue(
+            'Realtor',
+            'Quick warning before anyone touches that glowing wall panel! Put away EVERY coat, mitten, scarf, and snowy boot onto the hooks, upper cubbies, and floor tiles first—trust me on this one!'
+          );
+          persistState();
+          render();
+        }
+        return;
+
+      case 'ADMIRE_LIVING_WINDOWS':
+        soundFx.playChime();
+        showDialogueSequence([
+          {
+            speaker: 'Lyra Sterling',
+            text: '"This is the absolute perfect spot for a Christmas tree."',
+          },
+          {
+            speaker: 'Zoey Sterling',
+            text: '"I was just thinking that!"',
+          },
+        ]);
+        render();
+        return;
+
+      case 'FIND_NOTEBOOK':
+        if (!ch1.notebookFound) {
+          ch1.notebookFound = true;
+          if (!state.inventory.includes('SMART_HOUSE_MANUAL') && !state.usedItems.includes('SMART_HOUSE_MANUAL')) {
+            state.inventory.push('SMART_HOUSE_MANUAL');
+          }
+          addOrganizedEntry(ch1, {
+            id: 'manual_notebook',
+            room: 'Living Room',
+            controlName: "Scientist's Lab Notebook",
+            instruction: 'Found on the coffee table! Chaotic equations, doodles, and crossed-out math—but buried inside are real clues about the hearth, Stealth TV, pantry key, and unlabeled switches.',
+            category: 'practical',
+          });
+          addJournal(
+            'Sterling Living Room',
+            'Located the Tattered Lab Notebook',
+            'A chaotic working lab notebook full of equations, doodles, arrows, and a torn "Never clean the ████" warning—now permanently accessible in your coat pocket and top bar!'
+          );
+          const unlockedKitchen = checkLivingRoomComplete();
+          soundFx.playVictory();
+          showDialogue(
+            'Found: Tattered Lab Notebook! 📓',
+            unlockedKitchen
+              ? 'You scoop up the scientist’s chaotic working lab notebook from the coffee table—crammed with equations, doodles, arrows, and buried clues! Living Room mastered—the Kitchen is now unlocked!'
+              : 'You scoop up the scientist’s chaotic working lab notebook from the coffee table! Instead of a tidy manual, it is packed with equations, crossed-out math, doodles, arrows, and buried clues. Open it anytime from your Coat Pocket or top bar!',
+            {
+              actionLabel: 'Inspect Lab Notebook 📓',
+              actionType: 'OPEN_NOTEBOOK',
+            }
+          );
+          persistState();
+          render();
+        } else {
+          state.modal = { type: 'LAB_NOTEBOOK' };
+          soundFx.playChime();
+          render();
+        }
+        return;
+
+      case 'TOGGLE_FIREPLACE':
+        ch1.fireplaceActivated = true;
+        state.fireplaceLit = true;
+        if (ch1.overheadLightsOn && !ch1.flickerTriggered) {
+          ch1.flickerTriggered = true;
+          anim.livingRoomFlickerStart = performance.now();
+          soundFx.playVictory();
+          addOrganizedEntry(ch1, {
+            id: 'manual_hearth_lights',
+            room: 'Living Room',
+            controlName: 'Fireplace Button & Overhead Lights',
+            instruction: 'Ignites a full hearth fire in half a second. Running fireplace + overhead lights triggers a brief 1-second dim and flame flicker before blazing steady.',
+            category: 'practical',
+          });
+          addJournal(
+            'Sterling Living Room',
+            'Instant Hearth & Mysterious Flicker',
+            'When the fireplace and overhead lights came on together, the room briefly dimmed and flickered before warming up to full brilliance.'
+          );
+          const unlockedKitchen = checkLivingRoomComplete();
+          showDialogueSequence([
+            {
+              speaker: 'Living Room Hearth',
+              text: 'WHOOSH! Golden fire leaps to life in half a second—then for one eerie heartbeat, the overhead lights dim and the flames flicker before blazing back warm and bright!',
+            },
+            {
+              speaker: 'Finn Sterling',
+              text: '"I take back half of what I said about the Benevolent Overlord. That is magnificent."',
+              ...(unlockedKitchen
+                ? { actionLabel: 'Explore Kitchen ▸', actionType: 'CH1_GOTO_KITCHEN' }
+                : {}),
+            },
+          ]);
+        } else {
+          soundFx.playChime();
+          showDialogue(
+            'Instant Fireplace Button',
+            ch1.flickerTriggered
+              ? 'Crackling warmth radiates from the river-stone hearth at the flick of a switch!'
+              : 'WHOOSH! A full golden fire leaps to life in half a second! Now try pressing the Overhead Lights Switch right below it.'
+          );
+        }
+        persistState();
+        render();
+        return;
+
+      case 'TOGGLE_OVERHEAD_LIGHTS':
+        ch1.overheadLightsOn = true;
+        if (ch1.fireplaceActivated && !ch1.flickerTriggered) {
+          ch1.flickerTriggered = true;
+          anim.livingRoomFlickerStart = performance.now();
+          soundFx.playVictory();
+          addOrganizedEntry(ch1, {
+            id: 'manual_hearth_lights',
+            room: 'Living Room',
+            controlName: 'Fireplace Button & Overhead Lights',
+            instruction: 'Ignites a full hearth fire in half a second. Running fireplace + overhead lights triggers a brief 1-second dim and flame flicker before blazing steady.',
+            category: 'practical',
+          });
+          addJournal(
+            'Sterling Living Room',
+            'Instant Hearth & Mysterious Flicker',
+            'When the fireplace and overhead lights came on together, the room briefly dimmed and flickered before warming up to full brilliance.'
+          );
+          const unlockedKitchen = checkLivingRoomComplete();
+          showDialogueSequence([
+            {
+              speaker: 'Living Room Lighting',
+              text: 'CLICK! Overhead cathedral beams flood the room—then for one mysterious heartbeat, every bulb dims and the hearth fire dips before flaring back even warmer!',
+            },
+            {
+              speaker: 'Finn Sterling',
+              text: '"I take back half of what I said about the Benevolent Overlord. That is magnificent."',
+              ...(unlockedKitchen
+                ? { actionLabel: 'Explore Kitchen ▸', actionType: 'CH1_GOTO_KITCHEN' }
+                : {}),
+            },
+          ]);
+        } else {
+          soundFx.playChime();
+          showDialogue(
+            'Overhead Lights Bank',
+            ch1.flickerTriggered
+              ? 'Warm recessed beams illuminate every carved timber beam overhead.'
+              : 'CLICK! Warm overhead beams light up the timber ceiling! Now test the Fireplace Button just above it.'
+          );
+        }
+        persistState();
+        render();
+        return;
+
+      case 'INVESTIGATE_COUCH':
+        ch1.couchInvestigated = true;
+        soundFx.playChime();
+        showDialogue(
+          'Zoey Sterling',
+          '"My turn to test the couch!"\n\nZoey flops onto the plush sectional—and her elbow brushes a tiny hidden brass button tucked right inside the armrest seam!'
+        );
+        persistState();
+        render();
+        return;
+
+      case 'TOGGLE_STEALTH_TV': {
+        ch1.stealthTvDeployed = !ch1.stealthTvDeployed;
+        soundFx.playVictory();
+        if (!ch1.stealthTvDiscovered && ch1.stealthTvDeployed) {
+          ch1.stealthTvDiscovered = true;
+          addOrganizedEntry(ch1, {
+            id: 'manual_stealth_tv',
+            room: 'Living Room',
+            controlName: 'Couch Armrest Hidden Button (Stealth TV)',
+            instruction: 'Press the hidden brass button tucked in the sectional armrest to lower or retract the motorized ceiling Stealth TV above the fireplace.',
+            category: 'practical',
+          });
+          addJournal(
+            'Sterling Living Room',
+            'Stealth TV Discovered!',
+            'A hidden button in the couch armrest smoothly lowers a secret television right out of the ceiling beams above the hearth.'
+          );
+          const unlockedKitchen = checkLivingRoomComplete();
+          showDialogue(
+            'Zoey Sterling',
+            '"Mom! Dad! Did you see that?! We have a stealth TV!"',
+            unlockedKitchen
+              ? { actionLabel: 'Head Into the Kitchen ▸', actionType: 'CH1_GOTO_KITCHEN' }
+              : {}
+          );
+        } else {
+          showDialogue(
+            'Motorized Stealth TV',
+            ch1.stealthTvDeployed
+              ? 'WHIRRR! The Stealth TV glides smoothly down over the stone hearth!'
+              : 'WHIRRR-CLICK! The Stealth TV folds neatly back up into the ceiling beams without leaving a seam.'
+          );
+        }
+        persistState();
+        render();
+        return;
+      }
+
+      case 'OPT_TELESCOPE':
+        ch1.optTelescopeUsed = !ch1.optTelescopeUsed;
+        soundFx.playChime();
+        addOrganizedEntry(ch1, {
+          id: 'manual_opt_telescope',
+          room: 'Living Room',
+          controlName: 'Window Brass Telescope (Star-Projector)',
+          instruction: 'Optional wonder: tapping the eyepiece flips a brass prism that projects shimmering alpine constellations onto the cathedral ceiling!',
+          category: 'optional',
+        });
+        showDialogue(
+          'Star-Projector Telescope ★',
+          ch1.optTelescopeUsed
+            ? 'CLICK-SHIMMER! Turning the brass focus ring projects a twinkling dome of winter constellations across the timber ceiling! Pure optional scientist flair.'
+            : 'Click! The brass prism folds away and the constellations fade softly back into the beams.'
+        );
+        persistState();
+        render();
+        return;
+
+      case 'OPT_BOOKSHELF':
+        ch1.optBookshelfUsed = true;
+        soundFx.playChime();
+        addOrganizedEntry(ch1, {
+          id: 'manual_opt_bookshelf',
+          room: 'Living Room',
+          controlName: 'Self-Alphabetizing Bookshelf Lever',
+          instruction: 'Optional contraption: pulling the brass lever makes every hardcover rattle and march back into strict alphabetical order by author!',
+          category: 'optional',
+        });
+        showDialogue(
+          'Self-Alphabetizing Bookshelf ★',
+          'CLACK-CLACK-SHUFFLE! Every leather-bound volume slides forward an inch, swaps places with military precision, and snaps neatly back into strict alphabetical order! Finn grins: "Okay, I actually want one of those in my office."'
+        );
+        persistState();
+        render();
+        return;
+
+      case 'OPT_ARMCHAIR':
+        ch1.optArmchairUsed = true;
+        soundFx.playSteamPuff();
+        addOrganizedEntry(ch1, {
+          id: 'manual_opt_armchair',
+          room: 'Living Room',
+          controlName: 'Pneumatic Cozy-Chair Footrest',
+          instruction: 'Optional contraption: pressing the copper armrest stud fires a delightfully over-engineered cushioned footrest with a dramatic hiss!',
+          category: 'optional',
+        });
+        showDialogue(
+          'Pneumatic Cozy-Chair Footrest ★',
+          'PSSHHT-BOING! A plush velvet footrest springs out with enough pneumatic enthusiasm to launch a throw pillow three feet into the air before catching it neatly! Zoey giggles: "10 out of 10 footrest."'
+        );
+        persistState();
+        render();
+        return;
+
+      case 'TOGGLE_FAUCET':
+        ch1.faucetOn = !ch1.faucetOn;
+        ch1.faucetTested = true;
+        soundFx.playWaterSplash();
+        addOrganizedEntry(ch1, {
+          id: 'manual_kitchen_faucet',
+          room: 'Kitchen',
+          controlName: 'Kitchen Sink Faucet',
+          instruction: 'Optional discovery: dispenses completely ordinary, un-magical tap water. No lasers, no soda fountain, no secret chute.',
+          category: 'optional',
+        });
+        showDialogue(
+          'Zoey Sterling',
+          ch1.faucetOn
+            ? '"Oh, water. Well, that\'s disappointing."'
+            : 'Click! Zoey shuts off the disappointingly ordinary kitchen sink faucet.'
+        );
+        persistState();
+        render();
+        return;
+
+      case 'TEST_MYSTERY_SWITCHES':
+        ch1.mysterySwitchesTested = true;
+        soundFx.playChime();
+        addOrganizedEntry(ch1, {
+          id: 'manual_kitchen_switches',
+          room: 'Kitchen',
+          controlName: 'Under-Cabinet Brass Switch Bank',
+          instruction: 'Optional gadget: plays a tiny musical chime while warming the copper tea kettle and brightening the baking lamps.',
+          category: 'optional',
+        });
+        showDialogue(
+          'Kitchen Mystery Switches ★',
+          'DING-WHIR! Flipping the wall switches triggers a cheerful brass spice-grinder hum and lights up the copper range hood like a tiny stage—still no clue what the fourth toggle does!'
+        );
+        persistState();
+        render();
+        return;
+
+      case 'INSPECT_UPPER_CABINETS':
+        ch1.upperCabinetsTested = true;
+        ch1.pantryDoorDiscovered = true;
+        soundFx.playChime();
+        showDialogue(
+          'Lyra Sterling',
+          '"Feet on the floor, please. We\'ve been here ten minutes; let\'s not test the gravity settings yet."\n\nJust to the left of the stove, a narrow wooden pantry door catches everyone\'s eye!'
+        );
+        persistState();
+        render();
+        return;
+
+      case 'OPEN_ENDLESS_PANTRY':
+        ch1.pantryDoorDiscovered = true;
+        if (ch1.stage === 'KITCHEN') ch1.stage = 'PANTRY';
+        state.modal = { type: 'ENDLESS_PANTRY' };
+        soundFx.playChime();
+        persistState();
+        render();
+        return;
+
+      case 'ENTER_DINING_ROOM':
+        state.smartHouseView = 'GREAT_ROOM';
+        ch1.enteredDiningRoom = true;
+        soundFx.playChime();
+        persistState();
+        render();
+        resetCamera(getActiveSceneMeta().aspect);
+        return;
+
+      case 'PRESS_DINING_RED_BUTTON':
+        if (!ch1.diningTableEaten) {
+          ch1.diningRedButtonPressed = true;
+          ch1.diningTableEaten = true;
+          soundFx.playGearCarouselSpin ? soundFx.playGearCarouselSpin() : soundFx.playSteamPuff();
+          addOrganizedEntry(ch1, {
+            id: 'manual_dining_red_btn',
+            room: 'Dining Room',
+            controlName: 'Dining Table Large Red Button',
+            instruction: 'CAUTION: Opens the center of the dining table, drops every plate, glass, and fork down into the pedestal, and seals the wood flush!',
+            category: 'warning',
+          });
+          addJournal(
+            'Dining Room',
+            'The House That Ate Dinner!',
+            'Pressing the large red button sent every plate, cup, and fork straight down into the hollow pedestal while a spotless wooden tabletop slid seamlessly shut.'
+          );
+          showDialogueSequence([
+            {
+              speaker: 'Self-Cleaning Dining Table',
+              text: 'WHIR-CLACK-SHHHK! The center panels glide apart, every plate, glass, and piece of silverware vanishes straight down into the pedestal, and a gleaming spotless tabletop seals shut without a seam!',
+            },
+            {
+              speaker: 'Zoey Sterling',
+              text: '"Uh... Mom? Where did everything go? Did the house just eat dinner?"',
+            },
+            {
+              speaker: 'Lyra Sterling',
+              text: '"It didn\'t eat it, sweetheart. It just... filed it away. We\'ll figure out how to get the plates back before we starve."',
+            },
+          ]);
+          persistState();
+          render();
+        } else if (!ch1.diningPlatesRetrieved) {
+          soundFx.playSteamPuff();
+          showDialogue(
+            'Large Red Button',
+            'The dining tabletop is already sealed flush over the missing plates! Tap the seamless tabletop to investigate how to get the dishes back.'
+          );
+          render();
+        } else {
+          showDialogue(
+            'Large Red Button (On Probation)',
+            'The dishes are safely back on top of the table—better not press that big red button again until AFTER dessert!'
+          );
+          render();
+        }
+        return;
+
+      case 'INVESTIGATE_DINING_TABLE':
+        if (!ch1.diningTableEaten) {
+          soundFx.playChime();
+          showDialogue(
+            'Grand Timber Dining Table',
+            'A gleaming dining table set with plates, water glasses, and silverware sits beneath the bay window—and mounted right below the edge is an irresistibly large red button.'
+          );
+          render();
+          return;
+        }
+        if (ch1.diningPlatesRetrieved) {
+          soundFx.playChime();
+          showDialogue(
+            'Dining Table Restored ✓',
+            'Every plate and glass is safely back on the dining table! Now head up the Living Room staircase to explore the Upstairs Hallway.',
+            {
+              actionLabel: 'Climb Stairs to Upstairs Hallway ▸',
+              actionType: 'CH1_GOTO_UPSTAIRS',
+            }
+          );
+          render();
+          return;
+        }
+        ch1.diningTableInvestigated = true;
+        const hasKey =
+          state.inventory.includes('BRASS_OVERRIDE_KEY') ||
+          state.usedItems.includes('BRASS_OVERRIDE_KEY');
+        if (hasKey) {
+          if (state.inventory.includes('BRASS_OVERRIDE_KEY')) {
+            state.inventory = state.inventory.filter((id) => id !== 'BRASS_OVERRIDE_KEY');
+            if (!state.usedItems.includes('BRASS_OVERRIDE_KEY')) state.usedItems.push('BRASS_OVERRIDE_KEY');
+          }
+          state.modal = {
+            type: 'PUZZLE',
+            payload: {
+              puzzleType: 'SMART_HOUSE_PANEL',
+              hotspot: {
+                id: 'ch1_dining_table_surface',
+                label: 'Dining Pedestal Reset Panel',
+                puzzleType: 'SMART_HOUSE_PANEL',
+                solvedMessage:
+                  'WHIRRR-DING! The hidden pedestal lift rises smoothly, returning every spotless plate and fork to the dining table!',
+              },
+            },
+          };
+          soundFx.playChime();
+          persistState();
+          render();
+        } else {
+          soundFx.playSteamPuff();
+          showDialogue(
+            'Hidden Pedestal Reset Panel',
+            'Peeking beneath the seamless tabletop, you spot a brass keyhole labeled "DISH RETRIEVAL OVERRIDE." Check the Lab Notebook (p. 17) or rotate to Shelf #3 inside the Endless Pantry to grab the Brass Override Key!',
+            {
+              actionLabel: 'Check Endless Pantry (Shelf #3) ▸',
+              actionType: 'CH1_OPEN_PANTRY_FOR_KEY',
+            }
+          );
+          persistState();
+          render();
+        }
+        return;
+
+      case 'CLIMB_STAIRS':
+        state.smartHouseView = 'UPSTAIRS_HALLWAY';
+        soundFx.playChime();
+        if (!ch1.climbedStairs) {
+          ch1.climbedStairs = true;
+          showDialogue(
+            'Lyra Sterling',
+            '"Have fun, just don\'t launch us into orbit!"'
+          );
+        }
+        persistState();
+        render();
+        resetCamera(getActiveSceneMeta().aspect);
+        return;
+
+      case 'UPSTAIRS_SWITCH_A':
+        ch1.upstairsSwitchATested = true;
+        soundFx.playChime();
+        addOrganizedEntry(ch1, {
+          id: 'manual_upstairs_chime',
+          room: 'Upstairs Hallway',
+          controlName: 'Brass Switch #1 (Linen Closet)',
+          instruction: 'Optional gadget: chimes softly and puffs fresh alpine cedar air into the hallway linen closet.',
+          category: 'optional',
+        });
+        showDialogue(
+          'Brass Switch #1 ★',
+          'DING-PFFFT! A soft chime rings and the linen closet vents a cozy breeze of lavender and cedar—still not the hallway light!'
+        );
+        persistState();
+        render();
+        return;
+
+      case 'UPSTAIRS_SWITCH_B':
+        ch1.upstairsSwitchBTested = true;
+        soundFx.playChime();
+        addOrganizedEntry(ch1, {
+          id: 'manual_upstairs_vent',
+          room: 'Upstairs Hallway',
+          controlName: 'Brass Switch #2 (Hallway Vent)',
+          instruction: 'Optional gadget: circulates warm fireplace heat up to the second-floor landing.',
+          category: 'optional',
+        });
+        showDialogue(
+          'Brass Switch #2 ★',
+          'WHIRRR! A brass floor grate sighs warmly as cozy fireplace air drifts up the stairwell—try the center Hallway Light Switch next!'
+        );
+        persistState();
+        render();
+        return;
+
+      case 'UPSTAIRS_HALLWAY_LIGHT':
+        if (!ch1.ladderIncidentTriggered) {
+          ch1.ladderIncidentTriggered = true;
+          soundFx.playSteamPuff();
+          addOrganizedEntry(ch1, {
+            id: 'manual_ceiling_ladder',
+            room: 'Upstairs Hallway',
+            controlName: 'Center Unlabeled Wall Switch',
+            instruction: 'WARNING: NOT the hallway light! Releases the spring-loaded heavy vintage wooden attic ladder straight out of the ceiling hatch!',
+            category: 'warning',
+          });
+          addJournal(
+            'Upstairs Hallway',
+            'The Rogue Ceiling Ladder',
+            'Trying to turn on the upstairs hallway light triggered a spring-loaded attic hatch—dropping a heavy wooden ladder right onto Zoey’s forehead!'
+          );
+          showDialogueSequence([
+            {
+              speaker: 'CLATTER-THWACK!',
+              text: 'SNAP! Instead of a hallway lamp, a concealed ceiling hatch springs open—and a heavy vintage wooden ladder folds straight down with a loud THWACK!',
+            },
+            {
+              speaker: 'Zoey Sterling',
+              text: '"I was just trying to turn on the hallway light. The house... it hit me."\n\nQuick—grab the travel pack of tissues from Lyra\'s coat pocket on the right!',
+            },
+          ]);
+          persistState();
+          render();
+        } else {
+          showDialogue(
+            'Spring-Loaded Ceiling Ladder',
+            'The vintage wooden ceiling ladder is already folded down from the attic hatch—note to self: put bright red warning tape over that switch!'
+          );
+          render();
+        }
+        return;
+
+      case 'FIND_TISSUES':
+        ch1.tissuesFound = true;
+        soundFx.playChime();
+        showToast("🧻 Grabbed travel pack of tissues from Lyra's coat pocket!");
+        showDialogue(
+          'Travel Pack of Tissues',
+          "You pull a soft travel pack of tissues from Lyra's coat pocket and fold them into a neat pad—tap Zoey to press them gently against her forehead!"
+        );
+        persistState();
+        render();
+        return;
+
+      case 'APPLY_TISSUES':
+        ch1.tissuesApplied = true;
+        ch1.clinicUnlocked = true;
+        ch1.chapterComplete = true;
+        ch1.stage = 'COMPLETE';
+        soundFx.playVictory();
+        addOrganizedEntry(ch1, {
+          id: 'manual_clinic_route',
+          room: 'Faraday Falls Valley',
+          controlName: "Dr. Arthur's Local Clinic",
+          instruction: 'Located 15 minutes across town along Riverside Road—unlocked as the next Story Mode destination for Chapter 2!',
+          category: 'practical',
+        });
+        addJournal(
+          'Chapter 1 Complete',
+          'Off to Dr. Arthur’s Local Clinic!',
+          'With travel tissues pressed to Zoey’s brave forehead, the Sterlings put the Benevolent Overlord on timeout and head fifteen minutes across town toward Dr. Arthur’s Clinic.'
+        );
+        showDialogueSequence([
+          {
+            speaker: 'Zoey Sterling',
+            text: '"Am I going to need stitches? Because if I get a scar, I\'m telling everyone at my new school I fought a bear."',
+          },
+          {
+            speaker: 'Finn Sterling',
+            text: '"A ceiling ladder is practically a bear in Faraday Falls."',
+          },
+          {
+            speaker: 'Lyra Sterling',
+            text: '"The Benevolent Overlord is officially on timeout."',
+          },
+          {
+            speaker: 'Realtor',
+            text: '"Oh dear—let\'s get her checked right away! Follow my car to Dr. Arthur\'s clinic cottage; it\'s just fifteen minutes across town."',
+            actionLabel: 'Complete Chapter 1 ✨',
+            actionType: 'OPEN_CH1_COMPLETE',
+          },
+        ]);
+        persistState();
+        render();
+        return;
+    }
+  }
+
+  // ==================== CONTEXTUAL HINT (SPOILER-FREE IN STORY CH. 1) ====================
+  function triggerStoryHint() {
+    const ch1 = state.ch1;
+    soundFx.playChime();
+    if (ch1.chapterComplete || ch1.stage === 'COMPLETE') {
+      showDialogue(
+        'Chapter 1 Tip 💡',
+        "Chapter 1 is complete! Open the Valley Map to inspect Dr. Arthur's Clinic Cottage (your next destination for Chapter 2), or switch to Free Exploration anytime!"
+      );
+      render();
+      return;
+    }
+
+    if (state.roomId === 'EXTERIOR') {
+      if (!ch1.admiredDriveway) {
+        state.hintTargetId = 'ch1_heated_driveway';
+        showDialogue('Chapter 1 Tip 💡', 'Tap the steaming heated driveway to take in the Sterlings’ new house, then talk to the realtor on the left!');
+      } else if (!ch1.metRealtor) {
+        state.hintTargetId = 'ch1_realtor_arrival';
+        showDialogue('Chapter 1 Tip 💡', 'Meet the nervous realtor standing on the left side of the front walkway!');
+      } else {
+        state.hintTargetId = 'ch1_exterior_porch';
+        showDialogue('Chapter 1 Tip 💡', 'Tap the Front Porch & Door to head inside!');
+      }
+      render();
+      return;
+    }
+
+    if (state.roomId === 'PORCH') {
+      state.hintTargetId = 'porch_open_doorway';
+      showDialogue('Chapter 1 Tip 💡', 'Tap the open wooden doorway to step into the Mudless Mudroom!');
+      render();
+      return;
+    }
+
+    if (state.roomId === 'MUDROOM') {
+      const uncollected = MUDROOM_ITEMS.find((m) => !state.mudroom.collected.includes(m.id));
+      if (uncollected) {
+        state.hintTargetId = `mud_item_${uncollected.id}`;
+        showDialogue('Chapter 1 Tip 💡', `Pick up the ${uncollected.name} in the mudroom first so it doesn't get soaked!`);
+      } else if (state.mudroom.placed.length < MUDROOM_ITEMS.length) {
+        const next = MUDROOM_ITEMS.find((m) => !state.mudroom.placed.includes(m.id));
+        state.mudroom.selected = next.id;
+        const zone = MUDROOM_ZONES[next.targetZone];
+        state.hintTargetId = `mudroom_zone_${
+          next.targetZone === 'CUBBY_BASKETS' ? 'cubbies' : next.targetZone === 'COAT_HOOKS' ? 'hooks' : 'floor'
+        }`;
+        showDialogue('Chapter 1 Tip 💡', `Selected ${next.name}—now tap the glowing ${zone.label} to stow it away!`);
+      } else if (!state.mudroom.systemActivated) {
+        state.hintTargetId = 'mudroom_system_button';
+        showDialogue('Chapter 1 Tip 💡', 'All 6 winter items are neatly stowed! Press the left wall SYSTEM START panel to run the self-cleaning floor!');
+      } else {
+        state.hintTargetId = 'mudroom_interior_door';
+        showDialogue('Chapter 1 Tip 💡', 'Step through the right-hand doorway into the Living Room!');
+      }
+      render();
+      return;
+    }
+
+    if (state.roomId === 'SMART_HOUSE') {
+      if (ch1.stage === 'LIVING_ROOM') {
+        if (state.smartHouseView !== 'LIVING_HEARTH') {
+          state.smartHouseView = 'LIVING_HEARTH';
+        }
+        if (!ch1.notebookFound) {
+          state.hintTargetId = 'ch1_notebook_coffee_table';
+          showDialogue('Chapter 1 Tip 💡', 'Spot the tattered Scientist’s Lab Notebook resting on the round wooden coffee table!');
+        } else if (!ch1.fireplaceActivated) {
+          state.hintTargetId = 'ch1_fireplace_btn';
+          showDialogue('Chapter 1 Tip 💡', 'Press the Fireplace Button near the left side of the hearth!');
+        } else if (!ch1.overheadLightsOn) {
+          state.hintTargetId = 'ch1_overhead_lights_btn';
+          showDialogue('Chapter 1 Tip 💡', 'Now flip the Overhead Lights Switch right below the fireplace button!');
+        } else if (!ch1.couchInvestigated) {
+          state.hintTargetId = 'ch1_living_couch';
+          showDialogue('Chapter 1 Tip 💡', 'Investigate the plush leather sectional couch on the bottom-left!');
+        } else {
+          state.hintTargetId = 'ch1_stealth_tv_btn';
+          showDialogue('Chapter 1 Tip 💡', 'Press the hidden brass button tucked into the couch armrest seam!');
+        }
+        render();
+        return;
+      }
+
+      if (ch1.stage === 'KITCHEN' || ch1.stage === 'PANTRY') {
+        if (state.smartHouseView !== 'KITCHEN_PANTRY') {
+          state.smartHouseView = 'KITCHEN_PANTRY';
+          resetCamera(getActiveSceneMeta().aspect);
+        }
+        if (!ch1.upperCabinetsTested) {
+          state.hintTargetId = 'ch1_kitchen_upper_cabinets';
+          showDialogue('Chapter 1 Tip 💡', 'Check out the tall Upper Cabinets (and test the kitchen faucet or switches for fun!), then open the narrow Pantry Door on the left!');
+        } else {
+          state.hintTargetId = 'ch1_pantry_door';
+          showDialogue('Chapter 1 Tip 💡', 'Open the narrow wooden Pantry Door on the left and press its button to rotate the impossibly deep shelves!');
+        }
+        render();
+        return;
+      }
+
+      if (ch1.stage === 'DINING_ROOM') {
+        if (state.smartHouseView !== 'GREAT_ROOM') {
+          state.smartHouseView = 'GREAT_ROOM';
+          resetCamera(getActiveSceneMeta().aspect);
+        }
+        if (!ch1.diningTableEaten) {
+          state.hintTargetId = 'ch1_dining_red_button';
+          showDialogue('Chapter 1 Tip 💡', 'Spot the tempting Large Red Button mounted under the grand dining table!');
+        } else if (!ch1.diningPlatesRetrieved) {
+          const hasKey =
+            state.inventory.includes('BRASS_OVERRIDE_KEY') ||
+            state.usedItems.includes('BRASS_OVERRIDE_KEY');
+          state.hintTargetId = 'ch1_dining_table_surface';
+          showDialogue(
+            'Chapter 1 Tip 💡',
+            hasKey
+              ? 'Tap the seamless dining tabletop to open the Dish Retrieval Reset Panel (check your Lab Notebook p. 17 for the 4-step order)!'
+              : 'Tap the seamless dining tabletop to inspect it, and grab the Brass Override Key from Shelf #3 inside the Endless Pantry!'
+          );
+        }
+        render();
+        return;
+      }
+
+      if (ch1.stage === 'UPSTAIRS_HALLWAY') {
+        if (state.smartHouseView !== 'UPSTAIRS_HALLWAY') {
+          state.smartHouseView = 'UPSTAIRS_HALLWAY';
+          resetCamera(getActiveSceneMeta().aspect);
+        }
+        if (!ch1.ladderIncidentTriggered) {
+          state.hintTargetId = 'ch1_upstairs_ladder_switch';
+          showDialogue('Chapter 1 Tip 💡', 'Try the center Hallway Light Switch on the upstairs landing!');
+        } else if (!ch1.tissuesFound) {
+          state.hintTargetId = 'ch1_travel_tissues';
+          showDialogue('Chapter 1 Tip 💡', "Grab the travel pack of tissues from Lyra's coat pocket on the right!");
+        } else {
+          state.hintTargetId = 'ch1_help_zoey';
+          showDialogue('Chapter 1 Tip 💡', "Tap Zoey to press the folded travel tissues gently against her forehead!");
+        }
+        render();
+        return;
+      }
+    }
+
+    showDialogue('Chapter 1 Tip 💡', getCh1Objective(ch1).text);
+    render();
+  }
+
   function triggerFluffHint() {
+    if (state.gameMode === 'STORY' && !state.fluffRescued) {
+      triggerStoryHint();
+      return;
+    }
     soundFx.playChime();
     const room = ROOMS[state.roomId];
     if (state.viewingExterior && room.exterior) {
@@ -540,6 +1561,10 @@
     if (!h) return;
 
     switch (h.kind) {
+      case 'CH1_ACTION':
+        handleChapterOneAction(h.ch1Action);
+        return;
+
       case 'TRANSITION':
         goToRoom(h.target);
         return;
@@ -552,6 +1577,22 @@
         render();
         resetCamera(getActiveSceneMeta().aspect);
         return;
+
+      case 'EXIT_TO_EXTERIOR': {
+        const curRoom = ROOMS[state.roomId];
+        if (curRoom?.exterior) {
+          state.viewingExterior = true;
+          state.dialogue = null;
+          state.storyTicker = curRoom.exterior.introStory;
+          soundFx.playChime();
+          persistState();
+          render();
+          resetCamera(getActiveSceneMeta().aspect);
+        } else if (curRoom?.nextRoomId) {
+          goToRoom(curRoom.nextRoomId);
+        }
+        return;
+      }
 
       case 'MUDROOM_DROP': {
         const selId = state.mudroom.selected;
@@ -593,31 +1634,75 @@
           soundFx.playWaterSplash();
           showDialogue(
             'WHOOSH! Mudroom Wash!',
-            `Splash! Pressing SYSTEM START before stowing all 6 winter items triggered the self-cleaning floor wave! Put away all 6 items (${state.mudroom.placed.length}/6 done), then press SYSTEM START again.`
+            `Splash! Pressing SYSTEM START before stowing all 6 winter items triggered a quick test rinse across the tiles—good thing your stowed items stayed safe! Put away all 6 items (${state.mudroom.placed.length}/6 done), then press SYSTEM START again.`
           );
         } else if (!state.mudroom.systemActivated) {
+          anim.mudroomFloodStart = performance.now();
           state.mudroom.systemActivated = true;
           if (!state.solvedPuzzles.includes('MUDROOM_SYSTEM')) state.solvedPuzzles.push('MUDROOM_SYSTEM');
-          soundFx.playVictory();
-          addJournal(
-            'The Mudless Mudroom',
-            'Mudroom Mastered!',
-            'All 6 winter items stowed cleanly—the Sterling Smart House warmed right up!'
-          );
-          showDialogue(
-            'System Online!',
-            'DING-CHIME! Warm golden lights sweep through the house and the interior doorway unlocks! Tap the right door to enter the Sterling Smart House.',
-            {
-              actionLabel: 'Enter Smart House ▸',
-              actionType: 'GOTO',
-              actionPayload: 'SMART_HOUSE',
+          soundFx.playWaterSplash();
+          setTimeout(() => soundFx.playVictory(), 420);
+          if (state.gameMode === 'STORY') {
+            const ch1 = state.ch1;
+            ch1.mudroomCompleted = true;
+            if (ch1.stage === 'ARRIVAL' || ch1.stage === 'MUDROOM') {
+              ch1.stage = 'LIVING_ROOM';
             }
-          );
+            addOrganizedEntry(ch1, {
+              id: 'manual_mudroom',
+              room: 'Mudless Mudroom',
+              controlName: 'SYSTEM START Floor-Wash Panel',
+              instruction: 'Always stow coats on brass hooks, mittens/scarves in upper cubbies, and boots on floor sensors FIRST—then press SYSTEM START to wash and drain the floor.',
+              category: 'practical',
+            });
+            addJournal(
+              'The Mudless Mudroom',
+              'Mudless Mudroom Mastered!',
+              'With every coat, glove, and boot stowed cleanly, clean water swept across the tiles and vanished down the hidden drain—unlocking the Living Room!'
+            );
+            showDialogueSequence([
+              {
+                speaker: 'Self-Cleaning Mudroom Floor',
+                text: 'WHOOOSH! Clean water rushes smoothly across the tiles, sweeps away every speck of snow and mud, and drains silently away—leaving the floor spotless and dry!',
+              },
+              {
+                speaker: 'Realtor',
+                text: '"Oh. I guess that\'s what they meant by \'mudless mudroom.\'"',
+              },
+              {
+                speaker: 'Zoey Sterling',
+                text: '"Can I keep investigating? For science?"',
+              },
+              {
+                speaker: 'Lyra Sterling',
+                text: '"For science."',
+                actionLabel: 'Enter Living Room ▸',
+                actionType: 'CH1_ENTER_LIVING',
+              },
+            ]);
+          } else {
+            addJournal(
+              'The Mudless Mudroom',
+              'Mudroom Mastered!',
+              'All 6 winter items stowed cleanly—the Sterling Smart House warmed right up!'
+            );
+            showDialogue(
+              'System Online!',
+              'DING-CHIME! Clean water washes across the floor and drains away, unlocking the interior doorway! Tap the right door to enter the Sterling Smart House.',
+              {
+                actionLabel: 'Enter Smart House ▸',
+                actionType: 'GOTO',
+                actionPayload: 'SMART_HOUSE',
+              }
+            );
+          }
           persistState();
         } else {
           showDialogue(
             'System Online',
-            'The Mudless Mudroom is dry, warm, and ready—head through the right doorway into the Smart House!'
+            state.gameMode === 'STORY'
+              ? 'The Mudless Mudroom floor is gleaming and dry—step through the right doorway into the Living Room!'
+              : 'The Mudless Mudroom is dry, warm, and ready—head through the right doorway into the Smart House!'
           );
         }
         render();
@@ -626,12 +1711,16 @@
 
       case 'MUDROOM_EXIT':
         if (state.mudroom.systemActivated) {
-          goToRoom('SMART_HOUSE');
+          if (state.gameMode === 'STORY') {
+            enterStoryLivingRoom();
+          } else {
+            goToRoom('SMART_HOUSE');
+          }
         } else {
           soundFx.playSteamPuff();
           showDialogue(
             'Door Locked',
-            'Stow all 6 winter items and press the left wall SYSTEM START panel to unlock the Smart House!'
+            'Stow all 6 winter items and press the left wall SYSTEM START panel to wash the floor and unlock the Living Room!'
           );
           render();
         }
@@ -881,6 +1970,33 @@
     }
 
     const room = ROOMS[state.roomId];
+    if (state.gameMode === 'STORY' && puzzleType === 'SMART_HOUSE_PANEL') {
+      const ch1 = state.ch1;
+      ch1.diningPlatesRetrieved = true;
+      ch1.diningTableInvestigated = true;
+      if (ch1.stage === 'DINING_ROOM') {
+        ch1.stage = 'UPSTAIRS_HALLWAY';
+      }
+      addOrganizedEntry(ch1, {
+        id: 'manual_dining_retrieve',
+        room: 'Dining Room',
+        controlName: 'Dish Retrieval Override Panel',
+        instruction: 'Use the Brass Override Key from Pantry Shelf #3 and run the Lab Notebook safe reset order (Mudroom → Hearth → Stealth TV → Pantry) to bring dinner plates back up!',
+        category: 'practical',
+      });
+      const msg =
+        hotspot?.solvedMessage ||
+        'WHIRRR-DING! The hidden pedestal lift glides back open, returning every spotless plate and fork to the dining table!';
+      addJournal('Dining Room', 'Dishes Retrieved!', msg);
+      showDialogue('Dishes Returned! 🍽️', msg, {
+        actionLabel: 'Climb Stairs to Upstairs Hallway ▸',
+        actionType: 'CH1_GOTO_UPSTAIRS',
+      });
+      persistState();
+      render();
+      return;
+    }
+
     if (room.nextRoomId && ROOMS[room.nextRoomId] && !state.unlockedBuildings.includes(room.nextRoomId)) {
       state.unlockedBuildings.push(room.nextRoomId);
     }
@@ -1099,87 +2215,169 @@
     return '';
   }
 
+  function renderOrnatePlaqueSvg(variant, gradId) {
+    const isExplore = variant === 'explore';
+    const isContinue = variant === 'continue';
+    const fillTop = isContinue ? '#284166' : isExplore ? '#1A655A' : '#703816';
+    const fillMid = isContinue ? '#192B47' : isExplore ? '#0F4740' : '#4D2109';
+    const fillBot = isContinue ? '#0E1A2E' : isExplore ? '#072C28' : '#2E1103';
+    const cornerDecor = isExplore
+      ? `<g stroke="#E6BE6A" stroke-opacity="0.38" stroke-width="1.5" fill="none" stroke-linecap="round">
+           <path d="M18,56 C28,42 42,44 48,54 M22,50 C22,38 32,34 38,42" />
+           <path d="M382,56 C372,42 358,44 352,54 M378,50 C378,38 368,34 362,42" />
+         </g>`
+      : `<g stroke="#E7AD54" stroke-opacity="0.34" fill="none">
+           <circle cx="26" cy="52" r="13" stroke-width="2.6" stroke-dasharray="3.5 2.5" />
+           <circle cx="26" cy="52" r="6" stroke-width="1.6" />
+           <circle cx="44" cy="58" r="8" stroke-width="2" stroke-dasharray="2.5 2" />
+           <circle cx="374" cy="52" r="13" stroke-width="2.6" stroke-dasharray="3.5 2.5" />
+           <circle cx="374" cy="52" r="6" stroke-width="1.6" />
+           <circle cx="356" cy="58" r="8" stroke-width="2" stroke-dasharray="2.5 2" />
+         </g>`;
+
+    return `
+      <svg class="plaque-frame-svg" viewBox="0 0 400 68" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="${gradId}_bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${fillTop}" />
+            <stop offset="52%" stop-color="${fillMid}" />
+            <stop offset="100%" stop-color="${fillBot}" />
+          </linearGradient>
+          <linearGradient id="${gradId}_rim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#A97425" />
+            <stop offset="28%" stop-color="#FFF0B8" />
+            <stop offset="52%" stop-color="#D99B38" />
+            <stop offset="76%" stop-color="#FFEA9E" />
+            <stop offset="100%" stop-color="#9E681E" />
+          </linearGradient>
+          <linearGradient id="${gradId}_sheen" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#FFF7D1" stop-opacity="0" />
+            <stop offset="50%" stop-color="#FFF7D1" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#FFF7D1" stop-opacity="0" />
+          </linearGradient>
+          <clipPath id="${gradId}_clip">
+            <path d="M18,2 L382,2 A16,16 0 0 0 398,18 L398,50 A16,16 0 0 0 382,66 L18,66 A16,16 0 0 0 2,50 L2,18 A16,16 0 0 0 18,2 Z" />
+          </clipPath>
+        </defs>
+        <g clip-path="url(#${gradId}_clip)">
+          <path d="M18,2 L382,2 A16,16 0 0 0 398,18 L398,50 A16,16 0 0 0 382,66 L18,66 A16,16 0 0 0 2,50 L2,18 A16,16 0 0 0 18,2 Z" fill="url(#${gradId}_bg)" />
+          <ellipse cx="200" cy="4" rx="165" ry="26" fill="#FFE6A3" fill-opacity="0.16" />
+          ${cornerDecor}
+        </g>
+        <path d="M21,6.5 L379,6.5 A15,15 0 0 0 393.5,21 L393.5,47 A15,15 0 0 0 379,61.5 L21,61.5 A15,15 0 0 0 6.5,47 L6.5,21 A15,15 0 0 0 21,6.5 Z" fill="none" stroke="#F3C86A" stroke-opacity="0.38" stroke-width="1" />
+        <path d="M18,2 L382,2 A16,16 0 0 0 398,18 L398,50 A16,16 0 0 0 382,66 L18,66 A16,16 0 0 0 2,50 L2,18 A16,16 0 0 0 18,2 Z" fill="none" stroke="url(#${gradId}_rim)" stroke-width="2.6" />
+        <line x1="64" y1="2.2" x2="336" y2="2.2" stroke="url(#${gradId}_sheen)" stroke-width="2.4" stroke-linecap="round" />
+        <line x1="88" y1="65.8" x2="312" y2="65.8" stroke="url(#${gradId}_sheen)" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    `;
+  }
+
   function renderTitleScreen() {
     mountedScreenMode = 'TITLE';
     lastSceneImageSrc = '';
     lastExpressCarKey = '';
     const savedRoomTitle = ROOMS[state.roomId]?.title || 'Sterling Smart House';
-    const unlockedCount = (state.unlockedBuildings || []).length;
+    const savedDetail =
+      state.gameMode === 'STORY'
+        ? `Story Ch. 1 · ${getCh1Objective ? getCh1Objective(state.ch1).stepLabel : savedRoomTitle}`
+        : `Free Explore · ${savedRoomTitle}`;
     const muted = isAudioMuted();
     appEl.innerHTML = `
-      <div class="title-screen">
+      <div class="title-screen title-poster-screen">
+        <img class="title-poster-bg" src="${imgPath('img_world_faraday_map.jpg')}" alt="Illustrated snow-covered Faraday Falls valley town at twilight" />
+        <div class="title-poster-atmosphere"></div>
+        <div class="title-poster-glow"></div>
         <canvas id="title-snow-canvas" class="title-canvas"></canvas>
-        <header class="title-topbar">
-          <button type="button" class="title-eyebrow" data-title="book-reader" title="Open Chapters 1–15 Story Reader">
-            ❄️ Chapters 1–15 • Winter Mystery
-          </button>
-          <button type="button" class="title-mute-btn" data-action="mute" aria-label="${muted ? 'Unmute audio' : 'Mute audio'}" title="${muted ? 'Turn sound on' : 'Mute sound'}">
-            ${muted ? '🔇 Muted' : '🔊 Sound On'}
+
+        <header class="title-poster-topbar">
+          <div class="title-corner-group">
+            <button type="button" class="title-corner-icon-btn" data-title="book-reader" aria-label="Open Chapters 1 to 15 Story Reader" title="Story Chapters 1–15">
+              📖
+            </button>
+            <button type="button" class="title-corner-icon-btn" data-title="puzzle-hub" aria-label="Open Cozy Puzzles Hub" title="Cozy Puzzles &amp; Whistle-Stop Express">
+              🧩
+            </button>
+          </div>
+          <button type="button" class="title-corner-icon-btn" data-action="mute" aria-label="${muted ? 'Unmute audio' : 'Mute audio'}" title="${muted ? 'Turn sound on' : 'Mute sound'}">
+            ${muted ? '🔇' : '🔊'}
           </button>
         </header>
 
-        <main class="title-shell">
-          <button type="button" class="title-hero-frame" data-title="world" aria-label="Explore Faraday Falls Valley Town Map">
-            <img class="title-hero-img" src="${imgPath('img_world_faraday_map.jpg')}" alt="Illustrated snow-covered Faraday Falls valley town" />
-            <div class="title-hero-scrim"></div>
-            <div class="title-hero-overlay">
-              <div>
-                <h1 class="title-logo">Faraday Falls</h1>
-                <p class="title-tagline">A Cozy Winter Hidden-Object & Clockwork Mystery</p>
-              </div>
-              <span class="title-hero-chip">🗺️ Open Town Map ▸</span>
+        <main class="title-poster-shell">
+          <section class="title-poster-header" aria-label="Faraday Falls Town">
+            <h1 class="title-poster-logo">Faraday Falls Town</h1>
+            <div class="title-gear-divider" aria-hidden="true">
+              <span class="title-gear-line left"></span>
+              <span class="title-gear-diamond"></span>
+              <svg class="title-gear-svg" viewBox="0 0 36 36">
+                <g fill="none" stroke="#FFEAB0" stroke-width="2.6" stroke-linecap="butt">
+                  <line x1="18" y1="3" x2="18" y2="8" />
+                  <line x1="18" y1="28" x2="18" y2="33" />
+                  <line x1="3" y1="18" x2="8" y2="18" />
+                  <line x1="28" y1="18" x2="33" y2="18" />
+                  <line x1="7.4" y1="7.4" x2="11" y2="11" />
+                  <line x1="25" y1="25" x2="28.6" y2="28.6" />
+                  <line x1="28.6" y1="7.4" x2="25" y2="11" />
+                  <line x1="11" y1="25" x2="7.4" y2="28.6" />
+                </g>
+                <circle cx="18" cy="18" r="9" fill="none" stroke="#FFEAB0" stroke-width="3" />
+                <circle cx="18" cy="18" r="3" fill="#FFEAB0" />
+              </svg>
+              <span class="title-gear-diamond"></span>
+              <span class="title-gear-line right"></span>
             </div>
-          </button>
+            <p class="title-poster-subtitle">The Fuzz That Changed It All</p>
+          </section>
 
-          <div class="title-content-grid">
-            <section class="title-glass-panel" aria-label="Explore Faraday Falls features">
-              <p class="title-subtitle">
-                Step inside the snow-lit valley of Faraday Falls. Explore cozy clockwork shops, read all 15 illustrated story chapters, tame quirky smart-house contraptions, and serve dishes aboard the Whistle-Stop Express.
-              </p>
-              <div class="title-feature-grid">
-                <button type="button" class="feature-card-btn" data-title="world">
-                  <span class="feature-card-icon" aria-hidden="true">🏘️</span>
-                  <span class="feature-card-text">
-                    <span class="feature-card-title">Playable Town</span>
-                    <span class="feature-card-sub">Explore 13 snowy landmarks</span>
-                  </span>
-                </button>
-                <button type="button" class="feature-card-btn" data-title="book-reader">
-                  <span class="feature-card-icon" aria-hidden="true">📖</span>
-                  <span class="feature-card-text">
-                    <span class="feature-card-title">Book Scenes</span>
-                    <span class="feature-card-sub">Read Chapters 1–15</span>
-                  </span>
-                </button>
-                <button type="button" class="feature-card-btn" data-title="puzzle-hub">
-                  <span class="feature-card-icon" aria-hidden="true">🧩</span>
-                  <span class="feature-card-text">
-                    <span class="feature-card-title">Cozy Puzzles</span>
-                    <span class="feature-card-sub">${state.solvedPuzzles.length}/6 solved + trains</span>
-                  </span>
-                </button>
-              </div>
-            </section>
+          <div class="title-poster-spacer" aria-hidden="true"></div>
 
-            <section class="title-card" aria-label="Start or resume your adventure">
-              ${
-                hasExistingSave
-                  ? `<div class="save-summary-pill">
-                       <div class="save-summary-top">💾 Saved at ${savedRoomTitle}</div>
-                       <div class="save-summary-meta">⚡ Quark ${state.quarkEnergy}% • 🏛️ ${unlockedCount} Unlocked • 🧩 ${state.solvedPuzzles.length}/6 • 🏆 Best ${state.express.highScore}</div>
-                     </div>
-                     <button type="button" class="btn-primary" data-title="continue">▶ Continue Adventure</button>
-                     <div class="title-row">
-                       <button type="button" class="btn-secondary" data-title="new">✨ New Game</button>
-                       <button type="button" class="btn-accent-green" data-title="world">🗺️ Valley Map</button>
-                     </div>`
-                  : `<button type="button" class="btn-primary" data-title="new">✨ New Game</button>
-                     <button type="button" class="btn-accent-green" data-title="world">🗺️ Explore Valley Map</button>`
-              }
-              <button type="button" class="btn-secondary" data-title="express">🚂 Whistle-Stop Express (Best: ${state.express.highScore})</button>
-              <p class="title-foot-note">Progress saves automatically • Works seamlessly on phone & desktop</p>
-            </section>
-          </div>
+          <nav class="title-plaque-stack" aria-label="Start or resume your adventure">
+            ${
+              hasExistingSave
+                ? `<button type="button" class="ornate-plaque-btn ornate-plaque-continue" data-title="continue">
+                     ${renderOrnatePlaqueSvg('continue', 'plq_cont')}
+                     <span class="ornate-plaque-content">
+                       <svg class="plaque-emblem" viewBox="0 0 32 32" aria-hidden="true">
+                         <circle cx="16" cy="16" r="12.5" fill="none" stroke="#FFE5A3" stroke-width="2.1" />
+                         <polygon points="13,10.5 23,16 13,21.5" fill="#FFE5A3" />
+                       </svg>
+                       <span class="ornate-plaque-text-col">
+                         <span class="ornate-plaque-label">Continue Game</span>
+                         <span class="ornate-plaque-sub">${savedDetail}</span>
+                       </span>
+                     </span>
+                   </button>`
+                : ''
+            }
+
+            <button type="button" class="ornate-plaque-btn ornate-plaque-story" data-title="new">
+              ${renderOrnatePlaqueSvg('story', 'plq_story')}
+              <span class="ornate-plaque-content">
+                <svg class="plaque-emblem" viewBox="0 0 32 32" aria-hidden="true">
+                  <path d="M12,5 Q13.5,14.5 22,16 Q13.5,17.5 12,27 Q10.5,17.5 2,16 Q10.5,14.5 12,5 Z" fill="#FFE5A3" />
+                  <path d="M24.5,4 Q25.3,8 29,8.8 Q25.3,9.6 24.5,13.6 Q23.7,9.6 20,8.8 Q23.7,8 24.5,4 Z" fill="#FFE5A3" />
+                  <path d="M23.5,19.5 Q24.2,22.5 27,23.2 Q24.2,23.9 23.5,27 Q22.8,23.9 20,23.2 Q22.8,22.5 23.5,19.5 Z" fill="#E3B35E" />
+                </svg>
+                <span class="ornate-plaque-label">Begin Story Adventure</span>
+              </span>
+            </button>
+
+            <button type="button" class="ornate-plaque-btn ornate-plaque-explore" data-title="world">
+              ${renderOrnatePlaqueSvg('explore', 'plq_exp')}
+              <span class="ornate-plaque-content">
+                <svg class="plaque-emblem" viewBox="0 0 32 32" aria-hidden="true">
+                  <circle cx="16" cy="16" r="12.5" fill="none" stroke="#FFE5A3" stroke-width="2.2" />
+                  <line x1="16" y1="3.5" x2="16" y2="6.5" stroke="#FFE5A3" stroke-width="1.8" />
+                  <line x1="16" y1="25.5" x2="16" y2="28.5" stroke="#FFE5A3" stroke-width="1.8" />
+                  <line x1="3.5" y1="16" x2="6.5" y2="16" stroke="#FFE5A3" stroke-width="1.8" />
+                  <line x1="25.5" y1="16" x2="28.5" y2="16" stroke="#FFE5A3" stroke-width="1.8" />
+                  <polygon points="23,9 18,18 9,23 14,14" fill="#FFE5A3" />
+                  <circle cx="16" cy="16" r="1.8" fill="#0D3D37" />
+                </svg>
+                <span class="ornate-plaque-label">Explore Town Mode</span>
+              </span>
+            </button>
+          </nav>
         </main>
         ${renderTitleModalHtml()}
       </div>
@@ -1247,6 +2445,7 @@
               <div id="scene-img-error" class="scene-img-error" style="display:none"></div>
               <canvas id="scene-effects-canvas" class="scene-effects-canvas"></canvas>
               <div id="mercantile-mount" class="mercantile-mount"></div>
+              <div id="ch1-props-mount" class="ch1-props-mount"></div>
               <div id="hotspots-layer" class="hotspots-layer"></div>
               <div id="express-cars-layer" class="hotspots-layer"></div>
             </div>
@@ -1323,11 +2522,20 @@
     return `
       <div class="modal-header">
         <div>
-          <h2 class="modal-title">🚪 Faraday Falls Rooms</h2>
-          <p class="modal-subtitle">Jump straight to any room or cozy storefront (${state.solvedPuzzles.length}/6 puzzles solved)</p>
+          <h2 class="modal-title">🚪 Faraday Falls Locations</h2>
+          <p class="modal-subtitle">${
+            state.gameMode === 'STORY'
+              ? 'Story Mode active — jumping to another valley location switches to Free Exploration without losing Chapter 1 progress!'
+              : `Free Exploration Mode — jump straight to any location (${state.solvedPuzzles.length}/6 puzzles solved)`
+          }</p>
         </div>
         <button class="modal-close" data-action="close-modal" aria-label="Close">✕</button>
       </div>
+      ${
+        state.gameMode === 'FREE_EXPLORE'
+          ? `<button class="btn-primary" data-action="resume-story">📖 Return to Story Mode: Chapter 1 (${getCh1Objective ? getCh1Objective(state.ch1).stepLabel : 'Active'})</button>`
+          : ''
+      }
       <div class="rooms-grid">
         ${roomOrder
           .map((id) => {
@@ -1401,6 +2609,12 @@
       }
     }
 
+    // 1c. Chapter 1 interactive visual props (Stealth TV, Faucet stream, Dining plates & red button, Ceiling Ladder)
+    const ch1PropsMount = document.getElementById('ch1-props-mount');
+    if (ch1PropsMount && typeof renderCh1ScenePropsOverlayHtml === 'function') {
+      ch1PropsMount.innerHTML = renderCh1ScenePropsOverlayHtml(state);
+    }
+
     // 2. Hotspots layer
     let hotspotsHtml = '';
     if (isMap) {
@@ -1412,25 +2626,41 @@
               <span class="world-pin-label">${pin.title}</span>
             </button>`
         ).join('') +
-        WORLD_DISCOVERIES.map(
-          (spot) => `
-            <button class="world-spot-btn" style="left:${spot.normX * 100}%;top:${spot.normY * 100}%" data-world-spot="${spot.id}" title="${spot.title}">
-              ✦
-            </button>`
-        ).join('');
+        WORLD_DISCOVERIES.map((spot) => {
+          const isUnlockedClinic = spot.id === 'disc_clinic' && state.ch1?.clinicUnlocked;
+          return isUnlockedClinic
+            ? `<button class="world-pin" style="left:${spot.normX * 100}%;top:${spot.normY * 100}%;color:#5ae4a7" data-world-spot="${spot.id}">
+                 <span class="world-pin-dot" style="background:#5ae4a7">🏥</span>
+                 <span class="world-pin-label">Dr. Arthur's Clinic (Next • Ch. 2)</span>
+               </button>`
+            : `<button class="world-spot-btn" style="left:${spot.normX * 100}%;top:${spot.normY * 100}%" data-world-spot="${spot.id}" title="${spot.title}">
+                 ✦
+               </button>`;
+        }).join('');
     } else if (!expressActive) {
       hotspotsHtml = meta.hotspots
         .map((h) => {
           const isHinted = state.hintTargetId === h.id;
           const isDropReady = h.kind === 'MUDROOM_DROP' && !!state.mudroom.selected;
+          const isDoor =
+            h.isDoorLike ||
+            h.kind === 'TRANSITION' ||
+            h.kind === 'ENTER_INTERIOR' ||
+            h.kind === 'MUDROOM_EXIT' ||
+            h.kind === 'EXIT_TO_EXTERIOR';
+          const isReq = h.badgeType === 'required';
+          const isOpt = h.badgeType === 'optional';
           const cls = ['hotspot-btn'];
+          if (isDoor) cls.push('is-door');
           if (isHinted) cls.push('is-hinted');
+          if (isReq) cls.push('is-ch1-required');
+          if (isOpt) cls.push('is-ch1-optional');
           if (state.showHotspotLabels) cls.push('is-debug');
           if (isDropReady) cls.push('is-drop-ready');
           return `
-            <button class="${cls.join(' ')}" style="left:${h.x * 100}%;top:${h.y * 100}%;width:${h.w * 100}%;height:${h.h * 100}%" data-hotspot="${h.id}" aria-label="${h.label}">
-              ${isHinted || state.showHotspotLabels || h.kind === 'TRANSITION' || h.kind === 'ENTER_INTERIOR' ? '<span class="hotspot-sparkle-dot"></span>' : ''}
-              ${state.showHotspotLabels || isHinted || isDropReady || h.kind === 'TRANSITION' || h.kind === 'ENTER_INTERIOR' ? `<span class="hotspot-chip">${h.label}</span>` : ''}
+            <button type="button" class="${cls.join(' ')}" style="left:${h.x * 100}%;top:${h.y * 100}%;width:${h.w * 100}%;height:${h.h * 100}%" data-hotspot="${h.id}" aria-label="${h.label}">
+              ${isDoor ? '<span class="door-glimmer" aria-hidden="true"></span>' : isHinted || isReq || state.showHotspotLabels ? '<span class="hotspot-sparkle-dot" aria-hidden="true"></span>' : ''}
+              ${state.showHotspotLabels || isHinted || isDropReady || isDoor || isReq ? `<span class="hotspot-chip">${h.label}</span>` : ''}
             </button>`;
         })
         .join('');
@@ -1469,20 +2699,25 @@
       }
     }
 
-    // 4. Top HUD
+    // 4. Top HUD (zero Fluff spoilers in Story Mode Chapter 1!)
+    const isStoryNoFluff = state.gameMode === 'STORY' && !state.fluffRescued;
     const topHudSlot = document.getElementById('top-hud-slot');
     if (topHudSlot) {
       topHudSlot.innerHTML = `
         <div class="top-hud">
           <div class="hud-pill room-title-pill">
-            <div class="room-title-main">${meta.title}</div>
+            <div class="room-title-main">
+              ${meta.title}
+              <span class="mode-badge-pill ${state.gameMode === 'STORY' ? 'is-story' : 'is-free'}">${state.gameMode === 'STORY' ? 'Story Ch. 1' : 'Free Explore'}</span>
+            </div>
             <div class="room-title-sub">${meta.subtitle}</div>
           </div>
           <div class="hud-actions">
-            ${!isMap ? `<button class="hud-icon-btn is-gold" data-action="hint" title="Fluff Hint">✨ Hint</button>` : ''}
-            <button class="hud-icon-btn" data-action="rooms" title="All Rooms">🚪</button>
+            ${!isMap && state.gameMode === 'STORY' && state.ch1?.notebookFound ? `<button class="hud-icon-btn" data-action="open-notebook" title="Scientist's Lab Notebook">📓</button>` : ''}
+            ${!isMap ? `<button class="hud-icon-btn is-gold" data-action="hint" title="${isStoryNoFluff ? 'Chapter 1 Tip' : 'Fluff Hint'}">${isStoryNoFluff ? '💡 Tip' : '✨ Hint'}</button>` : ''}
+            <button class="hud-icon-btn" data-action="rooms" title="Locations &amp; Mode">🚪</button>
             <button class="hud-icon-btn ${isMap ? 'is-active' : ''}" data-action="map" title="Valley Map">🗺️</button>
-            <button class="hud-icon-btn" data-action="journal" title="Journal">📖</button>
+            <button class="hud-icon-btn" data-action="journal" title="Organized Journal &amp; Log">📋</button>
             <button class="hud-icon-btn" data-action="fit-toggle" title="Toggle Fill / Fit">${cam.fitMode === 'fill' ? '⤢' : '⊡'}</button>
             <button class="hud-icon-btn" data-action="mute" title="Toggle Sound">${isAudioMuted() ? '🔇' : '🔊'}</button>
           </div>
@@ -1494,15 +2729,35 @@
     let subNavHtml = '';
     if (!isMap && !expressActive) {
       const chips = [];
+      if (state.gameMode === 'STORY' && getCh1Objective) {
+        const obj = getCh1Objective(state.ch1);
+        chips.push(`<span class="ch1-objective-pill"><strong>${obj.stepLabel}:</strong> ${obj.text}</span>`);
+      }
       if (room.exterior && !state.viewingExterior) {
         chips.push(`<button class="sub-chip" data-action="step-outside">🚪 Storefront</button>`);
       }
       if (state.roomId === 'SMART_HOUSE') {
-        Object.entries(room.subViews).forEach(([key, sv]) => {
-          chips.push(
-            `<button class="sub-chip ${state.smartHouseView === key ? 'active' : ''}" data-smart-view="${key}">${sv.label}</button>`
-          );
-        });
+        if (state.gameMode === 'STORY' && isStageUnlocked) {
+          const orderedViews = [
+            { key: 'LIVING_HEARTH', label: 'Living Room', stage: 'LIVING_ROOM' },
+            { key: 'KITCHEN_PANTRY', label: 'Kitchen & Pantry', stage: 'KITCHEN' },
+            { key: 'GREAT_ROOM', label: 'Dining Room', stage: 'DINING_ROOM' },
+            { key: 'UPSTAIRS_HALLWAY', label: 'Upstairs Hallway', stage: 'UPSTAIRS_HALLWAY' },
+          ];
+          orderedViews.forEach((v) => {
+            if (isStageUnlocked(state.ch1, v.stage)) {
+              chips.push(
+                `<button class="sub-chip ${state.smartHouseView === v.key ? 'active' : ''}" data-smart-view="${v.key}">${v.label}</button>`
+              );
+            }
+          });
+        } else {
+          Object.entries(room.subViews).forEach(([key, sv]) => {
+            chips.push(
+              `<button class="sub-chip ${state.smartHouseView === key ? 'active' : ''}" data-smart-view="${key}">${sv.label}</button>`
+            );
+          });
+        }
       }
       if (state.roomId === 'KIDS_WING') {
         Object.entries(room.subViews).forEach(([key, sv]) => {
@@ -1547,13 +2802,18 @@
       `;
     } else if (state.dialogue) {
       const d = state.dialogue;
+      const hasMoreBeats = Array.isArray(state.dialogueQueue) && state.dialogueQueue.length > 0;
       bottomDockHtml = `
-        <div class="dialogue-ribbon" data-action="dismiss-dialogue">
+        <div class="dialogue-ribbon" data-action="${hasMoreBeats ? 'next-dialogue' : 'dismiss-dialogue'}">
           <div class="dialogue-speaker-pill">${d.speaker}</div>
-          <button class="dialogue-close-btn" data-action="dismiss-dialogue">Close ✕</button>
+          <button class="dialogue-close-btn" data-action="${hasMoreBeats ? 'next-dialogue' : 'dismiss-dialogue'}">${hasMoreBeats ? `Next (${state.dialogueQueue.length} more) ▸` : 'Close ✕'}</button>
           <div class="dialogue-body">${d.text.replace(/\n/g, '<br>')}</div>
           ${
-            d.actionLabel
+            hasMoreBeats
+              ? `<div class="dialogue-actions">
+                   <button class="dialogue-action-btn" data-action="next-dialogue">Continue ▸</button>
+                 </div>`
+              : d.actionLabel
               ? `<div class="dialogue-actions">
                    <button class="dialogue-action-btn" data-dialogue-action="run">${d.actionLabel}</button>
                  </div>`
@@ -1608,7 +2868,9 @@
 
       const roomSolved = room.puzzleType && state.solvedPuzzles.includes(room.puzzleType);
       const nextBtn =
-        roomSolved && room.nextRoomId
+        state.gameMode === 'STORY'
+          ? ''
+          : roomSolved && room.nextRoomId
           ? `<button class="tray-cta-btn gold" data-action="next-room">${room.exitLabel} ▸</button>`
           : !room.puzzleType && room.nextRoomId && !state.viewingExterior
           ? `<button class="tray-cta-btn" data-action="next-room">${room.exitLabel} ▸</button>`
@@ -1683,17 +2945,55 @@
           <div class="parchment-note">${item.clueText}</div>
           <button class="btn-primary" data-action="close-modal">Got It!</button>
         `;
+      } else if (state.modal.type === 'LAB_NOTEBOOK' && renderLabNotebookModalHtml) {
+        inner = renderLabNotebookModalHtml(state.ch1);
+      } else if (state.modal.type === 'ENDLESS_PANTRY' && renderEndlessPantryModalHtml) {
+        inner = renderEndlessPantryModalHtml(state);
+      } else if (state.modal.type === 'CH1_COMPLETE' && renderChapterOneCompleteModalHtml) {
+        inner = renderChapterOneCompleteModalHtml(state.ch1);
       } else if (state.modal.type === 'JOURNAL') {
+        const manualEntries = state.ch1?.organizedManual || [];
+        const activeTab = state.journalTab === 'story' ? 'story' : 'manual';
+        const subtitleParts = [
+          state.gameMode === 'STORY'
+            ? `Mode: Story Ch. 1 (${getCh1Objective ? getCh1Objective(state.ch1).stepLabel : 'Active'})`
+            : `Quark Energy: ${state.quarkEnergy}%`,
+          `Manual Entries: ${manualEntries.length}`,
+        ];
+        if (!isStoryNoFluff) {
+          subtitleParts.push(`Fluff: ${state.fluffRescued ? 'Cozy in Pocket 💙' : 'Not Yet Met'}`);
+        }
         inner = `
           <div class="modal-header">
             <div>
-              <h2 class="modal-title">📖 Faraday Falls Journal</h2>
-              <p class="modal-subtitle">Quark Energy: ${state.quarkEnergy}% • Puzzles Solved: ${state.solvedPuzzles.length}/6 • Fluff: ${state.fluffRescued ? 'Cozy in Pocket 💙' : 'Not Yet Met'}</p>
+              <h2 class="modal-title">📋 Organized Player Journal</h2>
+              <p class="modal-subtitle">${subtitleParts.join(' • ')}</p>
             </div>
             <button class="modal-close" data-action="close-modal">✕</button>
           </div>
+          <div class="journal-tab-row" role="tablist">
+            <button type="button" class="journal-tab-btn ${activeTab === 'manual' ? 'active' : ''}" data-journal-tab="manual" role="tab">
+              📋 Practical House Manual (${manualEntries.length})
+            </button>
+            <button type="button" class="journal-tab-btn ${activeTab === 'story' ? 'active' : ''}" data-journal-tab="story" role="tab">
+              📖 Story Log (${state.journal.length})
+            </button>
+          </div>
           ${
-            state.journal.length
+            activeTab === 'manual'
+              ? manualEntries.length
+                ? manualEntries
+                    .map(
+                      (m) => `
+                      <div class="journal-entry is-cat-${m.category || 'practical'}">
+                        <div class="journal-entry-room">${m.room} • ${m.category === 'warning' ? '⚠️ Warning' : m.category === 'optional' ? '★ Optional Discovery' : '✓ Verified Control'}</div>
+                        <div class="journal-entry-title">${m.controlName}</div>
+                        <div class="journal-entry-body">${m.instruction}</div>
+                      </div>`
+                    )
+                    .join('')
+                : '<p class="modal-subtitle">Unlike the scientist’s chaotic lab notebook, your Organized Journal records clean, practical house instructions as you test buttons and contraptions!</p>'
+              : state.journal.length
               ? state.journal
                   .map(
                     (e) => `
@@ -1705,6 +3005,11 @@
                   )
                   .join('')
               : '<p class="modal-subtitle">Explore Faraday Falls to record clues and discoveries here!</p>'
+          }
+          ${
+            state.ch1?.notebookFound
+              ? `<button type="button" class="btn-secondary" data-action="open-notebook">📓 Compare With Chaotic Lab Notebook</button>`
+              : ''
           }
         `;
       }
@@ -1975,6 +3280,7 @@
 
     if (
       cam.dragMoved &&
+      target.closest('#scene-viewport') &&
       (target.dataset.hotspot ||
         target.dataset.worldPin ||
         target.dataset.worldSpot ||
@@ -2018,6 +3324,7 @@
       const roomId = target.dataset.visitChapterRoom;
       titleModal = null;
       soundFx.playChime();
+      state.gameMode = 'FREE_EXPLORE';
       goToRoom(roomId, { showExterior: false });
       return;
     }
@@ -2033,12 +3340,13 @@
           'RESONANT_RINGS',
         ]);
         titleModal = null;
+        state.gameMode = 'FREE_EXPLORE';
         soundFx.playChime();
         goToRoom(entry.roomId, { showExterior: false });
         if (entry.isMiniGame) {
           openWhistleStopMiniGame();
         } else if (modalPuzzles.has(entry.id)) {
-          state.modal = { type: 'PUZZLE', payload: entry.id };
+          state.modal = { type: 'PUZZLE', payload: { puzzleType: entry.id } };
           render();
         }
       }
@@ -2051,16 +3359,24 @@
         titleModal = null;
         const best = state.express.highScore;
         state = createFreshState();
+        state.gameMode = 'STORY';
         state.express.highScore = best;
         goToRoom('EXTERIOR');
       } else if (target.dataset.title === 'continue') {
         titleModal = null;
-        goToRoom(state.roomId, { showExterior: state.viewingExterior });
+        if (state.gameMode === 'STORY') {
+          resumeChapterOneLocation();
+        } else {
+          goToRoom(state.roomId, { showExterior: state.viewingExterior });
+        }
       } else if (target.dataset.title === 'world') {
         titleModal = null;
+        state.gameMode = 'FREE_EXPLORE';
+        persistState();
         openWorldMap();
       } else if (target.dataset.title === 'express') {
         titleModal = null;
+        state.gameMode = 'FREE_EXPLORE';
         goToRoom('GRAVY_TRAIN', { showExterior: false });
         openWhistleStopMiniGame();
       } else if (target.dataset.title === 'book-reader') {
@@ -2085,12 +3401,22 @@
 
     if (target.dataset.jumpRoom) {
       const roomId = target.dataset.jumpRoom;
+      const ch1Rooms = new Set(['EXTERIOR', 'PORCH', 'MUDROOM', 'SMART_HOUSE']);
+      if (state.gameMode === 'STORY' && !ch1Rooms.has(roomId)) {
+        state.gameMode = 'FREE_EXPLORE';
+        showToast('Free Exploration Mode (Chapter 1 Story progress saved!)');
+      }
       goToRoom(roomId, { showExterior: false });
       return;
     }
 
     if (target.dataset.worldPin) {
       const roomId = target.dataset.worldPin;
+      const ch1Rooms = new Set(['EXTERIOR', 'PORCH', 'MUDROOM', 'SMART_HOUSE']);
+      if (state.gameMode === 'STORY' && !ch1Rooms.has(roomId)) {
+        state.gameMode = 'FREE_EXPLORE';
+        showToast('Free Exploration Mode (Chapter 1 Story progress saved!)');
+      }
       goToRoom(roomId, { showExterior: !!ROOMS[roomId]?.exterior });
       return;
     }
@@ -2098,8 +3424,12 @@
       const spot = WORLD_DISCOVERIES.find((s) => s.id === target.dataset.worldSpot);
       if (spot) {
         soundFx.playChime();
-        addJournal('Faraday Falls Valley', `${spot.badge}: ${spot.title}`, spot.description);
-        showDialogue(`${spot.title} (${spot.badge})`, spot.description);
+        const isClinicNext = spot.id === 'disc_clinic' && state.ch1?.clinicUnlocked;
+        const body = isClinicNext
+          ? "Dr. Arthur's Clinic Cottage is unlocked as your next Story Mode destination! Chapter 2 will begin right here after the ceiling-ladder adventure."
+          : spot.description;
+        addJournal('Faraday Falls Valley', `${spot.badge}: ${spot.title}`, body);
+        showDialogue(isClinicNext ? "🏥 Dr. Arthur's Clinic (Next • Ch. 2)" : `${spot.title} (${spot.badge})`, body);
         persistState();
         render();
       }
@@ -2166,10 +3496,56 @@
       return;
     }
 
+    if (target.dataset.ch1NotebookPage !== undefined) {
+      const pageIdx = parseInt(target.dataset.ch1NotebookPage, 10);
+      if (!Number.isNaN(pageIdx)) {
+        state.ch1.notebookPage = pageIdx;
+        soundFx.playChime();
+        persistState();
+        render();
+      }
+      return;
+    }
+
+    if (target.dataset.ch1OpenJournal) {
+      state.journalTab = target.dataset.ch1OpenJournal === 'story' ? 'story' : 'manual';
+      state.modal = { type: 'JOURNAL' };
+      soundFx.playChime();
+      render();
+      return;
+    }
+
+    if (target.dataset.journalTab) {
+      state.journalTab = target.dataset.journalTab === 'story' ? 'story' : 'manual';
+      soundFx.playChime();
+      render();
+      return;
+    }
+
+    if (target.dataset.ch1PantryAction) {
+      handleCh1PantryAction(target.dataset.ch1PantryAction);
+      return;
+    }
+
+    if (target.dataset.ch1CompleteAction) {
+      const act = target.dataset.ch1CompleteAction;
+      state.modal = null;
+      if (act === 'map') {
+        openWorldMap();
+      } else if (act === 'free-explore') {
+        state.gameMode = 'FREE_EXPLORE';
+        persistState();
+        openWorldMap();
+      }
+      return;
+    }
+
     if (target.dataset.invItem) {
       const id = target.dataset.invItem;
       const item = ITEMS[id];
-      if (item.clueText) {
+      if (id === 'SMART_HOUSE_MANUAL' && renderLabNotebookModalHtml) {
+        state.modal = { type: 'LAB_NOTEBOOK' };
+      } else if (item.clueText) {
         state.modal = { type: 'CLUE', payload: item };
       } else {
         state.selectedItemId = state.selectedItemId === id ? null : id;
@@ -2219,8 +3595,42 @@
       e.stopPropagation();
       const { actionType, actionPayload } = state.dialogue;
       state.dialogue = null;
+      state.dialogueQueue = [];
       if (actionType === 'GOTO') goToRoom(actionPayload);
-      else if (actionType === 'FINALE') {
+      else if (actionType === 'CH1_ENTER_LIVING') {
+        enterStoryLivingRoom();
+      } else if (actionType === 'OPEN_NOTEBOOK') {
+        state.modal = { type: 'LAB_NOTEBOOK' };
+        soundFx.playChime();
+        render();
+      } else if (actionType === 'CH1_GOTO_KITCHEN') {
+        state.smartHouseView = 'KITCHEN_PANTRY';
+        state.ch1.enteredKitchen = true;
+        soundFx.playChime();
+        persistState();
+        render();
+        resetCamera(getActiveSceneMeta().aspect);
+      } else if (actionType === 'CH1_GOTO_DINING') {
+        state.smartHouseView = 'GREAT_ROOM';
+        state.ch1.enteredDiningRoom = true;
+        soundFx.playChime();
+        persistState();
+        render();
+        resetCamera(getActiveSceneMeta().aspect);
+      } else if (actionType === 'CH1_OPEN_PANTRY_FOR_KEY') {
+        state.smartHouseView = 'KITCHEN_PANTRY';
+        state.ch1.pantryShelfIndex = 2;
+        state.modal = { type: 'ENDLESS_PANTRY' };
+        soundFx.playChime();
+        persistState();
+        render();
+      } else if (actionType === 'CH1_GOTO_UPSTAIRS') {
+        handleChapterOneAction('CLIMB_STAIRS');
+      } else if (actionType === 'OPEN_CH1_COMPLETE') {
+        state.modal = { type: 'CH1_COMPLETE' };
+        soundFx.playVictory();
+        render();
+      } else if (actionType === 'FINALE') {
         state.screen = 'FINALE';
         soundFx.playVictory();
         render();
@@ -2245,9 +3655,19 @@
     const action = target.dataset.action;
     if (!action) return;
 
-    if (action === 'dismiss-dialogue') {
+    if (action === 'next-dialogue') {
+      advanceOrDismissDialogue();
+    } else if (action === 'dismiss-dialogue') {
       state.dialogue = null;
+      state.dialogueQueue = [];
       render();
+    } else if (action === 'open-notebook') {
+      state.modal = { type: 'LAB_NOTEBOOK' };
+      soundFx.playChime();
+      render();
+    } else if (action === 'resume-story') {
+      state.modal = null;
+      resumeChapterOneLocation();
     } else if (action === 'close-modal') {
       state.modal = null;
       render();
@@ -2361,6 +3781,11 @@
         const mudroomFloodProgress = anim.mudroomFloodStart ? Math.min(1, (ts - anim.mudroomFloodStart) / 2500) : 0;
         if (mudroomFloodProgress >= 1) anim.mudroomFloodStart = 0;
 
+        const livingRoomFlickerProgress = anim.livingRoomFlickerStart
+          ? Math.min(1, (ts - anim.livingRoomFlickerStart) / 1650)
+          : 0;
+        if (livingRoomFlickerProgress >= 1) anim.livingRoomFlickerStart = 0;
+
         let flyingDish = null;
         if (anim.flyingDish) {
           const p = (ts - anim.flyingDish.startTs) / 520;
@@ -2380,6 +3805,7 @@
           expressState: meta.effectId === 'WHISTLE_STOP' ? state.express : null,
           grocerySpinProgress,
           mudroomFloodProgress,
+          livingRoomFlickerProgress,
           bubblesActive: state.bubblesActive,
           flyingDish,
           steamPuff,

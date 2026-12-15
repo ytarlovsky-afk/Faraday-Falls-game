@@ -87,10 +87,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.data.ChapterOneData
 import com.example.data.FaradayStoryData
 import com.example.model.ActiveOverlay
 import com.example.model.ApothecaryActionType
+import com.example.model.ChapterOneStage
 import com.example.model.ChoiceId
+import com.example.model.GameMode
 import com.example.model.GameUiState
 import com.example.model.GeneralGroceryAisle
 import com.example.model.GravyTrainActionType
@@ -110,13 +113,21 @@ import com.example.model.SmartHouseView
 import com.example.model.StoryChoiceOption
 import com.example.style.StyleConfig
 import com.example.ui.components.ActiveDrag
+import com.example.ui.components.ChapterOneCompleteDialog
+import com.example.ui.components.ChapterOneObjectiveBar
+import com.example.ui.components.ChapterOneScenePropsOverlay
+import com.example.ui.components.ChaoticLabNotebookDialog
+import com.example.ui.components.ClockworkMercantileRegisterOverlay
+import com.example.ui.components.ClockworkMercantileSceneCanvas
 import com.example.ui.components.ContraptionInspectionDialog
+import com.example.ui.components.DialogueSequenceDialog
 import com.example.ui.components.DominiAdaptiveCabinet
 import com.example.ui.components.DominiLandscapeSideHud
 import com.example.ui.components.DominiOrnateWoodHeader
 import com.example.ui.components.DominiParchmentNarrativeFrame
 import com.example.ui.components.DominiSlateBottomHud
 import com.example.ui.components.DragPayload
+import com.example.ui.components.EndlessPantryDialog
 import com.example.ui.components.FluffHintDialog
 import com.example.ui.components.GravyTrainFinnFoodDialog
 import com.example.ui.components.GravyTrainKidsFoodDialog
@@ -208,7 +219,13 @@ fun EscapeRoomScreen(
     onFlipBedrockSwitch: (Int) -> Unit,
     onResetBedrock: () -> Unit,
     onRotateRing: (Int) -> Unit,
-    onResetRings: () -> Unit
+    onResetRings: () -> Unit,
+    onAdvanceDialogueBeat: () -> Unit = {},
+    onRunDialogueCta: (String) -> Unit = {},
+    onOpenLabNotebook: () -> Unit = {},
+    onSelectLabNotebookPage: (Int) -> Unit = {},
+    onPantryAction: (String) -> Unit = {},
+    onResumeStory: () -> Unit = {}
 ) {
     BackHandler {
         when {
@@ -220,7 +237,7 @@ fun EscapeRoomScreen(
         }
     }
 
-    val isPreFluffChapter = state.currentRoomId in setOf(
+    val isPreFluffChapter = state.gameMode == GameMode.STORY || state.currentRoomId in setOf(
         RoomId.EXTERIOR,
         RoomId.PORCH,
         RoomId.MUDROOM,
@@ -319,6 +336,14 @@ fun EscapeRoomScreen(
                         onToggleDebugHotspots = onToggleDebugHotspots
                     )
 
+                    if (state.gameMode == GameMode.STORY) {
+                        ChapterOneObjectiveBar(
+                            ch1 = state.chapterOneState,
+                            onOpenNotebook = onOpenLabNotebook,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+
                     Crossfade(
                         targetState = SceneCrossfadeKey(state.currentRoomId, state.isShowingBuildingExterior),
                         animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
@@ -384,6 +409,14 @@ fun EscapeRoomScreen(
                     onToggleOrientation = onToggleOrientation,
                     onToggleDebugHotspots = onToggleDebugHotspots
                 )
+
+                if (state.gameMode == GameMode.STORY) {
+                    ChapterOneObjectiveBar(
+                        ch1 = state.chapterOneState,
+                        onOpenNotebook = onOpenLabNotebook,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
 
                 Box(
                     modifier = Modifier
@@ -628,13 +661,44 @@ fun EscapeRoomScreen(
 
             ActiveOverlay.JournalModal -> StoryJournalDialog(
                 state = state,
+                onOpenLabNotebook = onOpenLabNotebook,
                 onDismiss = onDismissOverlay
             )
 
             ActiveOverlay.MapModal -> VillageMapDialog(
                 state = state,
                 onOpenWorld = onOpenWorld,
+                onResumeStory = onResumeStory,
                 onTravelToRoom = onTravelToRoom,
+                onDismiss = onDismissOverlay
+            )
+
+            is ActiveOverlay.DialogueSequenceModal -> DialogueSequenceDialog(
+                overlay = overlay,
+                onAdvanceBeat = onAdvanceDialogueBeat,
+                onRunCta = onRunDialogueCta,
+                onDismiss = onDismissOverlay
+            )
+
+            ActiveOverlay.LabNotebookModal -> ChaoticLabNotebookDialog(
+                selectedPage = state.chapterOneState.notebookPage,
+                onSelectPage = onSelectLabNotebookPage,
+                onOpenOrganizedJournal = onOpenJournal,
+                onDismiss = onDismissOverlay
+            )
+
+            ActiveOverlay.EndlessPantryModal -> EndlessPantryDialog(
+                state = state,
+                onPantryAction = onPantryAction,
+                onDismiss = onDismissOverlay
+            )
+
+            ActiveOverlay.ChapterOneCompleteModal -> ChapterOneCompleteDialog(
+                ch1 = state.chapterOneState,
+                onOpenTownMap = {
+                    onDismissOverlay()
+                    onOpenWorld()
+                },
                 onDismiss = onDismissOverlay
             )
         }
@@ -674,7 +738,17 @@ private fun ZoomableDominiSceneViewport(
     val room = FaradayStoryData.roomFor(roomId)
     val exterior = if (isExteriorView) room.exteriorView else null
     val activeAspectRatio = exterior?.imageAspectRatio ?: room.imageAspectRatio
-    val activeHotspots = exterior?.hotspots ?: room.hotspots
+    val activeHotspots = if (exterior != null) {
+        exterior.hotspots
+    } else if (state.gameMode == GameMode.STORY) {
+        ChapterOneData.storyModeHotspots(
+            roomId = roomId,
+            smartHouseView = state.smartHouseState.activeView,
+            ch1 = state.chapterOneState
+        ) ?: room.hotspots
+    } else {
+        room.hotspots
+    }
     val activeTitle = exterior?.title ?: room.title
     val canExitBuilding = (!isExteriorView && room.exteriorView != null) ||
         roomId in setOf(
@@ -855,6 +929,11 @@ private fun ZoomableDominiSceneViewport(
                             modifier = Modifier.fillMaxSize()
                         )
 
+                        RoomId.CLOCKWORK_MERCANTILE -> ClockworkMercantileSceneCanvas(
+                            selectedAisle = state.mercantileSelectedAisle,
+                            modifier = Modifier.fillMaxSize()
+                        )
+
                         else -> Image(
                             painter = painterResource(id = room.imageRes),
                             contentDescription = stringResource(R.string.cd_room_scene, activeTitle),
@@ -872,6 +951,16 @@ private fun ZoomableDominiSceneViewport(
                     onMudroomFloodSequenceComplete = onMudroomFloodSequenceComplete,
                     modifier = Modifier.fillMaxSize()
                 )
+
+                // Chapter 1 Story Mode animated contraption props (Stealth TV, Star Projector, Faucet, Dining Button/Table, Ceiling Ladder)
+                if (state.gameMode == GameMode.STORY && !isExteriorView) {
+                    ChapterOneScenePropsOverlay(
+                        roomId = room.id,
+                        smartHouseView = state.smartHouseState.activeView,
+                        ch1 = state.chapterOneState,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
 
                 // Interactive Whistle-Stop Express train tracks overlay when active
                 if (isExpressActive) {
@@ -964,6 +1053,15 @@ private fun ZoomableDominiSceneViewport(
                             )
                         }
                     }
+                }
+
+                // Direct Aisle Control cash register hitboxes for Clockwork Mercantile interior
+                if (room.id == RoomId.CLOCKWORK_MERCANTILE && !isExteriorView) {
+                    ClockworkMercantileRegisterOverlay(
+                        selectedAisle = state.mercantileSelectedAisle,
+                        onSelectAisle = onSelectGroceryAisle,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
         }
@@ -1363,44 +1461,68 @@ private fun SterlingHouseInteriorNavRow(
     ) {
         when (roomId) {
             RoomId.SMART_HOUSE -> {
-                SmartHouseView.entries.forEach { view ->
+                if (state.gameMode == GameMode.STORY) {
+                    val ch1 = state.chapterOneState
+                    val storyViews = listOf(
+                        Triple(SmartHouseView.LIVING_HEARTH, "Living Room", ch1.isStageUnlocked(ChapterOneStage.LIVING_ROOM)),
+                        Triple(SmartHouseView.KITCHEN_PANTRY, "Kitchen & Pantry", ch1.isStageUnlocked(ChapterOneStage.KITCHEN)),
+                        Triple(SmartHouseView.GREAT_ROOM, "Dining Room", ch1.isStageUnlocked(ChapterOneStage.DINING_ROOM)),
+                        Triple(SmartHouseView.UPSTAIRS_HALLWAY, "Upstairs Hallway", ch1.isStageUnlocked(ChapterOneStage.UPSTAIRS_HALLWAY))
+                    )
+                    storyViews.forEach { (view, title, unlocked) ->
+                        SterlingNavPill(
+                            label = if (unlocked) title else "🔒 $title",
+                            selected = state.smartHouseState.activeView == view,
+                            onClick = { onSelectSmartHouseView(view) },
+                            testTag = "smart_house_view_${view.name.lowercase()}"
+                        )
+                    }
                     SterlingNavPill(
-                        label = view.label,
-                        selected = state.smartHouseState.activeView == view,
-                        onClick = { onSelectSmartHouseView(view) },
-                        testTag = "smart_house_view_${view.name.lowercase()}"
+                        label = "Mudroom",
+                        selected = false,
+                        onClick = { onNavigateSterlingRoom(RoomId.MUDROOM, null, null) },
+                        testTag = "sterling_nav_mudroom"
+                    )
+                } else {
+                    SmartHouseView.entries.forEach { view ->
+                        SterlingNavPill(
+                            label = view.label,
+                            selected = state.smartHouseState.activeView == view,
+                            onClick = { onSelectSmartHouseView(view) },
+                            testTag = "smart_house_view_${view.name.lowercase()}"
+                        )
+                    }
+                    SterlingNavPill(
+                        label = "Mudroom",
+                        selected = false,
+                        onClick = { onNavigateSterlingRoom(RoomId.MUDROOM, null, null) },
+                        testTag = "sterling_nav_mudroom"
+                    )
+                    SterlingNavPill(
+                        label = "Bathroom",
+                        selected = false,
+                        onClick = { onNavigateSterlingRoom(RoomId.KIDS_WING, null, KidsWingSubRoom.OCEAN_BATHROOM) },
+                        testTag = "sterling_nav_bathroom"
+                    )
+                    SterlingNavPill(
+                        label = "Rock Lab",
+                        selected = false,
+                        onClick = { onNavigateSterlingRoom(RoomId.SECRET_LAB, null, null) },
+                        testTag = "sterling_nav_rock_lab"
+                    )
+                    SterlingNavPill(
+                        label = "Master Suite",
+                        selected = false,
+                        onClick = { onTravelToRoom(RoomId.MASTER_SUITE) },
+                        testTag = "smart_house_go_master_suite"
+                    )
+                    SterlingNavPill(
+                        label = "Sledding Hill",
+                        selected = false,
+                        onClick = { onTravelToRoom(RoomId.SLEDDING_HILL) },
+                        testTag = "smart_house_go_sledding_hill"
                     )
                 }
-                SterlingNavPill(
-                    label = "Mudroom",
-                    selected = false,
-                    onClick = { onNavigateSterlingRoom(RoomId.MUDROOM, null, null) },
-                    testTag = "sterling_nav_mudroom"
-                )
-                SterlingNavPill(
-                    label = "Bathroom",
-                    selected = false,
-                    onClick = { onNavigateSterlingRoom(RoomId.KIDS_WING, null, KidsWingSubRoom.OCEAN_BATHROOM) },
-                    testTag = "sterling_nav_bathroom"
-                )
-                SterlingNavPill(
-                    label = "Rock Lab",
-                    selected = false,
-                    onClick = { onNavigateSterlingRoom(RoomId.SECRET_LAB, null, null) },
-                    testTag = "sterling_nav_rock_lab"
-                )
-                SterlingNavPill(
-                    label = "Master Suite",
-                    selected = false,
-                    onClick = { onTravelToRoom(RoomId.MASTER_SUITE) },
-                    testTag = "smart_house_go_master_suite"
-                )
-                SterlingNavPill(
-                    label = "Sledding Hill",
-                    selected = false,
-                    onClick = { onTravelToRoom(RoomId.SLEDDING_HILL) },
-                    testTag = "smart_house_go_sledding_hill"
-                )
             }
 
             RoomId.KIDS_WING -> {
@@ -1439,48 +1561,65 @@ private fun SterlingHouseInteriorNavRow(
             }
 
             else -> {
-                SterlingNavPill(
-                    label = "Living Room",
-                    selected = false,
-                    onClick = { onNavigateSterlingRoom(RoomId.SMART_HOUSE, SmartHouseView.LIVING_HEARTH, null) },
-                    testTag = "master_suite_go_great_room"
-                )
-                SterlingNavPill(
-                    label = "Kitchen",
-                    selected = false,
-                    onClick = { onNavigateSterlingRoom(RoomId.SMART_HOUSE, SmartHouseView.KITCHEN_PANTRY, null) },
-                    testTag = "sterling_nav_kitchen"
-                )
-                SterlingNavPill(
-                    label = "Mudroom",
-                    selected = roomId == RoomId.MUDROOM,
-                    onClick = { onNavigateSterlingRoom(RoomId.MUDROOM, null, null) },
-                    testTag = "sterling_nav_mudroom"
-                )
-                SterlingNavPill(
-                    label = "Bathroom",
-                    selected = false,
-                    onClick = { onNavigateSterlingRoom(RoomId.KIDS_WING, null, KidsWingSubRoom.OCEAN_BATHROOM) },
-                    testTag = "master_suite_go_kids_wing"
-                )
-                SterlingNavPill(
-                    label = "Rock Lab",
-                    selected = roomId == RoomId.SECRET_LAB,
-                    onClick = { onNavigateSterlingRoom(RoomId.SECRET_LAB, null, null) },
-                    testTag = "sterling_nav_rock_lab"
-                )
-                SterlingNavPill(
-                    label = "Master Suite",
-                    selected = roomId == RoomId.MASTER_SUITE,
-                    onClick = { onNavigateSterlingRoom(RoomId.MASTER_SUITE, null, null) },
-                    testTag = "sterling_nav_master_suite"
-                )
-                SterlingNavPill(
-                    label = "Sledding Hill",
-                    selected = roomId == RoomId.SLEDDING_HILL,
-                    onClick = { onNavigateSterlingRoom(RoomId.SLEDDING_HILL, null, null) },
-                    testTag = "sterling_nav_sledding_hill"
-                )
+                if (state.gameMode == GameMode.STORY && roomId == RoomId.MUDROOM) {
+                    SterlingNavPill(
+                        label = "Mudroom",
+                        selected = true,
+                        onClick = { onNavigateSterlingRoom(RoomId.MUDROOM, null, null) },
+                        testTag = "sterling_nav_mudroom"
+                    )
+                    if (state.chapterOneState.mudroomCleaned) {
+                        SterlingNavPill(
+                            label = "Living Room",
+                            selected = false,
+                            onClick = { onNavigateSterlingRoom(RoomId.SMART_HOUSE, SmartHouseView.LIVING_HEARTH, null) },
+                            testTag = "sterling_nav_living_room"
+                        )
+                    }
+                } else {
+                    SterlingNavPill(
+                        label = "Living Room",
+                        selected = false,
+                        onClick = { onNavigateSterlingRoom(RoomId.SMART_HOUSE, SmartHouseView.LIVING_HEARTH, null) },
+                        testTag = "master_suite_go_great_room"
+                    )
+                    SterlingNavPill(
+                        label = "Kitchen",
+                        selected = false,
+                        onClick = { onNavigateSterlingRoom(RoomId.SMART_HOUSE, SmartHouseView.KITCHEN_PANTRY, null) },
+                        testTag = "sterling_nav_kitchen"
+                    )
+                    SterlingNavPill(
+                        label = "Mudroom",
+                        selected = roomId == RoomId.MUDROOM,
+                        onClick = { onNavigateSterlingRoom(RoomId.MUDROOM, null, null) },
+                        testTag = "sterling_nav_mudroom"
+                    )
+                    SterlingNavPill(
+                        label = "Bathroom",
+                        selected = false,
+                        onClick = { onNavigateSterlingRoom(RoomId.KIDS_WING, null, KidsWingSubRoom.OCEAN_BATHROOM) },
+                        testTag = "master_suite_go_kids_wing"
+                    )
+                    SterlingNavPill(
+                        label = "Rock Lab",
+                        selected = roomId == RoomId.SECRET_LAB,
+                        onClick = { onNavigateSterlingRoom(RoomId.SECRET_LAB, null, null) },
+                        testTag = "sterling_nav_rock_lab"
+                    )
+                    SterlingNavPill(
+                        label = "Master Suite",
+                        selected = roomId == RoomId.MASTER_SUITE,
+                        onClick = { onNavigateSterlingRoom(RoomId.MASTER_SUITE, null, null) },
+                        testTag = "sterling_nav_master_suite"
+                    )
+                    SterlingNavPill(
+                        label = "Sledding Hill",
+                        selected = roomId == RoomId.SLEDDING_HILL,
+                        onClick = { onNavigateSterlingRoom(RoomId.SLEDDING_HILL, null, null) },
+                        testTag = "sterling_nav_sledding_hill"
+                    )
+                }
             }
         }
     }
@@ -1546,6 +1685,7 @@ private fun shouldShowSparkle(hotspot: Hotspot, isCompleted: Boolean, state: Gam
         is HotspotKind.MercantileAction -> when (kind.actionType) {
             MercantileActionType.SPIN_CAROUSEL -> !state.mercantileCarouselSpun
         }
+        is HotspotKind.ChapterOneAction -> kind.isRequired || kind.isDoorLike || kind.isOptional
         else -> true
     }
 }
@@ -1684,6 +1824,7 @@ private fun isHotspotDone(hotspot: Hotspot, state: GameUiState): Boolean = when 
     is HotspotKind.MercantileAction -> when (kind.actionType) {
         MercantileActionType.SPIN_CAROUSEL -> state.mercantileCarouselSpun
     }
+    is HotspotKind.ChapterOneAction -> !kind.isRequired && !kind.isDoorLike && !kind.isOptional
     is HotspotKind.RescueFluff -> state.fluffRescued
     is HotspotKind.FindItem -> kind.itemId in state.inventory || kind.itemId in state.usedItems
     is HotspotKind.StoryCharacter -> kind.choiceId in state.choicesMade

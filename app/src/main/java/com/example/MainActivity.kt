@@ -139,7 +139,7 @@ fun FaradayFallsApp(
                 solvedPuzzlesCount = uiState.solvedPuzzles.size,
                 solvedPuzzles = uiState.solvedPuzzles,
                 expressHighScore = uiState.whistleStopExpress.highScore,
-                onExploreWorld = { viewModel.openPlayableWorld() },
+                onExploreWorld = { viewModel.startFreeExploration() },
                 onStartNew = { viewModel.startNewAdventure() },
                 onContinue = { viewModel.resumeAdventure() },
                 onJumpToRoom = { roomId -> viewModel.travelToRoom(roomId, startAtExterior = false) },
@@ -214,7 +214,13 @@ fun FaradayFallsApp(
                 onFlipBedrockSwitch = viewModel::flipBedrockSwitch,
                 onResetBedrock = viewModel::resetBedrockSwitchboard,
                 onRotateRing = viewModel::rotateResonantRing,
-                onResetRings = viewModel::resetResonantRings
+                onResetRings = viewModel::resetResonantRings,
+                onAdvanceDialogueBeat = viewModel::advanceDialogueBeat,
+                onRunDialogueCta = viewModel::runDialogueCta,
+                onOpenLabNotebook = viewModel::openLabNotebook,
+                onSelectLabNotebookPage = viewModel::selectLabNotebookPage,
+                onPantryAction = viewModel::handlePantryAction,
+                onResumeStory = viewModel::resumeStoryMode
             )
 
             ScreenMode.FINALE -> FinaleScreen(

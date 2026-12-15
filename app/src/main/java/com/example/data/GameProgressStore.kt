@@ -1,23 +1,32 @@
 package com.example.data
 
 import android.content.Context
+import com.example.model.ChapterOneStage
+import com.example.model.ChapterOneState
+import com.example.model.GameMode
 import com.example.model.GameUiState
 import com.example.model.ItemId
 import com.example.model.JournalEntry
+import com.example.model.ManualEntryCategory
 import com.example.model.MudroomItemId
 import com.example.model.MudroomState
+import com.example.model.OrganizedManualEntry
 import com.example.model.PuzzleType
 import com.example.model.RoomId
 import com.example.model.SmartHousePuzzleState
+import com.example.model.SmartHouseView
 import org.json.JSONArray
 import org.json.JSONObject
 
 /**
  * Snapshot of durable player progress automatically saved across sessions:
- * unlocked/visited buildings, Quark's energy level, completed puzzles (including bakery/oven),
- * inventory, Fluff rescue, journal entries, and Whistle-Stop Express high score.
+ * Story Mode Chapter 1 state, organized manual, unlocked/visited buildings, Quark's energy level,
+ * completed puzzles, inventory, Fluff rescue, journal entries, and Whistle-Stop Express high score.
  */
 data class SavedGameProgress(
+    val gameMode: GameMode = GameMode.STORY,
+    val chapterOneState: ChapterOneState = ChapterOneState(),
+    val smartHouseView: SmartHouseView = SmartHouseView.LIVING_HEARTH,
     val currentRoomId: RoomId,
     val unlockedRooms: Set<RoomId>,
     val visitedRooms: Set<RoomId>,
@@ -42,6 +51,8 @@ data class SavedGameProgress(
 ) {
     fun toJson(): String {
         val root = JSONObject()
+        root.put("gameMode", gameMode.name)
+        root.put("smartHouseView", smartHouseView.name)
         root.put("currentRoomId", currentRoomId.name)
         root.put("unlockedRooms", JSONArray(unlockedRooms.map { it.name }))
         root.put("visitedRooms", JSONArray(visitedRooms.map { it.name }))
@@ -69,6 +80,60 @@ data class SavedGameProgress(
         root.put("expressHighScore", expressHighScore)
         root.put("expressRewardClaimed", expressRewardClaimed)
 
+        val ch1Obj = JSONObject().apply {
+            val c = chapterOneState
+            put("stage", c.stage.name)
+            put("admiredHouse", c.admiredHouse)
+            put("metRealtor", c.metRealtor)
+            put("mudroomWarned", c.mudroomWarned)
+            put("mudroomCleaned", c.mudroomCleaned)
+            put("livingAdmired", c.livingAdmired)
+            put("notebookFound", c.notebookFound)
+            put("fireplaceLit", c.fireplaceLit)
+            put("overheadLightsOn", c.overheadLightsOn)
+            put("flickerWitnessed", c.flickerWitnessed)
+            put("couchInvestigated", c.couchInvestigated)
+            put("stealthTvDown", c.stealthTvDown)
+            put("telescopeUsed", c.telescopeUsed)
+            put("bookshelfAlphabetized", c.bookshelfAlphabetized)
+            put("armchairReclined", c.armchairReclined)
+            put("kitchenFaucetTested", c.kitchenFaucetTested)
+            put("kitchenCabinetsInspected", c.kitchenCabinetsInspected)
+            put("kitchenSwitchesTested", c.kitchenSwitchesTested)
+            put("pantryDiscovered", c.pantryDiscovered)
+            put("pantryRotated", c.pantryRotated)
+            put("pantryShelfIndex", c.pantryShelfIndex)
+            put("pantrySpicesSpun", c.pantrySpicesSpun)
+            put("pantryJarsExplored", c.pantryJarsExplored)
+            put("diningButtonPressed", c.diningButtonPressed)
+            put("tableVanished", c.tableVanished)
+            put("tableInvestigated", c.tableInvestigated)
+            put("dishesRetrieved", c.dishesRetrieved)
+            put("upstairsVisited", c.upstairsVisited)
+            put("upstairsSwitchATested", c.upstairsSwitchATested)
+            put("upstairsSwitchBTested", c.upstairsSwitchBTested)
+            put("ladderAccidentTriggered", c.ladderAccidentTriggered)
+            put("tissuesFound", c.tissuesFound)
+            put("tissuesApplied", c.tissuesApplied)
+            put("clinicUnlocked", c.clinicUnlocked)
+            put("chapterCompleted", c.chapterCompleted)
+            put("notebookPage", c.notebookPage)
+            val manualArr = JSONArray()
+            c.organizedManual.forEach { m ->
+                manualArr.put(
+                    JSONObject().apply {
+                        put("id", m.id)
+                        put("room", m.room)
+                        put("controlName", m.controlName)
+                        put("instruction", m.instruction)
+                        put("category", m.category.name)
+                    }
+                )
+            }
+            put("organizedManual", manualArr)
+        }
+        root.put("chapterOneState", ch1Obj)
+
         val journalArr = JSONArray()
         journal.take(40).forEach { entry ->
             journalArr.put(
@@ -92,6 +157,8 @@ data class SavedGameProgress(
             room.introStory
         }
         return base.copy(
+            gameMode = gameMode,
+            chapterOneState = chapterOneState,
             currentRoomId = currentRoomId,
             unlockedRooms = if (unlockedRooms.isEmpty()) RoomId.entries.toSet() else unlockedRooms,
             visitedRooms = visitedRooms.ifEmpty { setOf(currentRoomId) },
@@ -109,6 +176,7 @@ data class SavedGameProgress(
                 systemActivated = mudroomActivated
             ),
             smartHouseState = SmartHousePuzzleState(
+                activeView = smartHouseView,
                 pantryOpen = pantryOpen,
                 fireplaceLit = fireplaceLit
             ),
@@ -126,6 +194,9 @@ data class SavedGameProgress(
 
     companion object {
         fun fromState(state: GameUiState): SavedGameProgress = SavedGameProgress(
+            gameMode = state.gameMode,
+            chapterOneState = state.chapterOneState,
+            smartHouseView = state.smartHouseState.activeView,
             currentRoomId = state.currentRoomId,
             unlockedRooms = state.unlockedRooms,
             visitedRooms = state.visitedRooms,
@@ -152,6 +223,9 @@ data class SavedGameProgress(
         fun fromJson(raw: String): SavedGameProgress? = runCatching {
             val obj = JSONObject(raw)
             val currentRoom = enumValueOrNull<RoomId>(obj.optString("currentRoomId")) ?: RoomId.EXTERIOR
+            val mode = enumValueOrNull<GameMode>(obj.optString("gameMode")) ?: GameMode.STORY
+            val smartView = enumValueOrNull<SmartHouseView>(obj.optString("smartHouseView"))
+                ?: SmartHouseView.LIVING_HEARTH
 
             fun <T : Enum<T>> readEnumList(key: String, parser: (String) -> T?): List<T> {
                 val arr = obj.optJSONArray(key) ?: return emptyList()
@@ -192,7 +266,71 @@ data class SavedGameProgress(
                 }
             }
 
+            val ch1Obj = obj.optJSONObject("chapterOneState")
+            val ch1State = if (ch1Obj != null) {
+                val manualEntries = buildList {
+                    val arr = ch1Obj.optJSONArray("organizedManual") ?: return@buildList
+                    for (i in 0 until arr.length()) {
+                        val m = arr.optJSONObject(i) ?: continue
+                        add(
+                            OrganizedManualEntry(
+                                id = m.optString("id"),
+                                room = m.optString("room"),
+                                controlName = m.optString("controlName"),
+                                instruction = m.optString("instruction"),
+                                category = enumValueOrNull<ManualEntryCategory>(m.optString("category"))
+                                    ?: ManualEntryCategory.PRACTICAL
+                            )
+                        )
+                    }
+                }
+                ChapterOneState(
+                    stage = enumValueOrNull<ChapterOneStage>(ch1Obj.optString("stage")) ?: ChapterOneStage.ARRIVAL,
+                    admiredHouse = ch1Obj.optBoolean("admiredHouse", false),
+                    metRealtor = ch1Obj.optBoolean("metRealtor", false),
+                    mudroomWarned = ch1Obj.optBoolean("mudroomWarned", false),
+                    mudroomCleaned = ch1Obj.optBoolean("mudroomCleaned", false),
+                    livingAdmired = ch1Obj.optBoolean("livingAdmired", false),
+                    notebookFound = ch1Obj.optBoolean("notebookFound", false),
+                    fireplaceLit = ch1Obj.optBoolean("fireplaceLit", false),
+                    overheadLightsOn = ch1Obj.optBoolean("overheadLightsOn", false),
+                    flickerWitnessed = ch1Obj.optBoolean("flickerWitnessed", false),
+                    couchInvestigated = ch1Obj.optBoolean("couchInvestigated", false),
+                    stealthTvDown = ch1Obj.optBoolean("stealthTvDown", false),
+                    telescopeUsed = ch1Obj.optBoolean("telescopeUsed", false),
+                    bookshelfAlphabetized = ch1Obj.optBoolean("bookshelfAlphabetized", false),
+                    armchairReclined = ch1Obj.optBoolean("armchairReclined", false),
+                    kitchenFaucetTested = ch1Obj.optBoolean("kitchenFaucetTested", false),
+                    kitchenCabinetsInspected = ch1Obj.optBoolean("kitchenCabinetsInspected", false),
+                    kitchenSwitchesTested = ch1Obj.optBoolean("kitchenSwitchesTested", false),
+                    pantryDiscovered = ch1Obj.optBoolean("pantryDiscovered", false),
+                    pantryRotated = ch1Obj.optBoolean("pantryRotated", false),
+                    pantryShelfIndex = ch1Obj.optInt("pantryShelfIndex", 0).coerceIn(0, 3),
+                    pantrySpicesSpun = ch1Obj.optBoolean("pantrySpicesSpun", false),
+                    pantryJarsExplored = ch1Obj.optBoolean("pantryJarsExplored", false),
+                    diningButtonPressed = ch1Obj.optBoolean("diningButtonPressed", false),
+                    tableVanished = ch1Obj.optBoolean("tableVanished", false),
+                    tableInvestigated = ch1Obj.optBoolean("tableInvestigated", false),
+                    dishesRetrieved = ch1Obj.optBoolean("dishesRetrieved", false),
+                    upstairsVisited = ch1Obj.optBoolean("upstairsVisited", false),
+                    upstairsSwitchATested = ch1Obj.optBoolean("upstairsSwitchATested", false),
+                    upstairsSwitchBTested = ch1Obj.optBoolean("upstairsSwitchBTested", false),
+                    ladderAccidentTriggered = ch1Obj.optBoolean("ladderAccidentTriggered", false),
+                    tissuesFound = ch1Obj.optBoolean("tissuesFound", false),
+                    tissuesApplied = ch1Obj.optBoolean("tissuesApplied", false),
+                    clinicUnlocked = ch1Obj.optBoolean("clinicUnlocked", false),
+                    chapterCompleted = ch1Obj.optBoolean("chapterCompleted", false),
+                    notebookPage = ch1Obj.optInt("notebookPage", 0).coerceIn(0, 3),
+                    organizedManual = manualEntries
+                )
+            } else {
+                ChapterOneState()
+            }
+
             SavedGameProgress(
+                gameMode = mode,
+                chapterOneState = ch1State,
+                smartHouseView = smartView,
                 currentRoomId = currentRoom,
                 unlockedRooms = readEnumList("unlockedRooms") { enumValueOrNull<RoomId>(it) }.toSet()
                     .ifEmpty { RoomId.entries.toSet() },

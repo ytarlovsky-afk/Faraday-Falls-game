@@ -127,9 +127,306 @@ button:active {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 0;
-  opacity: 0.82;
+  z-index: 2;
+  opacity: 0.78;
   image-rendering: high-quality;
+}
+
+/* Full-Bleed Illustrated Twilight Welcome Poster */
+.title-poster-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #0a1428;
+  padding: calc(14px + var(--safe-top)) calc(18px + var(--safe-right)) calc(22px + var(--safe-bottom)) calc(18px + var(--safe-left));
+}
+
+.title-poster-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 46%;
+  image-rendering: high-quality;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.title-poster-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(14, 27, 54, 0.88) 0%,
+    rgba(31, 42, 76, 0.62) 19%,
+    rgba(107, 66, 94, 0.22) 32%,
+    rgba(14, 27, 54, 0) 45%,
+    rgba(11, 22, 41, 0) 64%,
+    rgba(11, 22, 41, 0.56) 82%,
+    rgba(6, 14, 27, 0.88) 100%
+  );
+}
+
+.title-poster-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 82%,
+    rgba(255, 201, 107, 0.2) 0%,
+    rgba(224, 140, 52, 0.07) 36%,
+    transparent 68%
+  );
+}
+
+.title-poster-topbar {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.title-corner-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-corner-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgba(14, 27, 51, 0.56);
+  border: 1px solid rgba(235, 195, 116, 0.45);
+  color: #fce5b0;
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.15s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.title-corner-icon-btn:hover {
+  border-color: #ffeab0;
+  background: rgba(20, 36, 66, 0.84);
+  transform: translateY(-1px);
+}
+
+.title-poster-shell {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 680px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0 8px;
+}
+
+.title-poster-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  padding-top: clamp(4px, 2vh, 22px);
+}
+
+.title-poster-logo {
+  margin: 0;
+  font-family: 'Playfair Display', 'Cinzel', Georgia, serif;
+  font-size: clamp(32px, 6.2vw, 56px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: 0.4px;
+  background: linear-gradient(180deg, #fffaf0 0%, #fde9ba 58%, #f3ca7a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 5px 14px rgba(5, 11, 24, 0.88));
+}
+
+.title-gear-divider {
+  margin: 8px 0 6px;
+  width: min(74%, 290px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.title-gear-line {
+  flex: 1;
+  height: 1.6px;
+  border-radius: 2px;
+}
+
+.title-gear-line.left {
+  background: linear-gradient(90deg, transparent 0%, #e5ad4e 55%, #ffeab0 100%);
+}
+
+.title-gear-line.right {
+  background: linear-gradient(90deg, #ffeab0 0%, #e5ad4e 45%, transparent 100%);
+}
+
+.title-gear-diamond {
+  width: 6px;
+  height: 6px;
+  background: #ffeab0;
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px rgba(255, 224, 148, 0.75);
+}
+
+.title-gear-svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgba(5, 11, 24, 0.85));
+}
+
+.title-poster-subtitle {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(16px, 2.9vw, 24px);
+  line-height: 1.25;
+  color: #f8dfa4;
+  text-shadow: 0 3px 12px rgba(5, 11, 24, 0.92);
+}
+
+.title-poster-spacer {
+  flex: 1 1 auto;
+  min-height: clamp(48px, 22vh, 260px);
+}
+
+.title-plaque-stack {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: clamp(4px, 2vh, 18px);
+}
+
+.ornate-plaque-btn {
+  position: relative;
+  width: 100%;
+  min-height: 66px;
+  padding: 12px 26px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 12px 22px rgba(3, 7, 16, 0.72));
+  transition: transform 0.16s ease, filter 0.18s ease;
+}
+
+.ornate-plaque-btn:hover {
+  transform: translateY(-2px) scale(1.012);
+  filter: drop-shadow(0 15px 28px rgba(3, 7, 16, 0.82)) drop-shadow(0 0 14px rgba(255, 222, 138, 0.35));
+}
+
+.ornate-plaque-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.ornate-plaque-continue {
+  min-height: 70px;
+}
+
+.plaque-frame-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ornate-plaque-content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.plaque-emblem {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 5px rgba(4, 3, 2, 0.65));
+}
+
+.ornate-plaque-text-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-width: 0;
+}
+
+.ornate-plaque-label {
+  font-family: 'Playfair Display', 'Cinzel', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(18px, 3.2vw, 23px);
+  line-height: 1.15;
+  letter-spacing: 0.25px;
+  color: #fff7e5;
+  text-shadow: 0 2px 7px rgba(7, 4, 2, 0.8);
+  white-space: nowrap;
+}
+
+.ornate-plaque-sub {
+  font-family: 'Nunito', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f6d997;
+  letter-spacing: 0.2px;
+  margin-top: 2px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-height: 540px) {
+  .title-poster-spacer {
+    min-height: 28px;
+  }
+  .title-plaque-stack {
+    gap: 10px;
+  }
+  .ornate-plaque-btn {
+    min-height: 56px;
+    padding: 8px 20px;
+  }
 }
 
 .title-topbar {
@@ -939,8 +1236,101 @@ button:active {
   border-radius: 50%;
   background: radial-gradient(circle, #fff8d6 0%, #f2d488 55%, transparent 72%);
   box-shadow: 0 0 10px rgba(242, 212, 136, 0.9);
-  opacity: 0.72;
+  opacity: 0.82;
   pointer-events: none;
+}
+
+/* Easily Clickable Doors & Entrances with Guiding Golden Glimmer */
+.hotspot-btn.is-door {
+  z-index: 7;
+  border: 1.5px solid rgba(253, 230, 138, 0.22);
+  background: radial-gradient(ellipse at 50% 44%, rgba(255, 224, 130, 0.1) 0%, rgba(255, 224, 130, 0) 68%);
+}
+
+@media (hover: hover) {
+  .hotspot-btn.is-door:hover {
+    background: radial-gradient(ellipse at 50% 46%, rgba(255, 226, 138, 0.26) 0%, rgba(245, 158, 11, 0.08) 72%);
+    border-color: rgba(253, 230, 138, 0.82);
+    box-shadow: 0 0 22px rgba(245, 158, 11, 0.5), inset 0 0 16px rgba(255, 235, 168, 0.22);
+  }
+}
+
+.hotspot-btn.is-door:active {
+  background: rgba(255, 224, 130, 0.28);
+  border-color: #fde68a;
+}
+
+.door-glimmer {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffef2 0%, #ffe078 32%, rgba(245, 158, 11, 0.58) 58%, transparent 76%);
+  box-shadow: 0 0 14px rgba(255, 214, 92, 0.95), 0 0 26px rgba(245, 158, 11, 0.65);
+  pointer-events: none;
+  animation: doorGlimmerPulse 2.1s ease-in-out infinite;
+}
+
+.door-glimmer::before {
+  content: '✦';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fffef5;
+  font-size: 14px;
+  line-height: 1;
+  text-shadow: 0 0 8px #ffb732, 0 0 14px #fff6c2;
+}
+
+.door-glimmer::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.8px solid rgba(255, 232, 150, 0.82);
+  transform: translate(-50%, -50%);
+  animation: doorGlimmerRing 2.1s ease-out infinite;
+}
+
+@keyframes doorGlimmerPulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0.86;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.16);
+    opacity: 1;
+  }
+}
+
+@keyframes doorGlimmerRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.72);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+
+.hotspot-btn.is-door .hotspot-chip {
+  top: calc(44% + 18px);
+  bottom: auto;
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(253, 230, 138, 0.82);
+  color: #fef3c7;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.65);
 }
 
 .hotspot-chip {
@@ -2007,7 +2397,7 @@ button:active {
 .mercantile-mount {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 5;
   pointer-events: none;
 }
 
@@ -2021,62 +2411,52 @@ button:active {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  /* Traces strictly inside the brass-and-wood archway while leaving surrounding gears, produce & Aisle Control register untouched */
+  /* Traces strictly inside the central rotating wooden shelf cabinet so brass frame, gears, side jar wings & Aisle Control register remain untouched */
   clip-path: polygon(
-    43.9% 28.0%,
-    46.5% 23.6%,
-    51.0% 21.0%,
-    56.5% 19.7%,
-    62.8% 19.6%,
-    69.0% 20.6%,
-    73.4% 22.8%,
-    74.9% 26.2%,
-    74.9% 53.0%,
-    72.7% 55.8%,
-    71.0% 60.8%,
-    69.3% 66.0%,
-    64.5% 67.6%,
-    58.5% 68.4%,
-    52.0% 68.0%,
-    46.6% 66.7%,
-    43.9% 65.0%
+    47.4% 25.0%,
+    51.5% 23.8%,
+    59.4% 23.4%,
+    67.5% 23.8%,
+    71.4% 25.0%,
+    71.4% 65.8%,
+    66.0% 66.4%,
+    59.4% 66.6%,
+    52.8% 66.4%,
+    47.4% 65.8%
   );
   -webkit-clip-path: polygon(
-    43.9% 28.0%,
-    46.5% 23.6%,
-    51.0% 21.0%,
-    56.5% 19.7%,
-    62.8% 19.6%,
-    69.0% 20.6%,
-    73.4% 22.8%,
-    74.9% 26.2%,
-    74.9% 53.0%,
-    72.7% 55.8%,
-    71.0% 60.8%,
-    69.3% 66.0%,
-    64.5% 67.6%,
-    58.5% 68.4%,
-    52.0% 68.0%,
-    46.6% 66.7%,
-    43.9% 65.0%
+    47.4% 25.0%,
+    51.5% 23.8%,
+    59.4% 23.4%,
+    67.5% 23.8%,
+    71.4% 25.0%,
+    71.4% 65.8%,
+    66.0% 66.4%,
+    59.4% 66.6%,
+    52.8% 66.4%,
+    47.4% 65.8%
   );
 }
 
 .merc-archway-box {
   position: absolute;
-  left: 43.8%;
-  top: 19.6%;
-  width: 31.3%;
-  height: 49.0%;
+  left: 47.4%;
+  top: 23.6%;
+  width: 24.0%;
+  height: 42.6%;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 10%, #5c361a 0%, #24130a 65%, #120905 100%);
+  background: transparent;
   pointer-events: none;
+}
+
+.merc-archway-box.is-spinning {
+  background: radial-gradient(ellipse at 50% 12%, #4a2a14 0%, #201108 68%, #0f0704 100%);
 }
 
 .merc-drum-stage {
   position: absolute;
   inset: 0;
-  perspective: 820px;
+  perspective: 840px;
   transform-style: preserve-3d;
   overflow: hidden;
   pointer-events: none;
@@ -2085,9 +2465,19 @@ button:active {
 .merc-shelf-face {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   transform-origin: center center;
   backface-visibility: hidden;
   will-change: transform, opacity, filter;
+  pointer-events: none;
+}
+
+.merc-shelf-photo {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  display: block;
+  user-select: none;
   pointer-events: none;
 }
 
@@ -2097,19 +2487,19 @@ button:active {
 }
 
 .merc-shelf-face.is-exiting.dir-fwd {
-  animation: mercSpinOutFwd 0.92s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+  animation: mercSpinOutFwd 0.90s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
 }
 
 .merc-shelf-face.is-entering.dir-fwd {
-  animation: mercSpinInFwd 0.96s cubic-bezier(0.22, 0.88, 0.32, 1.04) forwards;
+  animation: mercSpinInFwd 0.96s cubic-bezier(0.22, 0.88, 0.32, 1.02) forwards;
 }
 
 .merc-shelf-face.is-exiting.dir-rev {
-  animation: mercSpinOutRev 0.92s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+  animation: mercSpinOutRev 0.90s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
 }
 
 .merc-shelf-face.is-entering.dir-rev {
-  animation: mercSpinInRev 0.96s cubic-bezier(0.22, 0.88, 0.32, 1.04) forwards;
+  animation: mercSpinInRev 0.96s cubic-bezier(0.22, 0.88, 0.32, 1.02) forwards;
 }
 
 @keyframes mercSpinOutFwd {
@@ -2119,10 +2509,10 @@ button:active {
     filter: brightness(1);
   }
   45% {
-    filter: brightness(0.75) blur(0.6px);
+    filter: brightness(0.76) blur(0.6px);
   }
   100% {
-    transform: translate3d(-78%, 0, -90px) rotateY(-64deg) scale(0.86);
+    transform: translate3d(-86%, 0, -90px) rotateY(-64deg) scale(0.86);
     opacity: 0;
     filter: brightness(0.45) blur(1.2px);
   }
@@ -2130,12 +2520,12 @@ button:active {
 
 @keyframes mercSpinInFwd {
   0% {
-    transform: translate3d(78%, 0, -90px) rotateY(64deg) scale(0.86);
-    opacity: 0.15;
-    filter: brightness(0.55) blur(1px);
+    transform: translate3d(86%, 0, -90px) rotateY(64deg) scale(0.86);
+    opacity: 0.18;
+    filter: brightness(0.58) blur(1px);
   }
-  70% {
-    filter: brightness(1.06) blur(0px);
+  74% {
+    filter: brightness(1.05) blur(0px);
   }
   100% {
     transform: translate3d(0%, 0, 0) rotateY(0deg) scale(1);
@@ -2151,10 +2541,10 @@ button:active {
     filter: brightness(1);
   }
   45% {
-    filter: brightness(0.75) blur(0.6px);
+    filter: brightness(0.76) blur(0.6px);
   }
   100% {
-    transform: translate3d(78%, 0, -90px) rotateY(64deg) scale(0.86);
+    transform: translate3d(86%, 0, -90px) rotateY(64deg) scale(0.86);
     opacity: 0;
     filter: brightness(0.45) blur(1.2px);
   }
@@ -2162,25 +2552,18 @@ button:active {
 
 @keyframes mercSpinInRev {
   0% {
-    transform: translate3d(-78%, 0, -90px) rotateY(-64deg) scale(0.86);
-    opacity: 0.15;
-    filter: brightness(0.55) blur(1px);
+    transform: translate3d(-86%, 0, -90px) rotateY(-64deg) scale(0.86);
+    opacity: 0.18;
+    filter: brightness(0.58) blur(1px);
   }
-  70% {
-    filter: brightness(1.06) blur(0px);
+  74% {
+    filter: brightness(1.05) blur(0px);
   }
   100% {
     transform: translate3d(0%, 0, 0) rotateY(0deg) scale(1);
     opacity: 1;
     filter: brightness(1);
   }
-}
-
-.merc-shelf-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
 
 .merc-cylinder-shading {
@@ -2190,26 +2573,26 @@ button:active {
   background:
     linear-gradient(
       90deg,
-      rgba(12, 6, 3, 0.72) 0%,
-      rgba(12, 6, 3, 0.22) 13%,
-      rgba(255, 224, 150, 0.05) 50%,
-      rgba(12, 6, 3, 0.26) 87%,
-      rgba(12, 6, 3, 0.76) 100%
+      rgba(12, 6, 3, 0.58) 0%,
+      rgba(12, 6, 3, 0.16) 12%,
+      rgba(255, 224, 150, 0.04) 50%,
+      rgba(12, 6, 3, 0.18) 88%,
+      rgba(12, 6, 3, 0.62) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(18, 9, 4, 0.45) 0%,
-      rgba(0, 0, 0, 0) 14%,
-      rgba(0, 0, 0, 0) 88%,
-      rgba(10, 5, 2, 0.58) 100%
+      rgba(18, 9, 4, 0.34) 0%,
+      rgba(0, 0, 0, 0) 12%,
+      rgba(0, 0, 0, 0) 90%,
+      rgba(10, 5, 2, 0.42) 100%
     );
 }
 
 .merc-turntable-arrows {
   position: absolute;
-  left: 12%;
-  right: 22%;
-  bottom: 2.5%;
+  left: 10%;
+  right: 10%;
+  bottom: 2%;
   display: flex;
   justify-content: space-between;
   color: #ffe28a;
@@ -2259,8 +2642,8 @@ button:active {
 }
 
 .merc-shelf-prop.is-treasure {
-  border-color: rgba(255, 218, 102, 0.42);
-  box-shadow: 0 0 12px rgba(255, 213, 79, 0.28);
+  border-color: rgba(255, 218, 102, 0.45);
+  box-shadow: 0 0 12px rgba(255, 213, 79, 0.30);
 }
 
 .merc-shelf-prop.is-debug {
@@ -2320,91 +2703,613 @@ button:active {
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
 }
 
-/* Live Chalkboard Sync ("Today's Selection:") on the right wall */
-.merc-chalkboard-live {
+/* Subtle warm glow pulse over the native painted "Today's Selection:" chalkboard sign when rotating */
+.merc-chalkboard-shimmer {
   position: absolute;
-  left: 76.7%;
-  top: 38.9%;
-  width: 6.7%;
-  height: 5.9%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(ellipse at 50% 45%, #231e1b 0%, #191512 85%);
-  border-radius: 3px;
-  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.55);
+  left: 76.2%;
+  top: 38.6%;
+  width: 7.4%;
+  height: 5.2%;
+  z-index: 6;
+  border-radius: 50%;
   pointer-events: none;
-  overflow: hidden;
-  padding: 0 2px;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, rgba(255, 226, 138, 0.45) 0%, rgba(255, 198, 72, 0) 72%);
 }
 
-.merc-chalk-text {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: clamp(7px, 1.05vw, 13px);
-  font-weight: 700;
-  color: #f4ead2;
-  text-shadow: 0 0 4px rgba(255, 244, 214, 0.35), 0 1px 2px rgba(0, 0, 0, 0.85);
-  white-space: nowrap;
-  letter-spacing: 0.2px;
-  transition: opacity 0.22s ease, transform 0.22s ease;
+.merc-chalkboard-shimmer.is-updating {
+  animation: chalkGlowPulse 0.65s ease-out forwards;
 }
 
-.merc-chalkboard-live.is-updating .merc-chalk-text {
-  animation: chalkRefresh 0.55s ease-out;
+@keyframes chalkGlowPulse {
+  0% { opacity: 0.95; transform: scale(0.85); }
+  100% { opacity: 0; transform: scale(1.25); }
 }
 
-@keyframes chalkRefresh {
-  0% { opacity: 0.15; transform: scale(0.92); filter: blur(1px); }
-  100% { opacity: 1; transform: scale(1); filter: blur(0); }
-}
-
-/* Clickable Brass Aisle Control Cash Register Buttons */
+/* Clickable Brass Aisle Control Cash Register Buttons (full-row hitboxes letting native painted amber lamps shine through) */
 .merc-register-layer {
   position: absolute;
   inset: 0;
+  z-index: 15;
   pointer-events: none;
 }
 
 .merc-register-btn {
   position: absolute;
-  transform: translate(-50%, -50%) rotate(-1.2deg);
+  z-index: 16;
+  transform: translate(-50%, -50%) rotate(1.1deg);
   pointer-events: auto;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
-  border: 1.5px solid transparent;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  padding-left: 7%;
+  border: 1px solid transparent;
+  padding: 0;
   cursor: pointer;
-  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  touch-action: manipulation;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.18s ease, transform 0.12s ease;
 }
 
 @media (hover: hover) {
   .merc-register-btn:hover {
-    background: rgba(255, 215, 110, 0.18);
+    background: rgba(255, 215, 110, 0.16);
     border-color: rgba(255, 224, 130, 0.72);
+    box-shadow: 0 0 10px rgba(255, 198, 72, 0.32);
   }
 }
 
+.merc-register-btn:active {
+  transform: translate(-50%, -50%) rotate(1.1deg) scale(0.97);
+}
+
 .merc-register-btn.is-active {
-  background: rgba(255, 200, 80, 0.16);
-  border-color: rgba(255, 220, 115, 0.82);
-  box-shadow: 0 0 12px rgba(255, 198, 72, 0.55);
+  background: rgba(255, 210, 96, 0.08);
+  border-color: rgba(255, 228, 146, 0.56);
+  box-shadow: 0 0 10px rgba(255, 198, 72, 0.28);
 }
 
 .merc-register-lamp {
-  width: 7px;
-  height: 7px;
+  position: absolute;
+  left: var(--lamp-left, 19%);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 24%;
+  height: 76%;
   border-radius: 50%;
-  background: rgba(255, 220, 120, 0.22);
-  transition: background 0.18s ease, box-shadow 0.18s ease;
+  pointer-events: none;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: box-shadow 0.2s ease, border-color 0.18s ease;
 }
 
 .merc-register-btn.is-active .merc-register-lamp {
-  background: #ffe98a;
-  box-shadow: 0 0 8px #ffb732, 0 0 14px #ffe98a;
+  border-color: rgba(255, 244, 196, 0.65);
+  box-shadow: 0 0 12px rgba(255, 206, 84, 0.72), 0 0 22px rgba(245, 158, 11, 0.42);
 }
+
+/* ==================== CHAPTER 1 STORY MODE & LAB NOTEBOOK ==================== */
+.ch1-props-mount {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ch1-objective-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(245, 158, 11, 0.58);
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 700;
+  max-width: 100%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.ch1-objective-tag {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0f172a;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.mode-badge-pill {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.mode-badge-pill.is-story {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(16, 185, 129, 0.7);
+  color: #6ee7b7;
+}
+
+.mode-badge-pill.is-free {
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  color: #7dd3fc;
+}
+
+/* Chaotic Scientist's Lab Notebook */
+.notebook-tab-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.notebook-tab-btn {
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(45, 32, 23, 0.9);
+  border: 1px solid rgba(242, 212, 136, 0.42);
+  color: var(--champagne-muted);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.notebook-tab-btn.active {
+  background: #f5e6c4;
+  color: #2c1a0e;
+  border-color: #d97706;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+}
+
+.lab-notebook-paper {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(0deg, rgba(139, 92, 46, 0.08) 0px, rgba(139, 92, 46, 0.08) 1px, transparent 1px, transparent 22px),
+    repeating-linear-gradient(90deg, rgba(139, 92, 46, 0.06) 0px, rgba(139, 92, 46, 0.06) 1px, transparent 1px, transparent 22px),
+    linear-gradient(175deg, #f8edd1 0%, #ebd8ac 100%);
+  color: #2b1a0e;
+  border: 2px solid #8a5e2d;
+  box-shadow: inset 0 0 28px rgba(107, 66, 26, 0.28), 0 8px 20px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-paper-margin-nums {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  color: #991b1b;
+  letter-spacing: 0.8px;
+  text-align: right;
+  transform: rotate(-1deg);
+}
+
+.lab-paper-heading {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 14px;
+  font-weight: 800;
+  color: #3d210f;
+  border-bottom: 1.5px dashed rgba(91, 52, 22, 0.55);
+  padding-bottom: 4px;
+}
+
+.lab-paper-formula {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e3a5f;
+  background: rgba(255, 255, 255, 0.42);
+  padding: 6px 8px;
+  border-left: 3px solid #1e3a5f;
+  border-radius: 4px;
+}
+
+.lab-paper-crossed {
+  font-family: Georgia, serif;
+  font-size: 12px;
+  color: #6b4423;
+  font-style: italic;
+}
+
+.lab-paper-diagram {
+  background: rgba(255, 252, 240, 0.65);
+  border: 1px solid rgba(107, 66, 26, 0.35);
+  border-radius: 8px;
+  padding: 6px;
+}
+
+.lab-sketch-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.lab-paper-doodle {
+  font-size: 11.5px;
+  font-style: italic;
+  color: #5c3a1e;
+}
+
+.lab-paper-hint {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.22);
+  border: 1.2px solid #b45309;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #291608;
+}
+
+/* Organized Journal Tabs */
+.journal-tab-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.journal-tab-btn {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(45, 32, 23, 0.85);
+  border: 1.2px solid rgba(242, 212, 136, 0.4);
+  color: var(--champagne-muted);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.journal-tab-btn.active {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: #10b981;
+  color: #f8fafc;
+}
+
+.journal-entry.is-warning {
+  border-color: rgba(248, 113, 113, 0.65);
+  background: rgba(88, 28, 28, 0.55);
+}
+
+.journal-entry.is-optional {
+  border-color: rgba(167, 139, 250, 0.55);
+}
+
+/* Endless Pantry Modal */
+.pantry-rack-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.22), rgba(28, 18, 12, 0.94));
+  border: 1.5px solid rgba(242, 212, 136, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pantry-bay-badge {
+  font-size: 10.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #fbbf24;
+  letter-spacing: 0.6px;
+}
+
+.pantry-bay-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fef3c7;
+}
+
+.pantry-jars-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pantry-jar-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pantry-bay-desc {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--champagne-muted);
+  line-height: 1.4;
+}
+
+.pantry-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .pantry-actions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ch1-complete-stats {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  font-size: 12.5px;
+  color: #f8fafc;
+}
+
+/* Living Room: Notebook Beacon, Motorized Stealth TV & Constellation Dome */
+.ch1-notebook-beacon,
+.ch1-tissue-beacon {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: clamp(16px, 2.4vw, 26px);
+  filter: drop-shadow(0 0 10px rgba(255, 213, 79, 0.95));
+  animation: gentleFloat 2s ease-in-out infinite;
+}
+
+.ch1-stealth-tv {
+  position: absolute;
+  left: 57.5%;
+  top: 41%;
+  width: 24%;
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: stealthTvDrop 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes stealthTvDrop {
+  0% { transform: translate(-50%, -120%); opacity: 0; }
+  100% { transform: translate(-50%, 0%); opacity: 1; }
+}
+
+.ch1-stealth-tv-arm {
+  width: 14%;
+  height: 18px;
+  background: linear-gradient(90deg, #475569, #94a3b8, #475569);
+  border: 1px solid #1e293b;
+}
+
+.ch1-stealth-tv-screen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 7px;
+  background: radial-gradient(circle at 50% 45%, #1e3a5f, #090d16 80%);
+  border: 3px solid #1e293b;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75), 0 0 22px rgba(56, 189, 248, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  text-align: center;
+}
+
+.ch1-stealth-tv-glow {
+  font-size: clamp(7px, 1vw, 12px);
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  color: #7dd3fc;
+  text-shadow: 0 0 8px rgba(125, 211, 252, 0.8);
+}
+
+.ch1-stealth-tv-sub {
+  font-size: clamp(6px, 0.8vw, 9.5px);
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+.ch1-constellation-dome {
+  position: absolute;
+  left: 50%;
+  top: 7%;
+  transform: translateX(-50%);
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse, rgba(56, 189, 248, 0.32), rgba(167, 139, 250, 0.12) 60%, transparent 100%);
+  color: #e0f2fe;
+  font-size: clamp(12px, 1.8vw, 20px);
+  letter-spacing: 6px;
+  text-shadow: 0 0 12px #38bdf8, 0 0 20px #a78bfa;
+  animation: gentleFloat 2.8s ease-in-out infinite;
+}
+
+/* Kitchen: Ordinary Faucet Water Stream */
+.ch1-faucet-stream {
+  position: absolute;
+  width: 5px;
+  height: 7%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(224, 242, 254, 0.92), rgba(56, 189, 248, 0.75), rgba(186, 230, 253, 0.3));
+  box-shadow: 0 0 10px rgba(125, 211, 252, 0.85);
+  animation: faucetFlow 0.35s linear infinite;
+}
+
+@keyframes faucetFlow {
+  0% { opacity: 0.75; transform: translateX(-50%) scaleY(0.96); }
+  50% { opacity: 1; transform: translateX(-50%) scaleY(1.04); }
+  100% { opacity: 0.75; transform: translateX(-50%) scaleY(0.96); }
+}
+
+/* Dining Room: Plates, Self-Cleaning Lid & Large Red Button */
+.ch1-dining-stage {
+  position: absolute;
+  left: 55%;
+  top: 63.5%;
+  width: 24%;
+  height: 22%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ch1-dining-plates {
+  display: flex;
+  gap: 8%;
+  font-size: clamp(12px, 2vw, 24px);
+  transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.65s ease;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+}
+
+.ch1-dining-stage.is-eaten .ch1-dining-plates {
+  transform: translateY(38px) scale(0.35);
+  opacity: 0;
+}
+
+.ch1-dining-lid {
+  position: absolute;
+  top: 22%;
+  width: 82%;
+  height: 16%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #6b3e1d, #9a5d2e, #6b3e1d);
+  border: 1.5px solid #d4a74f;
+  opacity: 0;
+  transform: scaleX(0.1);
+  transition: transform 0.7s ease 0.2s, opacity 0.4s ease 0.2s;
+}
+
+.ch1-dining-stage.is-eaten .ch1-dining-lid {
+  opacity: 0.92;
+  transform: scaleX(1);
+}
+
+.ch1-red-btn-visual {
+  width: clamp(18px, 2.6vw, 30px);
+  height: clamp(18px, 2.6vw, 30px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #ff7b7b, #dc2626 62%, #7f1d1d 100%);
+  border: 2.5px solid #f5d380;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.85), 0 4px 10px rgba(0, 0, 0, 0.65);
+  animation: pulseGlow 1.8s ease-in-out infinite;
+}
+
+.ch1-red-btn-visual.is-pressed {
+  animation: none;
+  filter: brightness(0.75);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.45);
+}
+
+/* Upstairs Hallway: Switch Plates & Vintage Wooden Ceiling Ladder */
+.ch1-upstairs-banner {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(245, 158, 11, 0.6);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.ch1-switch-plate {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(22px, 2.8vw, 34px);
+  height: clamp(32px, 4.4vw, 48px);
+  border-radius: 5px;
+  background: linear-gradient(180deg, #e7c270, #a87b2d);
+  border: 1.5px solid #3f2812;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 10px rgba(245, 158, 11, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2b1a0c;
+  font-weight: 900;
+  font-size: clamp(10px, 1.3vw, 15px);
+}
+
+.ch1-switch-plate.is-unlabeled {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 16px rgba(251, 191, 36, 0.75);
+}
+
+.ch1-ceiling-ladder {
+  position: absolute;
+  left: 56%;
+  top: 12%;
+  width: 14%;
+  height: 54%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: ladderDrop 0.45s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+}
+
+@keyframes ladderDrop {
+  0% { transform: translate(-50%, -100%) rotate(-8deg); opacity: 0; }
+  75% { transform: translate(-50%, 4%) rotate(2deg); opacity: 1; }
+  100% { transform: translate(-50%, 0%) rotate(0deg); opacity: 1; }
+}
+
+.ch1-hatch-frame {
+  width: 115%;
+  height: 12px;
+  background: #2b180b;
+  border: 2px solid #9a6835;
+  border-radius: 4px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.75);
+}
+
+.ch1-ladder-rails {
+  width: 78%;
+  flex: 1;
+  border-left: 6px solid #8a5628;
+  border-right: 6px solid #8a5628;
+  background: rgba(15, 10, 6, 0.18);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 6px 0;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
+}
+
+.ch1-ladder-rung {
+  height: 6px;
+  width: 100%;
+  background: linear-gradient(180deg, #b87c42, #78481f);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+}
+
+/* Required vs Optional Hotspot Subtle Visual Cue */
+.hotspot-btn.is-ch1-required {
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.28);
+}
+
+.hotspot-btn.is-ch1-optional {
+  border: 1px dashed rgba(125, 211, 252, 0.35);
+}
+
 
 
 

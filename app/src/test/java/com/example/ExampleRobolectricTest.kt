@@ -8,10 +8,12 @@ import com.example.data.FaradayWorldData
 import com.example.data.SharedPrefsExpressHighScoreStore
 import com.example.data.SharedPrefsGameProgressStore
 import com.example.model.ActiveOverlay
+import com.example.model.ChapterOneStage
 import com.example.model.ChoiceId
 import com.example.model.ExpressDish
 import com.example.model.ExpressRegion
 import com.example.model.ExpressSpeed
+import com.example.model.GameMode
 import com.example.model.GeneralGroceryAisle
 import com.example.model.GravyTrainDishId
 import com.example.model.ItemId
@@ -52,8 +54,10 @@ class ExampleRobolectricTest {
     @Test
     fun `full eight-scene prologue and Fuzz That Changed It All playthrough reaches finale`() {
         val vm = FaradayGameViewModel()
-        vm.startNewAdventure()
+        vm.startFreeExploration()
+        vm.travelToRoom(RoomId.EXTERIOR, startAtExterior = false)
         assertEquals(ScreenMode.PLAYING, vm.uiState.value.screenMode)
+        assertEquals(GameMode.FREE_EXPLORE, vm.uiState.value.gameMode)
         assertEquals(RoomId.EXTERIOR, vm.uiState.value.currentRoomId)
 
         // Scene 1: Exterior -> Front Porch
@@ -450,7 +454,7 @@ class ExampleRobolectricTest {
         vm.enterBuildingInterior()
 
         val gravyRoom = FaradayStoryData.roomFor(RoomId.GRAVY_TRAIN)
-        val trackIds = listOf("track_mexico", "track_italia", "track_irish_pub", "track_paris", "track_china")
+        val trackIds = listOf("track_mexico", "track_italia", "track_ireland", "track_china")
         trackIds.forEach { trackId ->
             val spot = gravyRoom.hotspots.firstOrNull { it.id == trackId }
             assertNotNull("Expected clickable track hotspot $trackId", spot)
@@ -497,7 +501,7 @@ class ExampleRobolectricTest {
 
         // Loading 3 empty plates onto outbound return flatcars increments Empty Plates Returned to 3/3
         val outboundCars = vm.uiState.value.whistleStopExpress.cars.filter { it.isOutboundFlatcar }
-        assertEquals(5, outboundCars.size)
+        assertEquals(4, outboundCars.size)
         val energyBefore = vm.uiState.value.quarkEnergy
         assertFalse(vm.uiState.value.dessertWorldClueUnlocked)
 
@@ -641,9 +645,12 @@ class ExampleRobolectricTest {
     }
 
     @Test
-    fun `Whistle-Stop World Kitchen includes expanded 7-dish Mexican menu and 6-dish Irish Pub booth`() {
-        assertTrue(ExpressRegion.IRISH_PUB in ExpressRegion.entries)
-        assertEquals(5, ExpressRegion.entries.size)
+    fun `Whistle-Stop World Kitchen has 4 counters (Mexico, Italia, Ireland, China), aligns all Irish dishes to Ireland, and removes Paris`() {
+        assertEquals(
+            listOf(ExpressRegion.MEXICO, ExpressRegion.ITALIA, ExpressRegion.IRELAND, ExpressRegion.CHINA),
+            ExpressRegion.entries
+        )
+        assertFalse(ExpressRegion.entries.any { it.name.contains("PARIS", ignoreCase = true) || it.label.contains("Paris", ignoreCase = true) })
 
         val mexicanDishes = ExpressDish.entries.filter { it.region == ExpressRegion.MEXICO }.toSet()
         assertEquals(
@@ -659,7 +666,7 @@ class ExampleRobolectricTest {
             mexicanDishes
         )
 
-        val irishDishes = ExpressDish.entries.filter { it.region == ExpressRegion.IRISH_PUB }.toSet()
+        val irishDishes = ExpressDish.entries.filter { it.region == ExpressRegion.IRELAND }.toSet()
         assertEquals(
             setOf(
                 ExpressDish.SHEPHERDS_PIE,
@@ -674,12 +681,12 @@ class ExampleRobolectricTest {
 
         // Verify orders across multiple cycles always spawn 100% of their required target dishes on active cars
         for (cycle in 0..10) {
-            val orderNum = (cycle % 6) + 1
+            val orderNum = (cycle % 7) + 1
             val targets = WhistleStopExpressState.generateOrderDishes(orderNumber = orderNum, seed = cycle)
             val cars = WhistleStopExpressState.carsForOrder(targets, seed = cycle)
             val spawned = cars.filter { !it.isOutboundFlatcar }.mapNotNull { it.dish }.toSet()
             assertTrue("Cycle $cycle order $orderNum must be 100% solvable", targets.all { it in spawned })
-            assertEquals(5, cars.count { it.isOutboundFlatcar })
+            assertEquals(4, cars.count { it.isOutboundFlatcar })
         }
     }
 
@@ -751,5 +758,174 @@ class ExampleRobolectricTest {
         assertTrue(vm2.uiState.value.solvedPuzzles.isEmpty())
         assertEquals(60, vm2.uiState.value.quarkEnergy)
         assertEquals(1, vm2.uiState.value.whistleStopExpress.highScore)
+    }
+
+    @Test
+    fun `Chapter 1 Story Mode follows 7-stage narrative, verbatim quotes, Lab Notebook, Organized Manual, zero Fluff spoilers, and saves across sessions`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences(SharedPrefsGameProgressStore.PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().clear().commit()
+        val progressStore = SharedPrefsGameProgressStore(context)
+
+        val vm = FaradayGameViewModel()
+        vm.attachProgressStore(progressStore)
+        vm.startNewAdventure()
+
+        assertEquals(GameMode.STORY, vm.uiState.value.gameMode)
+        assertEquals(ChapterOneStage.ARRIVAL, vm.uiState.value.chapterOneState.stage)
+        assertFalse(vm.uiState.value.fluffRescued)
+
+        // Hints in Chapter 1 never mention Fluff or Fuzz prematurely
+        vm.checkFluffForHint()
+        val hintOverlay = vm.uiState.value.activeOverlay as ActiveOverlay.FluffHintModal
+        assertEquals("Chapter 1 Tip", hintOverlay.fluffMood)
+        assertFalse(hintOverlay.hint.contains("Fluff", ignoreCase = true))
+        assertFalse(hintOverlay.hint.contains("Fuzz", ignoreCase = true))
+        vm.dismissOverlay()
+
+        // Stage 1: Arrival — admire driveway, meet realtor, advance to porch & mudroom
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_driveway" })
+        assertTrue(vm.uiState.value.chapterOneState.admiredHouse)
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_realtor" })
+        val realtorSeq = vm.uiState.value.activeOverlay as ActiveOverlay.DialogueSequenceModal
+        assertTrue(realtorSeq.beats.any { it.text.contains("full of buttons, levers, and switches") })
+        assertTrue(realtorSeq.beats.any { it.text.contains("test every single switch and button") })
+        vm.runDialogueCta("GOTO_PORCH")
+        assertEquals(RoomId.PORCH, vm.uiState.value.currentRoomId)
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_porch_enter" })
+        assertEquals(RoomId.MUDROOM, vm.uiState.value.currentRoomId)
+        assertEquals(ChapterOneStage.MUDROOM, vm.uiState.value.chapterOneState.stage)
+        vm.dismissOverlay()
+
+        // Stage 2: Mudless Mudroom — early press does NOT punish already-stowed items in Story Mode
+        val mudroom = FaradayStoryData.roomFor(RoomId.MUDROOM)
+        vm.onHotspotTapped(mudroom.hotspots.first { it.id == "mudroom_item_fallen_parka" })
+        vm.dropMudroomItemOnZone(MudroomItemId.FALLEN_PARKA, MudroomDropZone.COAT_HOOKS)
+        vm.onHotspotTapped(mudroom.hotspots.first { it.id == "mudroom_system_button" })
+        assertTrue(MudroomItemId.FALLEN_PARKA in vm.uiState.value.mudroomState.placedItems)
+        vm.dismissOverlay()
+
+        // Stow remaining 5 items and activate floor wash -> unlocks Living Room with verbatim 3-beat dialogue
+        MudroomItemId.entries.forEach { item ->
+            if (item !in vm.uiState.value.mudroomState.collectedItems) {
+                vm.onHotspotTapped(mudroom.hotspots.first { it.id == "mudroom_item_${item.name.lowercase()}" })
+            }
+            if (item !in vm.uiState.value.mudroomState.placedItems) {
+                vm.dropMudroomItemOnZone(item, item.targetZone)
+            }
+        }
+        vm.onHotspotTapped(mudroom.hotspots.first { it.id == "mudroom_system_button" })
+        assertTrue(vm.uiState.value.mudroomState.systemActivated)
+        assertEquals(ChapterOneStage.LIVING_ROOM, vm.uiState.value.chapterOneState.stage)
+        val mudSeq = vm.uiState.value.activeOverlay as ActiveOverlay.DialogueSequenceModal
+        assertTrue(mudSeq.beats.any { it.text.contains("mudless mudroom") })
+        assertTrue(mudSeq.beats.any { it.text.contains("For science?") })
+        assertTrue(mudSeq.beats.any { it.text.contains("For science.") })
+        vm.runDialogueCta("ENTER_LIVING_ROOM")
+        assertEquals(RoomId.SMART_HOUSE, vm.uiState.value.currentRoomId)
+        assertEquals(SmartHouseView.LIVING_HEARTH, vm.uiState.value.smartHouseState.activeView)
+
+        // Stage 3: Living Room — Kitchen locked before Stealth TV; find Lab Notebook, fireplace + lights flicker, couch Stealth TV, optional contraption
+        vm.selectSmartHouseView(SmartHouseView.KITCHEN_PANTRY)
+        assertEquals(SmartHouseView.LIVING_HEARTH, vm.uiState.value.smartHouseState.activeView)
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_living_windows" })
+        assertTrue((vm.uiState.value.activeOverlay as ActiveOverlay.DialogueSequenceModal).beats.any { it.text.contains("Christmas tree") })
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_lab_notebook" })
+        assertTrue(vm.uiState.value.chapterOneState.notebookFound)
+        assertTrue(ItemId.SMART_HOUSE_MANUAL in vm.uiState.value.inventory)
+        vm.selectOrInspectInventoryItem(ItemId.SMART_HOUSE_MANUAL)
+        assertEquals(ActiveOverlay.LabNotebookModal, vm.uiState.value.activeOverlay)
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_fireplace_btn" })
+        vm.dismissOverlay()
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_overhead_lights" })
+        assertTrue(vm.uiState.value.chapterOneState.flickerWitnessed)
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_opt_telescope" })
+        assertTrue(vm.uiState.value.chapterOneState.telescopeUsed)
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_couch" })
+        vm.runDialogueCta("PRESS_STEALTH_TV")
+        assertTrue(vm.uiState.value.chapterOneState.stealthTvDown)
+        assertEquals(ChapterOneStage.KITCHEN, vm.uiState.value.chapterOneState.stage)
+        assertTrue((vm.uiState.value.activeOverlay as ActiveOverlay.DialogueSequenceModal).beats.any { it.text.contains("stealth TV") })
+        vm.runDialogueCta("GOTO_KITCHEN")
+        assertEquals(SmartHouseView.KITCHEN_PANTRY, vm.uiState.value.smartHouseState.activeView)
+
+        // Stage 4 & 5: Kitchen (optional faucet never blocks!) + Endless Pantry rotation + Bay 3 Brass Key
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_kitchen_faucet" })
+        assertTrue((vm.uiState.value.activeOverlay as ActiveOverlay.DialogueSequenceModal).beats.any { it.text.contains("disappointing") })
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_upper_cabinets" })
+        assertTrue((vm.uiState.value.activeOverlay as ActiveOverlay.DialogueSequenceModal).beats.any { it.text.contains("gravity settings") })
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_pantry_door" })
+        assertEquals(ActiveOverlay.EndlessPantryModal, vm.uiState.value.activeOverlay)
+        vm.handlePantryAction("ROTATE") // Bay 1 -> Bay 2 (unlocks Dining Room)
+        assertEquals(ChapterOneStage.DINING_ROOM, vm.uiState.value.chapterOneState.stage)
+        assertTrue((vm.uiState.value.activeOverlay as ActiveOverlay.DialogueSequenceModal).beats.any { it.text.contains("blueprints for this place") })
+        vm.handlePantryAction("ROTATE") // Bay 2 -> Bay 3 (Brass Key)
+        vm.handlePantryAction("TAKE_KEY")
+        assertTrue(ItemId.BRASS_OVERRIDE_KEY in vm.uiState.value.inventory)
+        vm.handlePantryAction("GOTO_DINING")
+        assertEquals(SmartHouseView.GREAT_ROOM, vm.uiState.value.smartHouseState.activeView)
+
+        // Stage 6: Dining Room — Large Red Button vanishes dishes, retrieve dishes unlocks Upstairs Hallway
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_dining_red_button" })
+        assertTrue(vm.uiState.value.chapterOneState.tableVanished)
+        val dineSeq = vm.uiState.value.activeOverlay as ActiveOverlay.DialogueSequenceModal
+        assertTrue(dineSeq.beats.any { it.text.contains("Did the house just eat dinner?") })
+        assertTrue(dineSeq.beats.any { it.text.contains("filed it away") })
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_dining_table" })
+        assertEquals(ActiveOverlay.PuzzleModal(PuzzleType.SMART_HOUSE_PANEL), vm.uiState.value.activeOverlay)
+        listOf(0, 1, 2, 3).forEach { vm.tapSmartHouseControl(it) }
+        assertTrue(vm.uiState.value.chapterOneState.dishesRetrieved)
+        assertEquals(ChapterOneStage.UPSTAIRS_HALLWAY, vm.uiState.value.chapterOneState.stage)
+        vm.runDialogueCta("GOTO_UPSTAIRS")
+        assertEquals(SmartHouseView.UPSTAIRS_HALLWAY, vm.uiState.value.smartHouseState.activeView)
+        vm.dismissOverlay()
+
+        // Stage 7: Upstairs Hallway — Ceiling ladder accident ONCE, grab tissues, apply tissues -> Clinic unlocked & Chapter 1 Complete!
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_upstairs_light" })
+        assertTrue(vm.uiState.value.chapterOneState.ladderAccidentTriggered)
+        assertTrue((vm.uiState.value.activeOverlay as ActiveOverlay.DialogueSequenceModal).beats.any { it.text.contains("The house... it hit me.") })
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_lyra_tissues" })
+        assertTrue(vm.uiState.value.chapterOneState.tissuesFound)
+        vm.dismissOverlay()
+
+        vm.onHotspotTapped(vm.uiState.value.activeSceneHotspots.first { it.id == "ch1_apply_tissues" })
+        val endSeq = vm.uiState.value.activeOverlay as ActiveOverlay.DialogueSequenceModal
+        assertTrue(endSeq.beats.any { it.text.contains("fought a bear") })
+        assertTrue(endSeq.beats.any { it.text.contains("practically a bear in Faraday Falls") })
+        assertTrue(endSeq.beats.any { it.text.contains("officially on timeout") })
+        assertTrue(vm.uiState.value.chapterOneState.clinicUnlocked)
+        assertTrue(vm.uiState.value.chapterOneState.chapterCompleted)
+        assertEquals(ChapterOneStage.COMPLETE, vm.uiState.value.chapterOneState.stage)
+        assertTrue(vm.uiState.value.chapterOneState.organizedManual.size >= 8)
+        assertFalse(vm.uiState.value.fluffRescued)
+
+        // Persistence round-trip restores full Chapter 1 state & Organized Manual
+        val restoredVm = FaradayGameViewModel()
+        restoredVm.attachProgressStore(SharedPrefsGameProgressStore(context))
+        assertEquals(GameMode.STORY, restoredVm.uiState.value.gameMode)
+        assertEquals(ChapterOneStage.COMPLETE, restoredVm.uiState.value.chapterOneState.stage)
+        assertTrue(restoredVm.uiState.value.chapterOneState.clinicUnlocked)
+        assertEquals(vm.uiState.value.chapterOneState.organizedManual.size, restoredVm.uiState.value.chapterOneState.organizedManual.size)
     }
 }

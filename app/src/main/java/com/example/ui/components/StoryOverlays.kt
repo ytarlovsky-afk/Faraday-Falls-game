@@ -47,7 +47,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,9 +66,11 @@ import com.example.R
 import com.example.data.FaradayStoryData
 import com.example.model.ActiveOverlay
 import com.example.model.ChoiceId
+import com.example.model.GameMode
 import com.example.model.GameUiState
 import com.example.model.InventoryItem
 import com.example.model.ItemId
+import com.example.model.ManualEntryCategory
 import com.example.model.RoomId
 import com.example.model.StoryChoiceEvent
 import com.example.model.StoryChoiceOption
@@ -445,6 +450,7 @@ fun FluffHintDialog(
     isSmartHouseIntro: Boolean = false,
     onDismiss: () -> Unit
 ) {
+    val hideFluffSpoiler = isSmartHouseIntro || (fluffMood == "Chapter 1 Tip" && !fluffRescued)
     DominiBlendedDialogHost(
         onDismiss = onDismiss,
         cardTestTag = "fluff_hint_dialog",
@@ -469,7 +475,7 @@ fun FluffHintDialog(
                         .border(1.2.dp, DominiGlassPalette.GoldFiligree, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (isSmartHouseIntro) {
+                    if (hideFluffSpoiler) {
                         Icon(
                             imageVector = Icons.Rounded.AutoAwesome,
                             contentDescription = "Story Hint",
@@ -489,7 +495,7 @@ fun FluffHintDialog(
                         color = DominiGlassPalette.GlassChip
                     ) {
                         Text(
-                            text = if (isSmartHouseIntro) "Smart-House Tip" else "Mood: $fluffMood",
+                            text = if (hideFluffSpoiler) "Chapter 1 Tip" else "Mood: $fluffMood",
                             style = MaterialTheme.typography.labelSmall,
                             color = DominiGlassPalette.GoldTitle,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
@@ -498,7 +504,7 @@ fun FluffHintDialog(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = when {
-                            isSmartHouseIntro -> "Finn's Field Hint"
+                            hideFluffSpoiler -> "House Exploration Tip"
                             fluffRescued -> stringResource(R.string.fluff_hint_title)
                             else -> "A Shivering Sparkle Outside!"
                         },
@@ -528,7 +534,7 @@ fun FluffHintDialog(
             ) {
                 Text(
                     text = when {
-                        isSmartHouseIntro -> "Show Me on Scene!"
+                        hideFluffSpoiler -> "Show Me on Scene!"
                         fluffRescued -> "Good Buddy, Fluff!"
                         else -> "Let's Look!"
                     },
@@ -623,6 +629,7 @@ fun ItemInspectDialog(
 fun VillageMapDialog(
     state: GameUiState,
     onOpenWorld: () -> Unit = {},
+    onResumeStory: () -> Unit = {},
     onTravelToRoom: (RoomId) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -663,6 +670,60 @@ fun VillageMapDialog(
                         contentDescription = stringResource(R.string.cd_close),
                         tint = DominiGlassPalette.MistSubtext
                     )
+                }
+            }
+
+            if (state.gameMode == GameMode.FREE_EXPLORE) {
+                Button(
+                    onClick = onResumeStory,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("map_resume_story_button"),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFB45309),
+                        contentColor = Color.White
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.size(8.dp))
+                    Text(
+                        text = "Resume Chapter 1 Story Mode",
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+
+            if (state.chapterOneState.clinicUnlocked) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color(0xFF14532D).copy(alpha = 0.65f),
+                    border = BorderStroke(1.2.dp, Color(0xFF6EE7B7)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            text = "NEXT STORY DESTINATION UNLOCKED",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFF6EE7B7),
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            text = "Dr. Arthur's Local Clinic",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = DominiGlassPalette.IvoryBody
+                        )
+                        Text(
+                            text = "Marked on the Faraday Falls Valley Map — Chapter 2 continues here!",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = DominiGlassPalette.MistSubtext
+                        )
+                    }
                 }
             }
 
@@ -790,8 +851,11 @@ fun VillageMapDialog(
 @Composable
 fun StoryJournalDialog(
     state: GameUiState,
+    onOpenLabNotebook: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
+    var selectedTab by remember { mutableIntStateOf(if (state.gameMode == GameMode.STORY) 0 else 1) }
+
     DominiBlendedDialogHost(
         onDismiss = onDismiss,
         cardTestTag = "story_journal_dialog",
@@ -812,8 +876,9 @@ fun StoryJournalDialog(
                     tint = DominiGlassPalette.GoldTitle
                 )
                 Text(
-                    text = stringResource(R.string.journal_title),
-                    style = MaterialTheme.typography.titleLarge,
+                    text = "Player Journal & House Manual",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
                     color = DominiGlassPalette.GoldTitle
                 )
             }
@@ -826,37 +891,168 @@ fun StoryJournalDialog(
             }
         }
 
+        // Two-tab selector: Practical House Manual (clean, organized) vs Story Log
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Surface(
+                onClick = { selectedTab = 0 },
+                shape = RoundedCornerShape(12.dp),
+                color = if (selectedTab == 0) DominiGlassPalette.EmeraldButton else DominiGlassPalette.GlassInnerPanel,
+                border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 44.dp)
+                    .testTag("journal_tab_manual")
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                    Text(
+                        text = "House Manual (${state.chapterOneState.organizedManual.size})",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (selectedTab == 0) Color.White else DominiGlassPalette.IvoryBody
+                    )
+                }
+            }
+            Surface(
+                onClick = { selectedTab = 1 },
+                shape = RoundedCornerShape(12.dp),
+                color = if (selectedTab == 1) DominiGlassPalette.EmeraldButton else DominiGlassPalette.GlassInnerPanel,
+                border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 44.dp)
+                    .testTag("journal_tab_story_log")
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                    Text(
+                        text = "Story Log (${state.journal.size})",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (selectedTab == 1) Color.White else DominiGlassPalette.IvoryBody
+                    )
+                }
+            }
+        }
+
+        if (state.chapterOneState.notebookFound) {
+            OutlinedButton(
+                onClick = onOpenLabNotebook,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 44.dp)
+                    .testTag("journal_compare_notebook_button"),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligree),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = DominiGlassPalette.GoldTitle)
+            ) {
+                Text("Compare With Scientist's Chaotic Lab Notebook")
+            }
+        }
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f, fill = false),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items(state.journal.reversed()) { entry ->
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (entry.isChoice) DominiGlassPalette.GlassChoiceSecondary
-                    else DominiGlassPalette.GlassInnerPanel,
-                    border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(
-                            text = entry.roomTitle,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = DominiGlassPalette.GoldTitle
-                        )
-                        Text(
-                            text = entry.title,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = DominiGlassPalette.IvoryBody
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = entry.body,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = DominiGlassPalette.MistSubtext
-                        )
+            if (selectedTab == 0) {
+                val entries = state.chapterOneState.organizedManual
+                if (entries.isEmpty()) {
+                    item {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = DominiGlassPalette.GlassInnerPanel,
+                            border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "As you test buttons, switches, and household contraptions, your clean, practical house instructions will be organized here — completely separate from the previous owner's chaotic Lab Notebook!",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = DominiGlassPalette.MistSubtext,
+                                modifier = Modifier.padding(14.dp)
+                            )
+                        }
+                    }
+                } else {
+                    items(entries) { entry ->
+                        val badgeColor = when (entry.category) {
+                            ManualEntryCategory.PRACTICAL -> Color(0xFF34D399)
+                            ManualEntryCategory.OPTIONAL -> Color(0xFF7DD3FC)
+                            ManualEntryCategory.WARNING -> Color(0xFFF87171)
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = DominiGlassPalette.GlassInnerPanel,
+                            border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.55f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = entry.room.uppercase(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = DominiGlassPalette.GoldTitle
+                                    )
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = badgeColor.copy(alpha = 0.18f)
+                                    ) {
+                                        Text(
+                                            text = entry.category.label,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = badgeColor,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = entry.controlName,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = DominiGlassPalette.IvoryBody
+                                )
+                                Text(
+                                    text = entry.instruction,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = DominiGlassPalette.MistSubtext
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                items(state.journal.reversed()) { entry ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (entry.isChoice) DominiGlassPalette.GlassChoiceSecondary
+                        else DominiGlassPalette.GlassInnerPanel,
+                        border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text(
+                                text = entry.roomTitle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = DominiGlassPalette.GoldTitle
+                            )
+                            Text(
+                                text = entry.title,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = DominiGlassPalette.IvoryBody
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = entry.body,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = DominiGlassPalette.MistSubtext
+                            )
+                        }
                     }
                 }
             }

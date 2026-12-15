@@ -80,7 +80,7 @@ enum class SceneEffectProfile(val assetId: String) {
                 RoomId.SMART_HOUSE -> when (smartHouseView) {
                     SmartHouseView.KITCHEN_PANTRY -> STERLING_KITCHEN
                     SmartHouseView.LIVING_HEARTH -> STERLING_LIVING_ROOM
-                    SmartHouseView.GREAT_ROOM -> null
+                    SmartHouseView.GREAT_ROOM, SmartHouseView.UPSTAIRS_HALLWAY -> null
                 }
                 RoomId.MUDROOM -> STERLING_MUDROOM
                 RoomId.KIDS_WING -> when (kidsWingSubRoom) {

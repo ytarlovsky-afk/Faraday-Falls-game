@@ -18,7 +18,7 @@ import com.example.model.ExpressDish
 
 /**
  * Renders a crisp, visually distinct hand-crafted mini illustration for every Whistle-Stop Express
- * dish—covering the expanded 7-dish Mexican menu, 6-dish Irish Pub menu, and Italia/Paris/China classics.
+ * dish—covering the expanded 7-dish México menu, 6-dish Ireland menu, and Italia/China classics.
  */
 @Composable
 fun ExpressDishIcon(
@@ -174,7 +174,7 @@ private fun DrawScope.drawExpressDishArtwork(dish: ExpressDish) {
             drawOval(Color(0xFF2B1611), Offset(w * 0.59f, h * 0.54f), Size(w * 0.28f, h * 0.12f))
         }
 
-        // --- IRISH PUB (6 visually distinct dishes) ---
+        // --- IRELAND (6 visually distinct dishes) ---
         ExpressDish.SHEPHERDS_PIE -> {
             // Deep cast-iron baking dish + golden browned piped potato crust + herb garnish
             drawRoundRect(Color(0xFF37474F), Offset(w * 0.10f, h * 0.44f), Size(w * 0.80f, h * 0.40f), CornerRadius(h * 0.14f, h * 0.14f))
@@ -269,18 +269,6 @@ private fun DrawScope.drawExpressDishArtwork(dish: ExpressDish) {
             drawCircle(Color(0xFFE53935), w * 0.12f, Offset(w * 0.38f, h * 0.48f))
             drawCircle(Color(0xFFEF5350), w * 0.12f, Offset(w * 0.58f, h * 0.46f))
             drawCircle(Color(0xFF2E7D32), w * 0.08f, Offset(w * 0.50f, h * 0.38f))
-        }
-
-        // --- PARIS (2 classics) ---
-        ExpressDish.CROISSANTS -> {
-            drawArc(Color(0xFFE5A443), 185f, 170f, false, Offset(w * 0.16f, h * 0.28f), Size(w * 0.68f, h * 0.62f), style = Stroke(w * 0.22f, cap = StrokeCap.Round))
-            drawArc(Color(0xFFF6C873), 205f, 130f, false, Offset(w * 0.22f, h * 0.32f), Size(w * 0.56f, h * 0.50f), style = Stroke(w * 0.10f, cap = StrokeCap.Round))
-        }
-
-        ExpressDish.MACARONS -> {
-            drawOval(Color(0xFFF48FB1), Offset(w * 0.16f, h * 0.24f), Size(w * 0.68f, h * 0.28f))
-            drawRoundRect(Color(0xFFFFF8E1), Offset(w * 0.18f, h * 0.46f), Size(w * 0.64f, h * 0.12f), CornerRadius(4f, 4f))
-            drawOval(Color(0xFFEC407A), Offset(w * 0.16f, h * 0.54f), Size(w * 0.68f, h * 0.26f))
         }
 
         // --- CHINA (2 classics) ---

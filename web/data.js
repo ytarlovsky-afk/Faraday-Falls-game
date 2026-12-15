@@ -11,7 +11,7 @@
       shortName: 'House Manual',
       emoji: '📜',
       description:
-        "Handed over by the nervous realtor like an unexploded firework! Crammed with erratic arrows and the safe reset sequence for the dining table.",
+        "A tattered working lab notebook found on the living room coffee table—crammed with erratic equations, doodles, crossed-out math, arrows, and buried household clues.",
       clueText:
         'Benevolent Overlord Safe Reset:\n1. Mudroom Wash\n2. Instant Hearth\n3. Stealth TV\n4. Rotating Pantry\n(Never flip the unlabeled brass switch!)',
     },
@@ -58,7 +58,7 @@
       shortName: 'Route Clue',
       emoji: '🎵',
       description:
-        "A flour-dusted route card tucked by the Paris diorama showing the exact 4-bell dispatch order so Walt's trains never collide!",
+        "A flour-dusted route card tucked by the Ireland castle diorama showing the exact 4-bell dispatch order so Walt's trains never collide!",
       clueText:
         'Gravy Train 4-Chime Sequence:\n1st: Tuscan Red\n2nd: Dessert Gold\n3rd: Irish Pine\n4th: Frost Blue',
     },
@@ -159,12 +159,12 @@
   ];
 
   const GROCERY_AISLES = [
-    { id: 'CEREAL', label: 'Cereal', summary: 'Honey-oat loops, starry cornflakes, and alpine granola spin into reach!' },
-    { id: 'DRY_GOODS', label: 'Dry Goods', summary: 'Mason jars of wild rice, lentils, rolled oats, and winter beans glide forward!' },
-    { id: 'BAKING', label: 'Baking', summary: 'Pastry flour, cinnamon tins, maple sugar, and cocoa rotate into the archway!' },
-    { id: 'CANNED', label: 'Canned', summary: 'Heirloom tomato jars, spiced pears, and alpine broth tins lock into place!' },
-    { id: 'SNACKS', label: 'Snacks', summary: 'Peppermint bark, spiced winter crackers, and honey-roasted nuts roll around!' },
-    { id: 'HOUSEHOLD', label: 'Household', summary: 'Beeswax tapers, brass polish, wool soaps, and lantern wicks slide right up!' },
+    { id: 'CEREAL', label: 'Cereal', image: imgPath('img_mercantile_cereal.jpg') + '?v=20261214k', summary: 'Corn Flakes, Honey O’s, Cheerios, and alpine granola spin into reach!' },
+    { id: 'DRY_GOODS', label: 'Dry Goods', image: imgPath('img_mercantile_dry_goods.jpg') + '?v=20261214k', summary: 'Glass apothecary jars of rice, beans, lentils, pasta, and maple syrup glide forward!' },
+    { id: 'BAKING', label: 'Baking', image: imgPath('img_mercantile_baking.jpg') + '?v=20261214k', summary: 'All-purpose flour, cocoa, chocolate chips, sprinkles, and vanilla extract rotate into view!' },
+    { id: 'CANNED', label: 'Canned', image: imgPath('img_mercantile_canned.jpg') + '?v=20261214k', summary: 'Heirloom tomatoes, spiced pears, soup tins, and savory broths lock into place!' },
+    { id: 'SNACKS', label: 'Snacks', image: imgPath('img_mercantile_snacks.jpg') + '?v=20261214k', summary: 'Pretzels, popcorn, roasted nuts, granola bars, and shortbread cookies roll around!' },
+    { id: 'HOUSEHOLD', label: 'Household', image: imgPath('img_mercantile_household.jpg') + '?v=20261214k', summary: 'Paper towels, fragrant soaps, beeswax candles, cleaners, and scrub brushes slide right up!' },
   ];
 
   const CHOICES = {
@@ -267,14 +267,14 @@
       image: imgPath('img_scene_01_house_exterior.jpg'), aspect: 1448 / 1086, effectId: 'OUTDOOR_SNOW',
       introStory: 'Your car rolls onto the steaming heated driveway! Light-blue siding, twin turrets, and a snowy waterfall welcome the Sterlings to Faraday Falls. Tap the front porch to step closer!',
       nextRoomId: 'PORCH', exitLabel: 'Step onto Front Porch',
-      hotspots: [{ id: 'exterior_front_porch', label: 'Front Porch & Door', x: 0.44, y: 0.60, w: 0.22, h: 0.26, kind: 'TRANSITION', target: 'PORCH' }],
+      hotspots: [{ id: 'exterior_front_porch', label: 'Front Porch & Door', x: 0.44, y: 0.58, w: 0.26, h: 0.30, kind: 'TRANSITION', target: 'PORCH' }],
     },
     PORCH: {
       id: 'PORCH', title: 'Front Porch', subtitle: 'Open Doorway to The Benevolent Overlord',
       image: imgPath('img_scene_02_porch_open_door.jpg'), aspect: 16 / 9, effectId: 'OUTDOOR_SNOW',
       introStory: 'Warm string lights glow overhead and the stained-glass front door stands invitingly open into the mudless mudroom. Tap the open doorway to step inside!',
       nextRoomId: 'MUDROOM', exitLabel: 'Enter the Mudroom',
-      hotspots: [{ id: 'porch_open_doorway', label: 'Open Doorway Inside', x: 0.55, y: 0.49, w: 0.22, h: 0.58, kind: 'TRANSITION', target: 'MUDROOM' }],
+      hotspots: [{ id: 'porch_open_doorway', label: 'Open Doorway Inside', x: 0.55, y: 0.49, w: 0.26, h: 0.58, kind: 'TRANSITION', target: 'MUDROOM' }],
     },
     MUDROOM: {
       id: 'MUDROOM', title: 'The Mudless Mudroom', subtitle: 'Pick Up & Sort All 6 Winter Items!',
@@ -286,16 +286,17 @@
         { id: 'mudroom_zone_hooks', label: 'Brass Coat Hooks', x: 0.50, y: 0.46, w: 0.44, h: 0.24, kind: 'MUDROOM_DROP', zone: 'COAT_HOOKS' },
         { id: 'mudroom_zone_floor', label: 'Tiled Floor Sensors', x: 0.52, y: 0.87, w: 0.42, h: 0.18, kind: 'MUDROOM_DROP', zone: 'FLOOR_TILES' },
         { id: 'mudroom_system_button', label: 'SYSTEM START Panel', x: 0.10, y: 0.44, w: 0.13, h: 0.22, kind: 'MUDROOM_SYSTEM' },
-        { id: 'mudroom_interior_door', label: 'Door to Living Room', x: 0.93, y: 0.55, w: 0.14, h: 0.68, kind: 'MUDROOM_EXIT' },
+        { id: 'mudroom_interior_door', label: 'Door to Living Room', x: 0.91, y: 0.54, w: 0.18, h: 0.68, kind: 'MUDROOM_EXIT' },
       ],
     },
     SMART_HOUSE: {
       id: 'SMART_HOUSE', title: 'Sterling Smart House', subtitle: 'Great Room, Kitchen Pantry & Stone Hearth',
       image: imgPath('img_room_smart_house_great_room.jpg'), aspect: 1672 / 941,
       subViews: {
-        GREAT_ROOM: { label: 'Great Room', image: imgPath('img_room_smart_house_great_room.jpg'), effectId: 'NONE' },
+        GREAT_ROOM: { label: 'Dining & Great Room', image: imgPath('img_room_smart_house_great_room.jpg'), effectId: 'NONE' },
         KITCHEN_PANTRY: { label: 'Kitchen & Pantry', image: imgPath('img_room_smart_house_kitchen_pantry.jpg'), effectId: 'KITCHEN' },
-        LIVING_HEARTH: { label: 'Fireplace Lounge', image: imgPath('img_room_smart_house_living_hearth.jpg'), aspect: 1448 / 1086, effectId: 'LIVING_ROOM' },
+        LIVING_HEARTH: { label: 'Living Room', image: imgPath('img_room_smart_house_living_hearth.jpg'), aspect: 1448 / 1086, effectId: 'LIVING_ROOM' },
+        UPSTAIRS_HALLWAY: { label: 'Upstairs Hallway', image: imgPath('img_room_smart_house_living_hearth.jpg'), aspect: 1448 / 1086, effectId: 'LIVING_ROOM' },
       },
       puzzleType: 'SMART_HOUSE_PANEL',
       introStory: 'Switch views above between Great Room, Kitchen & Pantry, and Fireplace Lounge! Grab the Lab Notebook on the island, open the tall pantry for the Brass Override Key, and calm the dining table!',
@@ -347,7 +348,7 @@
         image: imgPath('img_ext_rising_spoon.jpg'), aspect: 16 / 9,
         introStory: 'Golden light pours through the frosted bakery windows of The Rising Spoon beneath snow-draped Tudor gables! Tap the wooden front door to step inside!',
         hotspots: [
-          { id: 'ext_rising_door', label: 'Enter The Rising Spoon', x: 0.65, y: 0.68, w: 0.18, h: 0.38, kind: 'ENTER_INTERIOR' },
+          { id: 'ext_rising_door', label: 'Enter The Rising Spoon', x: 0.645, y: 0.64, w: 0.22, h: 0.44, kind: 'ENTER_INTERIOR' },
           { id: 'ext_rising_win', label: 'Pastry Display Window', x: 0.40, y: 0.59, w: 0.20, h: 0.28, kind: 'LORE', title: 'Fresh Daily Pastries', story: 'Golden braided loaves, flaky croissants, and frosted holiday buns glow warmly behind the multipaned bakery glass.' },
         ],
       },
@@ -362,29 +363,30 @@
       ],
     },
     GRAVY_TRAIN: {
-      id: 'GRAVY_TRAIN', title: 'Whistle-Stop World Kitchen', subtitle: '5 Cuisine Train Loops (México, Italia, Irish Pub, Paris & China)',
-      image: imgPath('img_room_gravy_train.jpg'), aspect: 1670 / 942, effectId: 'WHISTLE_STOP', puzzleType: 'TRAIN_CHIMES',
+      id: 'GRAVY_TRAIN', title: 'Whistle-Stop World Kitchen', subtitle: '4 Cuisine Train Counters (México, Italia, Ireland & China) + Dessert World',
+      image: `${imgPath('img_room_gravy_train.jpg')}?v=20261214j`, aspect: 1672 / 941, effectId: 'WHISTLE_STOP', puzzleType: 'TRAIN_CHIMES',
       exterior: {
         title: 'Whistle-Stop World Kitchen — Exterior', subtitle: 'Tap the glowing double entrance to step inside',
         image: imgPath('img_ext_whistle_stop.jpg'), aspect: 16 / 9,
         introStory: 'Steam puffs merrily from the brick chimneys and brass locomotive sign of Whistle-Stop World Kitchen! Tap the glowing double doorway to step inside for toy-train dinner!',
         hotspots: [
-          { id: 'ext_ws_door', label: 'Enter Whistle-Stop Kitchen', x: 0.50, y: 0.65, w: 0.16, h: 0.30, kind: 'ENTER_INTERIOR' },
+          { id: 'ext_ws_door', label: 'Enter Whistle-Stop Kitchen', x: 0.50, y: 0.64, w: 0.20, h: 0.36, kind: 'ENTER_INTERIOR' },
           { id: 'ext_ws_sign', label: 'Steaming Locomotive Sign', x: 0.51, y: 0.46, w: 0.24, h: 0.16, kind: 'LORE', title: "Walt & Sylvie's Sign", story: 'Crowned with a miniature steaming locomotive, the carved timber sign puffs real curls of warm steam into the twilight!' },
         ],
       },
-      introStory: "All aboard! Tap any of the 5 miniature train booths (México, Italia, Irish Pub, Paris, or China) to play Whistle-Stop Express with expanded Mexican & Irish Pub dishes—and find Walt's Conductor Key & Sylvie's Route Schedule!",
+      introStory: "All aboard! Tap any of the 4 miniature train counters (México, Italia, Ireland, or China) to play Whistle-Stop Express, browse Dessert World & Drinks Self-Serve, and find Walt's Conductor Key & Sylvie's Route Schedule!",
       nextRoomId: 'SECRET_LAB', exitLabel: 'Explore Secret Rock Lab',
       hotspots: [
-        { id: 'track_mexico', label: 'Play Express (México)', x: 0.16, y: 0.56, w: 0.15, h: 0.18, kind: 'LAUNCH_EXPRESS' },
-        { id: 'track_italia', label: 'Play Express (Italia)', x: 0.36, y: 0.56, w: 0.14, h: 0.18, kind: 'LAUNCH_EXPRESS' },
-        { id: 'track_irish_pub', label: 'Play Express (Irish Pub)', x: 0.50, y: 0.62, w: 0.14, h: 0.20, kind: 'LAUNCH_EXPRESS' },
-        { id: 'track_paris', label: 'Play Express (Paris)', x: 0.64, y: 0.56, w: 0.14, h: 0.18, kind: 'LAUNCH_EXPRESS' },
-        { id: 'track_china', label: 'Play Express (China)', x: 0.84, y: 0.56, w: 0.15, h: 0.18, kind: 'LAUNCH_EXPRESS' },
-        { id: 'train_shelves', label: 'México Brass Locomotive', x: 0.14, y: 0.74, w: 0.18, h: 0.20, kind: 'FIND_ITEM', itemId: 'CONDUCTOR_KEY', title: "Found: Walt's Conductor Key!", story: "Tucked behind the brass steam dome of the México Express locomotive on the left track is Walt Bellwether's gleaming Conductor Key!" },
-        { id: 'train_diorama', label: 'Paris Eiffel Diorama', x: 0.63, y: 0.74, w: 0.18, h: 0.20, kind: 'FIND_ITEM', itemId: 'TRAIN_SCHEDULE', title: "Found: Sylvie's Route Schedule!", story: "Nestled beside the miniature Eiffel Tower is Sylvie's route card listing the 4-chime dispatch sequence: Tuscan Red, Dessert Gold, Irish Pine, then Frost Blue!" },
+        { id: 'track_mexico', label: 'Play Express (México)', x: 0.15, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'track_italia', label: 'Play Express (Italia)', x: 0.36, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'track_ireland', label: 'Play Express (Ireland)', x: 0.64, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'track_china', label: 'Play Express (China)', x: 0.85, y: 0.56, w: 0.16, h: 0.18, kind: 'LAUNCH_EXPRESS' },
+        { id: 'train_shelves', label: 'México Brass Locomotive', x: 0.13, y: 0.74, w: 0.18, h: 0.20, kind: 'FIND_ITEM', itemId: 'CONDUCTOR_KEY', title: "Found: Walt's Conductor Key!", story: "Tucked behind the brass steam dome of the México Express locomotive on the left counter is Walt Bellwether's gleaming Conductor Key!" },
+        { id: 'train_diorama', label: 'Ireland Castle & Cottage Diorama', x: 0.64, y: 0.74, w: 0.18, h: 0.20, kind: 'FIND_ITEM', itemId: 'TRAIN_SCHEDULE', title: "Found: Sylvie's Route Schedule!", story: "Nestled beside the miniature stone castle and thatched Irish cottage is Sylvie's route card listing the 4-chime dispatch sequence: Tuscan Red, Dessert Gold, Irish Pine, then Frost Blue!" },
         { id: 'train_walt_zoey', label: 'Central Open Kitchen', x: 0.50, y: 0.38, w: 0.20, h: 0.22, kind: 'CHOICE', choiceId: 'GRAVY_TRAIN_TEST' },
-        { id: 'train_chime_box', label: 'Track Chime Switchboard', x: 0.86, y: 0.74, w: 0.18, h: 0.20, kind: 'PUZZLE', puzzleType: 'TRAIN_CHIMES', requiredItems: ['CONDUCTOR_KEY'], missingPrompt: "Five gleaming railway signal bells sit along the China loop rail, locked tight! Check the México brass locomotive on the bottom-left for Walt's Conductor Key.", solvedMessage: "DING-DING! Every locomotive glides smoothly past Dessert World's chocolate fountain! Walt hands you a Copper Coupling Lead for Finn's Secret Rock Lab!", rewardItemId: 'COPPER_LEAD' },
+        { id: 'train_dessert_world', label: 'Dessert World Fountain', x: 0.81, y: 0.39, w: 0.16, h: 0.16, kind: 'LORE', title: 'Dessert World & Carousel', story: 'A cascading chocolate fountain and carousel of mini tarts glow beneath the brick Dessert World arch!' },
+        { id: 'train_drinks_bar', label: 'Drinks Self-Serve', x: 0.95, y: 0.45, w: 0.10, h: 0.20, kind: 'LORE', title: 'Drinks Self-Serve Station', story: 'Three glowing beverage dispensers pour chilled citrus punch, spiced apple cider, and cranberry fizz!' },
+        { id: 'train_chime_box', label: 'Track Chime Switchboard', x: 0.86, y: 0.74, w: 0.18, h: 0.20, kind: 'PUZZLE', puzzleType: 'TRAIN_CHIMES', requiredItems: ['CONDUCTOR_KEY'], missingPrompt: "Four gleaming railway signal bells sit along the China loop rail, locked tight! Check the México brass locomotive on the bottom-left for Walt's Conductor Key.", solvedMessage: "DING-DING! Every locomotive glides smoothly past Dessert World's chocolate fountain! Walt hands you a Copper Coupling Lead for Finn's Secret Rock Lab!", rewardItemId: 'COPPER_LEAD' },
       ],
     },
     APOTHECARY: {
@@ -395,7 +397,7 @@
         image: imgPath('img_ext_pebble_pestle.jpg'), aspect: 16 / 9,
         introStory: 'Warm golden light glows through the stone-and-timber windows of The Pebble & Pestle! Tap the wreath-hung wooden door to step inside!',
         hotspots: [
-          { id: 'ext_apoth_door', label: 'Enter The Pebble & Pestle', x: 0.50, y: 0.64, w: 0.16, h: 0.44, kind: 'ENTER_INTERIOR' },
+          { id: 'ext_apoth_door', label: 'Enter The Pebble & Pestle', x: 0.505, y: 0.63, w: 0.20, h: 0.46, kind: 'ENTER_INTERIOR' },
           { id: 'ext_apoth_win', label: 'Herb & Crystal Window', x: 0.25, y: 0.56, w: 0.28, h: 0.48, kind: 'LORE', title: 'Hanging Herbs & Geodes', story: 'Fragrant rosemary and lavender hang above glass mortar-and-pestle displays and glowing quartz geodes.' },
         ],
       },
@@ -410,13 +412,13 @@
     },
     CLOCKWORK_MERCANTILE: {
       id: 'CLOCKWORK_MERCANTILE', title: 'Clockwork Mercantile', subtitle: 'Faraday Falls General Grocery & Rotating Aisle',
-      image: imgPath('img_room_clockwork_mercantile.jpg'), aspect: 1672 / 941, effectId: 'GENERAL_GROCERY',
+      image: imgPath('img_mercantile_cereal.jpg') + '?v=20261214k', aspect: 1672 / 941, effectId: 'GENERAL_GROCERY',
       exterior: {
         title: 'Clockwork Mercantile — Storefront', subtitle: 'Tap the wreath-trimmed double doors to step inside',
         image: imgPath('img_ext_clockwork_mercantile.jpg'), aspect: 16 / 9,
         introStory: "Interlocking brass clockwork gears gleam in the left display window of Mabel & Jasper's General Grocery! Tap the double oak doors to step inside!",
         hotspots: [
-          { id: 'ext_merc_door', label: 'Enter Clockwork Mercantile', x: 0.50, y: 0.64, w: 0.18, h: 0.38, kind: 'ENTER_INTERIOR' },
+          { id: 'ext_merc_door', label: 'Enter Clockwork Mercantile', x: 0.50, y: 0.62, w: 0.22, h: 0.44, kind: 'ENTER_INTERIOR' },
           { id: 'ext_merc_gears', label: 'Brass Clockwork Window', x: 0.28, y: 0.58, w: 0.20, h: 0.34, kind: 'LORE', title: "Jasper's Window Clockwork", story: 'Slowly turning brass cogs tick serenely behind frosted glass—hinting at the motorized carousel shelves humming inside!' },
         ],
       },
@@ -425,6 +427,7 @@
       hotspots: [
         { id: 'merc_produce', label: 'Timber Produce Island', x: 0.30, y: 0.72, w: 0.30, h: 0.32, kind: 'LORE', title: "Mabel's Harvest Island", story: 'Heaped crates of russet potatoes, crisp carrots, golden onions, and sunflowers anchor the heart of the mercantile.' },
         { id: 'merc_dry', label: 'Hardware & Wool Sweaters', x: 0.14, y: 0.44, w: 0.22, h: 0.42, kind: 'LORE', title: 'Provisions & Knitwear', story: 'Cozy Fair Isle sweaters, iron lanterns, hand tools, and mason jars line the warm oak wall.' },
+        { id: 'merc_exit_door', label: 'Exit to Storefront', x: 0.935, y: 0.49, w: 0.13, h: 0.54, kind: 'EXIT_TO_EXTERIOR' },
       ],
     },
     LITTLE_SPROUTS_DEPOT: {
@@ -472,7 +475,7 @@
         { id: 'square_apothecary_store', label: "Tom's Apothecary & General Store", x: 0.22, y: 0.56, w: 0.30, h: 0.34, kind: 'FIND_ITEM', itemId: 'MINERAL_CHARM', title: "Found: Tom's Two-Rock Charm!", story: "Tom steps out laughing about 'Fly Me to the Moon,' while Mabel & Jasper hand you hot cocoa plus Tom's crimson-ribboned Two-Rock Charm for the Grand Tree!" },
         { id: 'square_neighbors', label: 'Faraday Falls Neighbors', x: 0.74, y: 0.78, w: 0.28, h: 0.26, kind: 'CHOICE', choiceId: 'MAIN_STREET_TOAST' },
         { id: 'square_grand_tree', label: 'Grand Holiday Tree', x: 0.60, y: 0.52, w: 0.22, h: 0.42, kind: 'PUZZLE', puzzleType: 'RESONANT_RINGS', requiredItems: ['RIDGE_CRYSTAL', 'MINERAL_CHARM'], missingPrompt: "To crown Faraday Falls' Grand Holiday Tree, you need both the Battery Bedrock Crystal (from Sterling Rock Lab) and Tom's Two-Rock Charm (from the shops on the left)!", solvedMessage: 'MAGNIFICENT! A warm halo of Christmas starlight sweeps across every cottage, bakery oven, apothecary greenhouse, and toy-train track in Faraday Falls!' },
-        { id: 'square_bakery_door', label: 'Step Into Rising Spoon', x: 0.91, y: 0.60, w: 0.16, h: 0.34, kind: 'TRANSITION', target: 'RISING_SPOON' },
+        { id: 'square_bakery_door', label: 'Step Into Rising Spoon', x: 0.91, y: 0.58, w: 0.18, h: 0.38, kind: 'TRANSITION', target: 'RISING_SPOON' },
       ],
     },
   };
@@ -555,9 +558,9 @@
       title: 'All Aboard the Gravy Train',
       roomId: 'GRAVY_TRAIN',
       tag: 'Whistle-Stop World Kitchen',
-      image: imgPath('img_room_gravy_train.jpg'),
+      image: `${imgPath('img_room_gravy_train.jpg')}?v=20261214j`,
       excerpt:
-        'Miniature steam locomotives chugged around glowing dioramas of México, Italia, Paris, China, and an Irish Pub deck—delivering piping-hot cloches right to the booths while empty return flatcars whisked dishes back into the kitchen tunnels.',
+        'Miniature steam locomotives chugged around glowing dioramas of México, Italia, Ireland, and China—delivering piping-hot cloches right to the counters while Dessert World sparkled beside Drinks Self-Serve.',
     },
     {
       num: 10,
@@ -655,7 +658,7 @@
       location: 'Moving Toy Trains',
       icon: '🚂',
       isMiniGame: true,
-      desc: 'Serve progressive Mexican, Irish Pub, Italian, Parisian & Chinese orders and load empty plates!',
+      desc: 'Serve progressive México, Italia, Ireland & China train orders and return empty plates!',
     },
     {
       id: 'MERCANTILE_CAROUSEL',

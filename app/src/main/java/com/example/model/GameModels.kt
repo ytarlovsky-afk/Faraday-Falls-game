@@ -19,10 +19,132 @@ enum class RoomId {
     MAIN_STREET
 }
 
+enum class GameMode {
+    STORY,
+    FREE_EXPLORE
+}
+
+enum class ChapterOneStage {
+    ARRIVAL,
+    MUDROOM,
+    LIVING_ROOM,
+    KITCHEN,
+    PANTRY,
+    DINING_ROOM,
+    UPSTAIRS_HALLWAY,
+    COMPLETE
+}
+
+enum class ChapterOneActionType {
+    ADMIRE_DRIVEWAY,
+    MEET_REALTOR,
+    GOTO_PORCH,
+    ENTER_MUDROOM,
+    ADMIRE_LIVING_WINDOWS,
+    FIND_NOTEBOOK,
+    TOGGLE_FIREPLACE,
+    TOGGLE_OVERHEAD_LIGHTS,
+    INVESTIGATE_COUCH,
+    TOGGLE_STEALTH_TV,
+    OPT_TELESCOPE,
+    OPT_BOOKSHELF,
+    OPT_ARMCHAIR,
+    TOGGLE_FAUCET,
+    INSPECT_UPPER_CABINETS,
+    TEST_MYSTERY_SWITCHES,
+    OPEN_ENDLESS_PANTRY,
+    ENTER_DINING_ROOM,
+    PRESS_DINING_RED_BUTTON,
+    INVESTIGATE_DINING_TABLE,
+    CLIMB_STAIRS,
+    UPSTAIRS_SWITCH_A,
+    UPSTAIRS_SWITCH_B,
+    UPSTAIRS_HALLWAY_LIGHT,
+    FIND_TISSUES,
+    APPLY_TISSUES
+}
+
+enum class ManualEntryCategory(val label: String) {
+    PRACTICAL("Practical"),
+    OPTIONAL("Optional Fun"),
+    WARNING("Caution")
+}
+
+data class OrganizedManualEntry(
+    val id: String,
+    val room: String,
+    val controlName: String,
+    val instruction: String,
+    val category: ManualEntryCategory = ManualEntryCategory.PRACTICAL
+)
+
+data class DialogueBeat(
+    val speaker: String,
+    val text: String,
+    val badge: String? = null,
+    val ctaLabel: String? = null,
+    val ctaAction: String? = null
+)
+
+data class ChapterOneState(
+    val stage: ChapterOneStage = ChapterOneStage.ARRIVAL,
+    val admiredHouse: Boolean = false,
+    val metRealtor: Boolean = false,
+    val mudroomWarned: Boolean = false,
+    val mudroomCleaned: Boolean = false,
+    val livingAdmired: Boolean = false,
+    val notebookFound: Boolean = false,
+    val fireplaceLit: Boolean = false,
+    val overheadLightsOn: Boolean = false,
+    val flickerWitnessed: Boolean = false,
+    val couchInvestigated: Boolean = false,
+    val stealthTvDown: Boolean = false,
+    val telescopeUsed: Boolean = false,
+    val bookshelfAlphabetized: Boolean = false,
+    val armchairReclined: Boolean = false,
+    val kitchenFaucetTested: Boolean = false,
+    val kitchenCabinetsInspected: Boolean = false,
+    val kitchenSwitchesTested: Boolean = false,
+    val pantryDiscovered: Boolean = false,
+    val pantryRotated: Boolean = false,
+    val pantryShelfIndex: Int = 0,
+    val pantrySpicesSpun: Boolean = false,
+    val pantryJarsExplored: Boolean = false,
+    val diningButtonPressed: Boolean = false,
+    val tableVanished: Boolean = false,
+    val tableInvestigated: Boolean = false,
+    val dishesRetrieved: Boolean = false,
+    val upstairsVisited: Boolean = false,
+    val upstairsSwitchATested: Boolean = false,
+    val upstairsSwitchBTested: Boolean = false,
+    val ladderAccidentTriggered: Boolean = false,
+    val tissuesFound: Boolean = false,
+    val tissuesApplied: Boolean = false,
+    val clinicUnlocked: Boolean = false,
+    val chapterCompleted: Boolean = false,
+    val notebookPage: Int = 0,
+    val organizedManual: List<OrganizedManualEntry> = emptyList()
+) {
+    fun isStageUnlocked(target: ChapterOneStage): Boolean = stage.ordinal >= target.ordinal
+
+    val optionalContraptionsCount: Int
+        get() = listOf(
+            telescopeUsed,
+            bookshelfAlphabetized,
+            armchairReclined,
+            kitchenFaucetTested,
+            pantrySpicesSpun,
+            pantryJarsExplored,
+            upstairsSwitchATested,
+            upstairsSwitchBTested
+        ).count { it }
+}
+
 enum class SmartHouseView(val label: String) {
-    GREAT_ROOM("Great Room"),
+    GREAT_ROOM("Dining & Great Room"),
     KITCHEN_PANTRY("Kitchen & Pantry"),
-    LIVING_HEARTH("Fireplace Lounge")
+    LIVING_HEARTH("Living Room"),
+    UPSTAIRS_HALLWAY("Upstairs Hallway")
 }
 
 enum class KidsWingSubRoom(val label: String) {
@@ -106,8 +228,7 @@ enum class GeneralGroceryAisle(val label: String, val summary: String) {
 enum class ExpressRegion(val label: String, val accentHex: Long) {
     MEXICO("México", 0xFFE57373),
     ITALIA("Italia", 0xFF66BB6A),
-    IRISH_PUB("Irish Pub", 0xFF2E9B5F),
-    PARIS("Paris", 0xFF64B5F6),
+    IRELAND("Ireland", 0xFF2E9B5F),
     CHINA("China", 0xFFFFB74D)
 }
 
@@ -116,7 +237,7 @@ enum class ExpressDish(
     val label: String,
     val shortLabel: String = label.take(7)
 ) {
-    // Expanded Mexican Cuisine Pool (7 visually distinct dishes)
+    // Expanded México Counter Pool (7 visually distinct dishes)
     ENCHILADAS(ExpressRegion.MEXICO, "Enchiladas", "Enchil."),
     SOPES(ExpressRegion.MEXICO, "Sopes", "Sopes"),
     QUESADILLAS(ExpressRegion.MEXICO, "Quesadillas", "Quesad."),
@@ -124,20 +245,17 @@ enum class ExpressDish(
     TAMALES(ExpressRegion.MEXICO, "Tamales", "Tamales"),
     ELOTE(ExpressRegion.MEXICO, "Elote", "Elote"),
     CHURROS(ExpressRegion.MEXICO, "Churros", "Churros"),
-    // Italia Cuisine Pool
+    // Italia Counter Pool
     RAVIOLI(ExpressRegion.ITALIA, "Ravioli", "Ravioli"),
     BRUSCHETTA(ExpressRegion.ITALIA, "Bruschetta", "Brusch."),
-    // Irish Pub Cuisine Booth Pool (6 visually distinct dishes)
-    SHEPHERDS_PIE(ExpressRegion.IRISH_PUB, "Shepherd's Pie", "Shep.Pie"),
-    FISH_AND_CHIPS(ExpressRegion.IRISH_PUB, "Fish & Chips", "Fish&Chp"),
-    BANGERS_AND_MASH(ExpressRegion.IRISH_PUB, "Bangers & Mash", "Bangers"),
-    IRISH_STEW(ExpressRegion.IRISH_PUB, "Irish Stew", "Stew"),
-    IRISH_SODA_BREAD(ExpressRegion.IRISH_PUB, "Irish Soda Bread", "Soda Brd"),
-    BOXTY_PANCAKES(ExpressRegion.IRISH_PUB, "Boxty Pancakes", "Boxty"),
-    // Paris Cuisine Pool
-    CROISSANTS(ExpressRegion.PARIS, "Croissants", "Croiss."),
-    MACARONS(ExpressRegion.PARIS, "Macarons", "Macaron"),
-    // China Cuisine Pool
+    // Ireland Counter Pool (6 visually distinct dishes)
+    SHEPHERDS_PIE(ExpressRegion.IRELAND, "Shepherd's Pie", "Shep.Pie"),
+    FISH_AND_CHIPS(ExpressRegion.IRELAND, "Fish & Chips", "Fish&Chp"),
+    BANGERS_AND_MASH(ExpressRegion.IRELAND, "Bangers & Mash", "Bangers"),
+    IRISH_STEW(ExpressRegion.IRELAND, "Irish Stew", "Stew"),
+    IRISH_SODA_BREAD(ExpressRegion.IRELAND, "Irish Soda Bread", "Soda Brd"),
+    BOXTY_PANCAKES(ExpressRegion.IRELAND, "Boxty Pancakes", "Boxty"),
+    // China Counter Pool
     DUMPLINGS(ExpressRegion.CHINA, "Dumplings", "Dumpl."),
     BAO(ExpressRegion.CHINA, "Bao", "Bao")
 }
@@ -185,7 +303,7 @@ data class WhistleStopExpressState(
     val selectedPlateFromTray: Boolean = false,
     val cars: List<ExpressTrainCar> = carsForOrder(generateOrderDishes(orderNumber = 1, seed = 0), seed = 0),
     val rewardClaimed: Boolean = false,
-    val lastFeedback: String = "Order #1 up! Tap matching golden cloches across all 5 booths & return 3 empty plates!",
+    val lastFeedback: String = "Order #1 up! Tap matching golden cloches across all 4 counters & return 3 empty plates!",
     val flyingDish: ExpressFlyingDish? = null,
     val steamPuff: ExpressSteamPuff? = null
 ) {
@@ -230,16 +348,15 @@ data class WhistleStopExpressState(
 
         /**
          * Deterministically picks [targetItemCountForOrder] visually distinct dishes spread across
-         * all 5 cuisine booths (highlighting México & Irish Pub early and cycling through all 19 dishes).
+         * all 4 cuisine counters (highlighting México & Ireland early and cycling through all 17 dishes).
          */
         fun generateOrderDishes(orderNumber: Int, seed: Int): List<ExpressDish> {
             val count = targetItemCountForOrder(orderNumber).coerceIn(1, MAX_ORDER_ITEMS)
             val safeSeed = (seed % 1024 + 1024) % 1024
             val featuredOrder = listOf(
                 ExpressRegion.MEXICO,
-                ExpressRegion.IRISH_PUB,
+                ExpressRegion.IRELAND,
                 ExpressRegion.ITALIA,
-                ExpressRegion.PARIS,
                 ExpressRegion.CHINA
             )
             val orderedRegions = List(featuredOrder.size) { idx ->
@@ -257,8 +374,8 @@ data class WhistleStopExpressState(
         }
 
         /**
-         * Builds all 5 regional train consists (2 inbound dish cars + 1 outbound empty-plate Return
-         * flatcar per booth = 15 cars) guaranteeing every dish in [targetDishes] spawns on its
+         * Builds all 4 regional train consists (2 inbound dish cars + 1 outbound empty-plate Return
+         * flatcar per counter = 12 cars) guaranteeing every dish in [targetDishes] spawns on its
          * matching regional train while remaining slots rotate through the expanded menu pools.
          */
         fun carsForOrder(targetDishes: List<ExpressDish>, seed: Int = 0): List<ExpressTrainCar> {
@@ -375,8 +492,8 @@ enum class GravyTrainDishId(
     ),
     FINN_SHEPHERDS_PIE(
         displayName = "Shepherd's Pie",
-        stationLabel = "Irish Pub End",
-        description = "Miniature crock on the timber-and-stone hearth turnaround curve",
+        stationLabel = "Ireland Counter",
+        description = "Miniature crock on the emerald Ireland castle-and-cottage turnaround curve",
         source = GravyTrainFoodSource.GENERAL_PICKUP_ENDS,
         targetDiner = "Finn"
     ),
@@ -625,6 +742,13 @@ sealed interface HotspotKind {
     data class MercantileAction(
         val actionType: MercantileActionType
     ) : HotspotKind
+
+    data class ChapterOneAction(
+        val actionType: ChapterOneActionType,
+        val isRequired: Boolean = false,
+        val isOptional: Boolean = false,
+        val isDoorLike: Boolean = false
+    ) : HotspotKind
 }
 
 data class Hotspot(
@@ -688,6 +812,13 @@ sealed interface ActiveOverlay {
     data object ContraptionInspectionModal : ActiveOverlay
     data object JournalModal : ActiveOverlay
     data object MapModal : ActiveOverlay
+    data class DialogueSequenceModal(
+        val beats: List<DialogueBeat>,
+        val currentIndex: Int = 0
+    ) : ActiveOverlay
+    data object LabNotebookModal : ActiveOverlay
+    data object EndlessPantryModal : ActiveOverlay
+    data object ChapterOneCompleteModal : ActiveOverlay
 }
 
 data class MudroomState(
@@ -748,7 +879,7 @@ data class GravyTrainMealState(
     val kidsSelectedDishes: Set<GravyTrainDishId> = emptySet(),
     val finnSelectedDishes: Set<GravyTrainDishId> = emptySet(),
     val kidsFeedback: String = "Swivel around on your stool and lift glass warming domes off the passing Tuscan train for Ayla ('Pa-ta!') and Zoey's 3-pasta scientific tasting flight!",
-    val finnFeedback: String = "Stroll to the General Pickup curved turnaround ends of the Mexican, Asian, and Irish loops to assemble Finn's eclectic international sampler!"
+    val finnFeedback: String = "Stroll to the General Pickup curved turnaround ends of the México, China, and Ireland counters to assemble Finn's eclectic international sampler!"
 ) {
     val aylaServed: Boolean
         get() = GravyTrainDishId.AYLA_SPAGHETTI in kidsSelectedDishes
@@ -791,6 +922,8 @@ data class ResonantRingsPuzzleState(
 
 data class GameUiState(
     val screenMode: ScreenMode = ScreenMode.TITLE,
+    val gameMode: GameMode = GameMode.STORY,
+    val chapterOneState: ChapterOneState = ChapterOneState(),
     val currentRoomId: RoomId = RoomId.EXTERIOR,
     val unlockedRooms: Set<RoomId> = RoomId.entries.toSet(),
     val visitedRooms: Set<RoomId> = emptySet(),
@@ -850,10 +983,30 @@ data class GameUiState(
             )
 
     val activeSceneTitle: String
-        get() = if (isShowingBuildingExterior) currentRoom.exteriorView!!.title else currentRoom.title
+        get() = when {
+            isShowingBuildingExterior -> currentRoom.exteriorView!!.title
+            gameMode == GameMode.STORY && currentRoomId == RoomId.SMART_HOUSE -> when (smartHouseState.activeView) {
+                SmartHouseView.LIVING_HEARTH -> "Chapter 1 · The Living Room"
+                SmartHouseView.KITCHEN_PANTRY -> "Chapter 1 · The Kitchen & Endless Pantry"
+                SmartHouseView.GREAT_ROOM -> "Chapter 1 · The Dining Room"
+                SmartHouseView.UPSTAIRS_HALLWAY -> "Chapter 1 · Upstairs Hallway"
+            }
+            else -> currentRoom.title
+        }
 
     val activeSceneHotspots: List<Hotspot>
-        get() = if (isShowingBuildingExterior) currentRoom.exteriorView!!.hotspots else currentRoom.hotspots
+        get() {
+            if (isShowingBuildingExterior) return currentRoom.exteriorView!!.hotspots
+            if (gameMode == GameMode.STORY) {
+                val storySpots = com.example.data.ChapterOneData.storyModeHotspots(
+                    roomId = currentRoomId,
+                    smartHouseView = smartHouseState.activeView,
+                    ch1 = chapterOneState
+                )
+                if (storySpots != null) return storySpots
+            }
+            return currentRoom.hotspots
+        }
 
     val isCurrentRoomSolved: Boolean
         get() = !isShowingBuildingExterior && (currentRoom.puzzleType?.let { it in solvedPuzzles } ?: false)

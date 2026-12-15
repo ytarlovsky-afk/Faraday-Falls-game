@@ -14,17 +14,14 @@
     // Italia Cuisine Pool
     { id: 'RAVIOLI', region: 'ITALIA', label: 'Ravioli', shortLabel: 'Ravioli' },
     { id: 'BRUSCHETTA', region: 'ITALIA', label: 'Bruschetta', shortLabel: 'Brusch.' },
-    // Irish Pub Cuisine Booth Pool (6 visually distinct dishes)
-    { id: 'SHEPHERDS_PIE', region: 'IRISH_PUB', label: "Shepherd's Pie", shortLabel: 'Shep.Pie' },
-    { id: 'FISH_AND_CHIPS', region: 'IRISH_PUB', label: 'Fish & Chips', shortLabel: 'Fish&Chp' },
-    { id: 'BANGERS_AND_MASH', region: 'IRISH_PUB', label: 'Bangers & Mash', shortLabel: 'Bangers' },
-    { id: 'IRISH_STEW', region: 'IRISH_PUB', label: 'Irish Stew', shortLabel: 'Stew' },
-    { id: 'IRISH_SODA_BREAD', region: 'IRISH_PUB', label: 'Irish Soda Bread', shortLabel: 'Soda Brd' },
-    { id: 'BOXTY_PANCAKES', region: 'IRISH_PUB', label: 'Boxty Pancakes', shortLabel: 'Boxty' },
-    // Paris Cuisine Pool
-    { id: 'CROISSANTS', region: 'PARIS', label: 'Croissants', shortLabel: 'Croiss.' },
-    { id: 'MACARONS', region: 'PARIS', label: 'Macarons', shortLabel: 'Macaron' },
-    // China Cuisine Pool
+    // Ireland Counter Pool (6 visually distinct Irish dishes)
+    { id: 'SHEPHERDS_PIE', region: 'IRELAND', label: "Shepherd's Pie", shortLabel: 'Shep.Pie' },
+    { id: 'FISH_AND_CHIPS', region: 'IRELAND', label: 'Fish & Chips', shortLabel: 'Fish&Chp' },
+    { id: 'BANGERS_AND_MASH', region: 'IRELAND', label: 'Bangers & Mash', shortLabel: 'Bangers' },
+    { id: 'IRISH_STEW', region: 'IRELAND', label: 'Irish Stew', shortLabel: 'Stew' },
+    { id: 'IRISH_SODA_BREAD', region: 'IRELAND', label: 'Irish Soda Bread', shortLabel: 'Soda Brd' },
+    { id: 'BOXTY_PANCAKES', region: 'IRELAND', label: 'Boxty Pancakes', shortLabel: 'Boxty' },
+    // China Counter Pool
     { id: 'DUMPLINGS', region: 'CHINA', label: 'Dumplings', shortLabel: 'Dumpl.' },
     { id: 'BAO', region: 'CHINA', label: 'Bao', shortLabel: 'Bao' },
   ];
@@ -33,7 +30,7 @@
 
   /**
    * Hand-crafted, visually distinct inline SVG miniature dish icons (24x24 viewBox)
-   * for all 19 Whistle-Stop World Kitchen dishes across México, Italia, Irish Pub, Paris & China.
+   * for all 17 Whistle-Stop World Kitchen dishes across México, Italia, Ireland & China.
    */
   function renderDishSvg(dishId, size = 18) {
     const inner = (() => {
@@ -139,15 +136,6 @@
             <circle cx="9.2" cy="12.5" r="2.2" fill="#e53935"/><circle cx="14.5" cy="12.8" r="2.1" fill="#c62828"/>
             <circle cx="12" cy="11" r="1.8" fill="#ef5350"/>
             <ellipse cx="12" cy="10.5" rx="2.2" ry="1" fill="#43a047"/>`;
-        case 'CROISSANTS':
-          return `
-            <path d="M4 15.5 C5 8.5 10 6.5 12 6.5 C14 6.5 19 8.5 20 15.5 C17 13.8 14.5 13.2 12 13.2 C9.5 13.2 7 13.8 4 15.5 Z" fill="#e6a145" stroke="#8f5110" stroke-width="1.2"/>
-            <path d="M9 7.4 L8.4 13.4 M15 7.4 L15.6 13.4" stroke="#9e5a16" stroke-width="1.1"/>`;
-        case 'MACARONS':
-          return `
-            <rect x="4.5" y="7" width="15" height="4.2" rx="2.1" fill="#f48fb1" stroke="#ad1457" stroke-width="1"/>
-            <rect x="5" y="11" width="14" height="2.4" rx="1" fill="#fff8e1"/>
-            <rect x="4.5" y="13.2" width="15" height="4.2" rx="2.1" fill="#f48fb1" stroke="#ad1457" stroke-width="1"/>`;
         case 'DUMPLINGS':
           return `
             <path d="M3.5 15.5 C4 9.5 8 7.5 12 7.5 C16 7.5 20 9.5 20.5 15.5 Z" fill="#fff3d6" stroke="#c7a977" stroke-width="1.2"/>
@@ -197,15 +185,14 @@
   }
 
   /**
-   * Generates [count] visually distinct dishes spread across the 5 cuisine booths
-   * (featuring expanded Mexican & Irish Pub menus prominently while staying 100% solvable).
+   * Generates [count] visually distinct dishes spread across the 4 dining counters
+   * (México, Italia, Ireland & China — featuring expanded Mexican & Irish menus prominently).
    */
   function generateOrderDishes(orderNumber, seed = 0) {
-    const regions = FW.effects.EXPRESS_REGIONS;
     const count = targetCountForOrder(orderNumber);
     const safeSeed = ((seed % 1024) + 1024) % 1024;
-    // Prioritize México & Irish Pub on Order #1 (seed 0) and rotate smoothly across all 5 booths thereafter
-    const featuredOrder = ['MEXICO', 'IRISH_PUB', 'ITALIA', 'PARIS', 'CHINA'];
+    // Prioritize México & Ireland on Order #1 (seed 0) and rotate smoothly across all 4 counters thereafter
+    const featuredOrder = ['MEXICO', 'IRELAND', 'ITALIA', 'CHINA'];
     const orderedRegions = featuredOrder.map((_, idx) => featuredOrder[(safeSeed + idx) % featuredOrder.length]);
     const firstPass = orderedRegions.map((reg, idx) => {
       const opts = EXPRESS_DISHES.filter((d) => d.region === reg);
@@ -219,9 +206,9 @@
   }
 
   /**
-   * Builds 15 coupled train cars across all 5 cuisine loops (2 inbound dish cars + 1 return flatcar each)
+   * Builds 12 coupled train cars across all 4 cuisine counters (2 inbound dish cars + 1 return flatcar each)
    * guaranteeing EVERY dish in [targetDishes] spawns on its regional train while filling remaining
-   * flatcars with rotating dishes from the expanded Mexican & Irish Pub menus.
+   * flatcars with rotating dishes from the México, Italia, Ireland & China menus.
    */
   function expressCarsForTargets(targetDishes = [], seed = 0) {
     const safeSeed = ((seed % 1024) + 1024) % 1024;
@@ -278,7 +265,7 @@
       selectedPlate: false,
       cars: expressCarsForTargets(targets, 0),
       rewardClaimed: false,
-      feedback: 'Order #1 up! Tap matching golden cloches across all 5 booths & return 3 empty plates!',
+      feedback: 'Order #1 up! Tap matching golden cloches across all 4 counters & return 3 empty plates!',
     };
   }
 
@@ -355,7 +342,7 @@
         state.journal.unshift({
           roomTitle: 'Whistle-Stop World Kitchen',
           title: 'Whistle-Stop Express: Dessert World Clue Token!',
-          body: 'International dishes collected from the Mexican, Irish Pub, Italia, Paris & China trains and 3 empty plates returned! Quark Energy surged +20 and Sylvie slipped you a golden Dessert World Clue Token!',
+          body: 'International dishes collected from the México, Italia, Ireland & China trains and 3 empty plates returned! Quark Energy surged +20 and Sylvie slipped you a golden Dessert World Clue Token!',
         });
       }
       const mult = speedMultiplierFor(ex.ordersCompleted).toFixed(2);

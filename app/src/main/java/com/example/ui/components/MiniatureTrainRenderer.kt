@@ -18,7 +18,7 @@ import kotlin.math.sin
 
 /**
  * Sample along one of the four painted U-bend miniature train tracks in Whistle-Stop World Kitchen
- * (`17601.png`):
+ * (`img_room_gravy_train.jpg` — México, Italia, Ireland, and China counters):
  * - [position]: normalized (0..1) x/y coordinate inside the background artwork
  * - [angleDeg]: heading tangent in degrees so locomotives and flatcars turn cleanly around U-bends
  * - [perspectiveScale]: depth scale (~0.48 near back brick tunnels -> ~1.12 rounding front booth curves)
@@ -41,38 +41,31 @@ private data class BoothTrackGeometry(
 
 private fun geometryFor(region: ExpressRegion): BoothTrackGeometry = when (region) {
     ExpressRegion.MEXICO -> BoothTrackGeometry(
-        tunnelIn = Offset(0.255f, 0.450f),
-        frontLeft = Offset(0.082f, 0.702f),
-        uApex = Offset(0.140f, 0.746f),
-        frontRight = Offset(0.200f, 0.702f),
+        tunnelIn = Offset(0.254f, 0.450f),
+        frontLeft = Offset(0.068f, 0.706f),
+        uApex = Offset(0.132f, 0.744f),
+        frontRight = Offset(0.196f, 0.706f),
         tunnelOut = Offset(0.264f, 0.450f)
     )
     ExpressRegion.ITALIA -> BoothTrackGeometry(
-        tunnelIn = Offset(0.405f, 0.450f),
-        frontLeft = Offset(0.308f, 0.704f),
-        uApex = Offset(0.362f, 0.746f),
-        frontRight = Offset(0.416f, 0.704f),
+        tunnelIn = Offset(0.404f, 0.450f),
+        frontLeft = Offset(0.304f, 0.706f),
+        uApex = Offset(0.360f, 0.744f),
+        frontRight = Offset(0.416f, 0.706f),
         tunnelOut = Offset(0.414f, 0.450f)
     )
-    ExpressRegion.IRISH_PUB -> BoothTrackGeometry(
-        tunnelIn = Offset(0.494f, 0.468f),
-        frontLeft = Offset(0.460f, 0.706f),
-        uApex = Offset(0.500f, 0.750f),
-        frontRight = Offset(0.540f, 0.706f),
-        tunnelOut = Offset(0.506f, 0.468f)
-    )
-    ExpressRegion.PARIS -> BoothTrackGeometry(
-        tunnelIn = Offset(0.610f, 0.450f),
-        frontLeft = Offset(0.584f, 0.704f),
-        uApex = Offset(0.638f, 0.746f),
-        frontRight = Offset(0.692f, 0.704f),
-        tunnelOut = Offset(0.619f, 0.450f)
+    ExpressRegion.IRELAND -> BoothTrackGeometry(
+        tunnelIn = Offset(0.587f, 0.450f),
+        frontLeft = Offset(0.584f, 0.706f),
+        uApex = Offset(0.640f, 0.744f),
+        frontRight = Offset(0.696f, 0.706f),
+        tunnelOut = Offset(0.597f, 0.450f)
     )
     ExpressRegion.CHINA -> BoothTrackGeometry(
-        tunnelIn = Offset(0.738f, 0.450f),
-        frontLeft = Offset(0.800f, 0.702f),
-        uApex = Offset(0.860f, 0.746f),
-        frontRight = Offset(0.918f, 0.702f),
+        tunnelIn = Offset(0.737f, 0.450f),
+        frontLeft = Offset(0.804f, 0.706f),
+        uApex = Offset(0.868f, 0.744f),
+        frontRight = Offset(0.932f, 0.706f),
         tunnelOut = Offset(0.747f, 0.450f)
     )
 }
@@ -150,103 +143,14 @@ fun sampleWhistleStopTrackPose(
 }
 
 /**
- * Base loop phase stagger for each of the 5 regional trains so all 5 trains sit in varied,
- * picturesque positions around their booths at start.
+ * Base loop phase stagger for each of the 4 regional trains so all 4 trains sit in varied,
+ * picturesque positions around their counters at start.
  */
 fun trainBasePhaseFor(region: ExpressRegion): Float = when (region) {
     ExpressRegion.MEXICO -> 0.72f
     ExpressRegion.ITALIA -> 0.56f
-    ExpressRegion.IRISH_PUB -> 0.42f
-    ExpressRegion.PARIS -> 0.84f
+    ExpressRegion.IRELAND -> 0.84f
     ExpressRegion.CHINA -> 0.64f
-}
-
-/**
- * Draws the dark-oak & emerald Irish Pub central counter track deck and shamrock crest
- * seated cleanly in the central aisle between Italia and Paris (`x: 0.46..0.54`, `y: 0.47..0.79`).
- */
-fun DrawScope.drawIrishPubBoothDeck() {
-    val w = size.width
-    val h = size.height
-    if (w <= 0f || h <= 0f) return
-
-    // Dark-oak central track peninsula matching the perspective of Italia & Paris booths
-    val deckPath = Path().apply {
-        moveTo(w * 0.486f, h * 0.466f)
-        lineTo(w * 0.448f, h * 0.712f)
-        quadraticTo(w * 0.500f, h * 0.778f, w * 0.552f, h * 0.712f)
-        lineTo(w * 0.514f, h * 0.466f)
-        close()
-    }
-    drawPath(
-        path = deckPath,
-        brush = Brush.verticalGradient(
-            colors = listOf(Color(0xFF1F3B2B).copy(alpha = 0.90f), Color(0xFF2E1E14).copy(alpha = 0.96f)),
-            startY = h * 0.466f,
-            endY = h * 0.775f
-        )
-    )
-    drawPath(
-        path = deckPath,
-        color = Color(0xFFD4AF37).copy(alpha = 0.82f),
-        style = Stroke(width = (w * 0.0022f).coerceAtLeast(1.4f))
-    )
-
-    // Twin gleaming miniature steel-and-brass track rails along the Irish Pub U-bend
-    val railPath = Path().apply {
-        for (step in 0..32) {
-            val pt = sampleWhistleStopTrackPoint(ExpressRegion.IRISH_PUB, step / 32f)
-            if (step == 0) moveTo(pt.x * w, pt.y * h) else lineTo(pt.x * w, pt.y * h)
-        }
-    }
-    drawPath(
-        path = railPath,
-        color = Color(0xFF1A120E).copy(alpha = 0.85f),
-        style = Stroke(width = (w * 0.006f).coerceAtLeast(3f), cap = StrokeCap.Round)
-    )
-    drawPath(
-        path = railPath,
-        color = Color(0xFF7CE8A8).copy(alpha = 0.55f),
-        style = Stroke(width = (w * 0.0022f).coerceAtLeast(1.2f), cap = StrokeCap.Round)
-    )
-
-    // Emerald & brass front booth apron + shamrock crest medallion
-    val badgeW = w * 0.098f
-    val badgeH = h * 0.056f
-    val badgeLeft = w * 0.500f - badgeW * 0.5f
-    val badgeTop = h * 0.752f
-    drawRoundRect(
-        brush = Brush.verticalGradient(
-            colors = listOf(Color(0xFF1B693D), Color(0xFF0E3F24)),
-            startY = badgeTop,
-            endY = badgeTop + badgeH
-        ),
-        topLeft = Offset(badgeLeft, badgeTop),
-        size = Size(badgeW, badgeH),
-        cornerRadius = CornerRadius(badgeH * 0.28f, badgeH * 0.28f)
-    )
-    drawRoundRect(
-        color = Color(0xFFFFD54F),
-        topLeft = Offset(badgeLeft, badgeTop),
-        size = Size(badgeW, badgeH),
-        cornerRadius = CornerRadius(badgeH * 0.28f, badgeH * 0.28f),
-        style = Stroke(width = (w * 0.002f).coerceAtLeast(1.3f))
-    )
-
-    // Golden shamrock emblem centered on the emerald Irish Pub front plaque
-    val cx = w * 0.500f
-    val cy = badgeTop + badgeH * 0.48f
-    val lr = badgeH * 0.22f
-    drawCircle(color = Color(0xFF69F0AE), radius = lr, center = Offset(cx, cy - lr * 0.72f))
-    drawCircle(color = Color(0xFF69F0AE), radius = lr, center = Offset(cx - lr * 0.82f, cy + lr * 0.16f))
-    drawCircle(color = Color(0xFF69F0AE), radius = lr, center = Offset(cx + lr * 0.82f, cy + lr * 0.16f))
-    drawLine(
-        color = Color(0xFFFFD54F),
-        start = Offset(cx, cy + lr * 0.25f),
-        end = Offset(cx + lr * 0.32f, cy + lr * 1.15f),
-        strokeWidth = (lr * 0.36f).coerceAtLeast(1.3f),
-        cap = StrokeCap.Round
-    )
 }
 
 /**

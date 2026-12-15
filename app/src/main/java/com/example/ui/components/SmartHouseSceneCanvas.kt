@@ -73,11 +73,13 @@ fun SmartHouseSceneCanvas(
                 SmartHouseView.GREAT_ROOM -> R.drawable.img_room_smart_house_great_room
                 SmartHouseView.KITCHEN_PANTRY -> R.drawable.img_room_smart_house_kitchen_pantry
                 SmartHouseView.LIVING_HEARTH -> R.drawable.img_room_smart_house_living_hearth
+                SmartHouseView.UPSTAIRS_HALLWAY -> R.drawable.img_room_smart_house_living_hearth
             }
             val desc = when (view) {
-                SmartHouseView.GREAT_ROOM -> "Sterling Smart House Great Room with kitchen island, bay-window dining nook, and leather sectional"
-                SmartHouseView.KITCHEN_PANTRY -> "Sterling Smart House Kitchen with open glowing wooden pantry"
-                SmartHouseView.LIVING_HEARTH -> "Sterling Smart House Double-Height Living Room with roaring stone fireplace and loft balcony"
+                SmartHouseView.GREAT_ROOM -> "Sterling Smart House Dining and Great Room with round wooden table"
+                SmartHouseView.KITCHEN_PANTRY -> "Sterling Smart House Kitchen with narrow wooden pantry door"
+                SmartHouseView.LIVING_HEARTH -> "Sterling Smart House Double-Height Living Room with stone fireplace and loft balcony"
+                SmartHouseView.UPSTAIRS_HALLWAY -> "Sterling Smart House Upstairs Hallway with unlabeled wall switches and ceiling hatch"
             }
             Image(
                 painter = painterResource(id = resId),

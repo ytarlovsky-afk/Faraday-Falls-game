@@ -277,7 +277,7 @@ object StyleConfig {
             RoomId.RISING_SPOON -> byAssetId.getValue("17596.png")
             RoomId.SMART_HOUSE -> when (smartHouseView) {
                 SmartHouseView.KITCHEN_PANTRY -> byAssetId.getValue("17594.png")
-                SmartHouseView.LIVING_HEARTH, SmartHouseView.GREAT_ROOM -> byAssetId.getValue("17595.png")
+                SmartHouseView.LIVING_HEARTH, SmartHouseView.GREAT_ROOM, SmartHouseView.UPSTAIRS_HALLWAY -> byAssetId.getValue("17595.png")
             }
             RoomId.MUDROOM -> byAssetId.getValue("17588.png")
             RoomId.KIDS_WING -> byAssetId.getValue("17587.png")

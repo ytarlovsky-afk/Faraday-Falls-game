@@ -11,12 +11,17 @@ import com.example.data.SavedGameProgress
 import com.example.model.ActiveOverlay
 import com.example.model.ApothecaryActionType
 import com.example.model.BedrockCircuitPuzzleState
+import com.example.model.ChapterOneActionType
+import com.example.model.ChapterOneStage
+import com.example.model.ChapterOneState
 import com.example.model.ChoiceId
+import com.example.model.DialogueBeat
 import com.example.model.ExpressDish
 import com.example.model.ExpressFlyingDish
 import com.example.model.ExpressRegion
 import com.example.model.ExpressSpeed
 import com.example.model.ExpressSteamPuff
+import com.example.model.GameMode
 import com.example.model.GameUiState
 import com.example.model.GeneralGroceryAisle
 import com.example.model.GravyTrainActionType
@@ -25,6 +30,8 @@ import com.example.model.GravyTrainDishId
 import com.example.model.GravyTrainFoodSource
 import com.example.model.Hotspot
 import com.example.model.HotspotKind
+import com.example.model.ManualEntryCategory
+import com.example.model.OrganizedManualEntry
 import com.example.model.ItemId
 import com.example.model.JournalEntry
 import com.example.model.KidsWingActionType
@@ -136,24 +143,168 @@ class FaradayGameViewModel : ViewModel() {
         progressStore.clearProgress()
         _uiState.value = GameUiState(
             screenMode = ScreenMode.PLAYING,
+            gameMode = GameMode.STORY,
+            chapterOneState = ChapterOneState(),
             currentRoomId = RoomId.EXTERIOR,
             unlockedRooms = RoomId.entries.toSet(),
             visitedRooms = setOf(RoomId.EXTERIOR),
             viewingBuildingExterior = false,
             fluffRescued = false,
             hasSavedProgress = true,
-            storyBannerText = firstRoom.introStory,
+            smartHouseState = SmartHousePuzzleState(activeView = SmartHouseView.LIVING_HEARTH),
+            storyBannerText = "Chapter 1: The House That Ate Dinner — Admire the heated driveway and greet the Realtor!",
             debugHotspots = _uiState.value.debugHotspots,
             whistleStopExpress = WhistleStopExpressState(highScore = savedHigh),
             lastSoundEvent = nextSound(SoundEffectType.CHIME),
             journal = listOf(
                 JournalEntry(
-                    title = "Arriving at Faraday Falls!",
-                    body = "Your car rolls onto the steaming heated driveway of the Sterling family's twin-turret smart house, framed by snowy pines and a roaring waterfall backdrop!",
+                    title = "Chapter 1: The House That Ate Dinner",
+                    body = "Your car rolls onto the steaming heated driveway of the Sterling family's quirky new Faraday Falls house. Admire the property and greet the Realtor!",
                     roomTitle = firstRoom.title
                 )
             )
         )
+        persistProgress()
+    }
+
+    fun startFreeExploration() {
+        _uiState.update { it.copy(gameMode = GameMode.FREE_EXPLORE) }
+        openPlayableWorld()
+    }
+
+    fun resumeStoryMode() {
+        _uiState.update { state ->
+            val ch1 = state.chapterOneState
+            val (targetRoom, targetView) = when (ch1.stage) {
+                ChapterOneStage.ARRIVAL -> RoomId.EXTERIOR to SmartHouseView.LIVING_HEARTH
+                ChapterOneStage.MUDROOM -> RoomId.MUDROOM to SmartHouseView.LIVING_HEARTH
+                ChapterOneStage.LIVING_ROOM -> RoomId.SMART_HOUSE to SmartHouseView.LIVING_HEARTH
+                ChapterOneStage.KITCHEN, ChapterOneStage.PANTRY -> RoomId.SMART_HOUSE to SmartHouseView.KITCHEN_PANTRY
+                ChapterOneStage.DINING_ROOM -> RoomId.SMART_HOUSE to SmartHouseView.GREAT_ROOM
+                ChapterOneStage.UPSTAIRS_HALLWAY, ChapterOneStage.COMPLETE -> RoomId.SMART_HOUSE to SmartHouseView.UPSTAIRS_HALLWAY
+            }
+            state.copy(
+                screenMode = ScreenMode.PLAYING,
+                gameMode = GameMode.STORY,
+                currentRoomId = targetRoom,
+                viewingBuildingExterior = false,
+                smartHouseState = state.smartHouseState.copy(activeView = targetView),
+                activeOverlay = ActiveOverlay.None,
+                hintTargetHotspotId = null,
+                storyBannerText = com.example.data.ChapterOneData.objectiveFor(ch1).text,
+                lastSoundEvent = nextSound(SoundEffectType.CHIME)
+            )
+        }
+        persistProgress()
+    }
+
+    fun openLabNotebook() {
+        _uiState.update {
+            it.copy(
+                activeOverlay = ActiveOverlay.LabNotebookModal,
+                lastSoundEvent = nextSound(SoundEffectType.CHIME)
+            )
+        }
+    }
+
+    fun selectLabNotebookPage(pageIndex: Int) {
+        val clamped = pageIndex.coerceIn(0, com.example.data.ChapterOneData.labNotebookPages.lastIndex)
+        _uiState.update {
+            it.copy(chapterOneState = it.chapterOneState.copy(notebookPage = clamped))
+        }
+        persistProgress()
+    }
+
+    fun advanceDialogueBeat() {
+        _uiState.update { state ->
+            val overlay = state.activeOverlay as? ActiveOverlay.DialogueSequenceModal ?: return@update state
+            if (overlay.currentIndex + 1 < overlay.beats.size) {
+                state.copy(activeOverlay = overlay.copy(currentIndex = overlay.currentIndex + 1))
+            } else {
+                state.copy(
+                    activeOverlay = ActiveOverlay.None,
+                    mudroomState = state.mudroomState.copy(isFlooding = false)
+                )
+            }
+        }
+    }
+
+    fun runDialogueCta(action: String) {
+        when (action) {
+            "GOTO_PORCH" -> {
+                _uiState.update {
+                    ChapterOneEngine.handleAction(it, ChapterOneActionType.GOTO_PORCH, ::nextSound)
+                }
+            }
+            "ENTER_MUDROOM" -> {
+                _uiState.update {
+                    ChapterOneEngine.handleAction(it, ChapterOneActionType.ENTER_MUDROOM, ::nextSound)
+                }
+            }
+            "ENTER_LIVING_ROOM" -> {
+                _uiState.update { state ->
+                    state.copy(
+                        currentRoomId = RoomId.SMART_HOUSE,
+                        visitedRooms = state.visitedRooms + RoomId.SMART_HOUSE,
+                        viewingBuildingExterior = false,
+                        smartHouseState = state.smartHouseState.copy(activeView = SmartHouseView.LIVING_HEARTH),
+                        mudroomState = state.mudroomState.copy(isFlooding = false),
+                        activeOverlay = ActiveOverlay.None,
+                        hintTargetHotspotId = null,
+                        storyBannerText = "You step into the Living Room! Admire the tall windows, find the Lab Notebook on the coffee table, and test the fireplace & couch!",
+                        lastSoundEvent = nextSound(SoundEffectType.CHIME)
+                    )
+                }
+            }
+            "OPEN_NOTEBOOK" -> openLabNotebook()
+            "PRESS_STEALTH_TV" -> {
+                _uiState.update {
+                    ChapterOneEngine.handleAction(it, ChapterOneActionType.TOGGLE_STEALTH_TV, ::nextSound)
+                }
+            }
+            "GOTO_KITCHEN" -> {
+                _uiState.update { state ->
+                    state.copy(
+                        smartHouseState = state.smartHouseState.copy(activeView = SmartHouseView.KITCHEN_PANTRY),
+                        activeOverlay = ActiveOverlay.None,
+                        hintTargetHotspotId = null,
+                        storyBannerText = "Welcome to the Kitchen! Inspect the upper cabinets, test the faucet or switches, and discover the narrow wooden pantry door.",
+                        lastSoundEvent = nextSound(SoundEffectType.CHIME)
+                    )
+                }
+            }
+            "OPEN_PANTRY" -> {
+                _uiState.update {
+                    ChapterOneEngine.handleAction(it, ChapterOneActionType.OPEN_ENDLESS_PANTRY, ::nextSound)
+                }
+            }
+            "GOTO_DINING" -> {
+                _uiState.update {
+                    ChapterOneEngine.handleAction(it, ChapterOneActionType.ENTER_DINING_ROOM, ::nextSound)
+                }
+            }
+            "GOTO_UPSTAIRS" -> {
+                _uiState.update {
+                    ChapterOneEngine.handleAction(it, ChapterOneActionType.CLIMB_STAIRS, ::nextSound)
+                }
+            }
+            "FINISH_CHAPTER_1" -> {
+                _uiState.update { state ->
+                    state.copy(
+                        activeOverlay = ActiveOverlay.ChapterOneCompleteModal,
+                        lastSoundEvent = nextSound(SoundEffectType.VICTORY)
+                    )
+                }
+            }
+            else -> dismissOverlay()
+        }
+        persistProgress()
+    }
+
+    fun handlePantryAction(action: String) {
+        _uiState.update { state ->
+            ChapterOneEngine.handlePantryAction(state, action, ::nextSound)
+        }
         persistProgress()
     }
 
@@ -252,6 +403,7 @@ class FaradayGameViewModel : ViewModel() {
             }
             state.copy(
                 screenMode = ScreenMode.PLAYING,
+                gameMode = GameMode.FREE_EXPLORE,
                 currentRoomId = roomId,
                 unlockedRooms = RoomId.entries.toSet(),
                 visitedRooms = state.visitedRooms + roomId,
@@ -357,15 +509,47 @@ class FaradayGameViewModel : ViewModel() {
 
     fun selectSmartHouseView(view: SmartHouseView) {
         _uiState.update { state ->
+            if (state.gameMode == GameMode.STORY) {
+                val ch1 = state.chapterOneState
+                val blockedReason = when (view) {
+                    SmartHouseView.KITCHEN_PANTRY -> if (!ch1.isStageUnlocked(ChapterOneStage.KITCHEN)) {
+                        "Investigate the Living Room first (including the couch armrest button!) to unlock the Kitchen."
+                    } else null
+                    SmartHouseView.GREAT_ROOM -> if (!ch1.isStageUnlocked(ChapterOneStage.DINING_ROOM)) {
+                        "Discover the narrow Pantry Door in the Kitchen and rotate the Endless Pantry shelves to unlock the Dining Room."
+                    } else null
+                    SmartHouseView.UPSTAIRS_HALLWAY -> if (!ch1.isStageUnlocked(ChapterOneStage.UPSTAIRS_HALLWAY)) {
+                        "Solve the Dining Room table mishap and retrieve the plates first to unlock the Upstairs Hallway!"
+                    } else null
+                    SmartHouseView.LIVING_HEARTH -> null
+                }
+                if (blockedReason != null) {
+                    return@update state.copy(
+                        storyBannerText = blockedReason,
+                        activeOverlay = ActiveOverlay.MessageCard(
+                            title = "Not Yet Unlocked in Chapter 1",
+                            body = blockedReason,
+                            badge = "Story Progression"
+                        )
+                    )
+                }
+            }
             state.copy(
                 smartHouseState = state.smartHouseState.copy(activeView = view),
+                hintTargetHotspotId = null,
                 storyBannerText = when (view) {
-                    SmartHouseView.GREAT_ROOM -> "You're in the Sterling Great Room—kitchen island on the left, bay-window dining nook in the center, and leather sectional on the right."
-                    SmartHouseView.KITCHEN_PANTRY -> "You're in the Sterling Kitchen—warm lantern light spills out of the glowing wooden pantry on the left!"
-                    SmartHouseView.LIVING_HEARTH -> "You're in the Double-Height Fireplace Lounge—snowy mountain pines rise outside beside the stone hearth and upstairs loft!"
+                    SmartHouseView.GREAT_ROOM -> if (state.gameMode == GameMode.STORY) {
+                        "Dining Room — watch out for that Large Red Button beside the table!"
+                    } else {
+                        "You're in the Sterling Great Room—kitchen island on the left, bay-window dining nook in the center, and leather sectional on the right."
+                    }
+                    SmartHouseView.KITCHEN_PANTRY -> "You're in the Sterling Kitchen—warm lantern light spills near the narrow wooden pantry door!"
+                    SmartHouseView.LIVING_HEARTH -> "You're in the Double-Height Living Room—snowy mountain pines rise outside beside the stone hearth and loft!"
+                    SmartHouseView.UPSTAIRS_HALLWAY -> "You're in the Upstairs Hallway—three mysterious wall switches sit beside the dark ceiling hatch."
                 }
             )
         }
+        persistProgress()
     }
 
     fun selectKidsWingSubRoom(subRoom: KidsWingSubRoom) {
@@ -771,15 +955,19 @@ class FaradayGameViewModel : ViewModel() {
 
     fun checkFluffForHint() {
         val state = _uiState.value
-        val hint = buildContextualHint(state)
-        val targetHotspotId = resolveHintTargetHotspotId(state)
+        val isChapterOneSpoilerFree = state.gameMode == GameMode.STORY && !state.fluffRescued
+        val (hint, targetHotspotId) = if (isChapterOneSpoilerFree) {
+            ChapterOneEngine.storyHintAndTarget(state)
+        } else {
+            buildContextualHint(state) to resolveHintTargetHotspotId(state)
+        }
         _uiState.update {
             it.copy(
                 hintsUsed = it.hintsUsed + 1,
                 hintTargetHotspotId = targetHotspotId,
                 activeOverlay = ActiveOverlay.FluffHintModal(
                     hint = hint,
-                    fluffMood = state.fluffMood,
+                    fluffMood = if (isChapterOneSpoilerFree) "Chapter 1 Tip" else state.fluffMood,
                     fluffRescued = state.fluffRescued
                 )
             )
@@ -789,6 +977,16 @@ class FaradayGameViewModel : ViewModel() {
     fun selectOrInspectInventoryItem(itemId: ItemId) {
         val state = _uiState.value
         val item = FaradayStoryData.items[itemId] ?: return
+        if (itemId == ItemId.SMART_HOUSE_MANUAL && (state.gameMode == GameMode.STORY || state.chapterOneState.notebookFound)) {
+            _uiState.update {
+                it.copy(
+                    selectedItemId = null,
+                    activeOverlay = ActiveOverlay.LabNotebookModal,
+                    lastSoundEvent = nextSound(SoundEffectType.CHIME)
+                )
+            }
+            return
+        }
         if (item.clueText != null) {
             _uiState.update {
                 it.copy(
@@ -886,6 +1084,12 @@ class FaradayGameViewModel : ViewModel() {
 
             is HotspotKind.MercantileAction -> {
                 handleMercantileAction(hotspot, kind.actionType)
+            }
+
+            is HotspotKind.ChapterOneAction -> {
+                _uiState.update { cur ->
+                    ChapterOneEngine.handleAction(cur, kind.actionType, ::nextSound)
+                }
             }
 
             is HotspotKind.InspectLore -> {
@@ -1224,28 +1428,111 @@ class FaradayGameViewModel : ViewModel() {
                 }
 
                 if (!mud.allTasksComplete) {
-                    // Fail state: Interactive 2.5s Mudroom Flood & Drain Sequence!
-                    _uiState.update {
-                        it.copy(
-                            mudroomState = MudroomState(
-                                collectedItems = emptySet(),
-                                placedItems = emptySet(),
-                                selectedItem = null,
+                    if (state.gameMode == GameMode.STORY) {
+                        // Non-punitive curiosity in Story Mode: playful splash rinse without erasing already-stowed items!
+                        _uiState.update {
+                            it.copy(
+                                mudroomState = mud.copy(
+                                    isFlooding = true,
+                                    floodSequenceNonce = mud.floodSequenceNonce + 1
+                                ),
+                                lastSoundEvent = nextSound(SoundEffectType.WATER_SPLASH),
+                                storyBannerText = "SPLASH! Water jets rinse the tiles and drain right out — stow the remaining winter gear before pressing again!",
+                                activeOverlay = ActiveOverlay.DialogueSequenceModal(
+                                    beats = listOf(
+                                        DialogueBeat(
+                                            speaker = "Realtor · Mudroom Splash!",
+                                            badge = "Curiosity Rewarded",
+                                            text = "Whoa — good reflexes! A quick splash of water rinsed across the tiles and swirled into the floor grates. Everything you've already stowed stayed safe and dry, so finish putting away the remaining shoes, coats, and gloves and press the switch again!"
+                                        )
+                                    )
+                                )
+                            )
+                        }
+                    } else {
+                        // Free Explore / Legacy Flood Gag: Interactive 2.5s Mudroom Flood & Drain Sequence!
+                        _uiState.update {
+                            it.copy(
+                                mudroomState = MudroomState(
+                                    collectedItems = emptySet(),
+                                    placedItems = emptySet(),
+                                    selectedItem = null,
+                                    isFlooding = true,
+                                    floodSequenceNonce = mud.floodSequenceNonce + 1,
+                                    systemActivated = false
+                                ),
+                                lastSoundEvent = nextSound(SoundEffectType.WATER_SPLASH),
+                                storyBannerText = "Flood Warning: Clear Floor Items! Cyan floor jets rise across the tile, then swirl down into the left and right grates!",
+                                activeOverlay = ActiveOverlay.MessageCard(
+                                    title = "Flood Warning: Clear Floor Items!",
+                                    body = "Oops! Now everything is wet. Pick up first!\n\n(The raised entry threshold kept the water contained while it swirled down the left and right floor grates—clear all coats, accessories, and boots off the floor before tapping the wall tablet!)",
+                                    badge = "Flood & Drain Sequence"
+                                )
+                            )
+                        }
+                    }
+                } else if (state.gameMode == GameMode.STORY) {
+                    // Story Mode Win: Trigger wash-and-drain animation + canonical 3-beat manuscript dialogue + unlock Living Room!
+                    _uiState.update { cur ->
+                        val nextManual = if (cur.chapterOneState.organizedManual.any { it.id == "m_mudroom" }) {
+                            cur.chapterOneState.organizedManual
+                        } else {
+                            cur.chapterOneState.organizedManual + OrganizedManualEntry(
+                                id = "m_mudroom",
+                                room = "Mudroom",
+                                controlName = "Self-Cleaning Floor Switch",
+                                instruction = "Hang coats, stow gloves/scarf, and line up boots first — then press the switch to wash snowmelt cleanly down the floor drains.",
+                                category = ManualEntryCategory.PRACTICAL
+                            )
+                        }
+                        val nextCh1 = cur.chapterOneState.copy(
+                            mudroomCleaned = true,
+                            stage = if (cur.chapterOneState.stage.ordinal < ChapterOneStage.LIVING_ROOM.ordinal) {
+                                ChapterOneStage.LIVING_ROOM
+                            } else cur.chapterOneState.stage,
+                            organizedManual = nextManual
+                        )
+                        cur.copy(
+                            chapterOneState = nextCh1,
+                            mudroomState = mud.copy(
+                                systemActivated = true,
                                 isFlooding = true,
-                                floodSequenceNonce = mud.floodSequenceNonce + 1,
-                                systemActivated = false
+                                floodSequenceNonce = mud.floodSequenceNonce + 1
                             ),
-                            lastSoundEvent = nextSound(SoundEffectType.WATER_SPLASH),
-                            storyBannerText = "Flood Warning: Clear Floor Items! Cyan floor jets rise across the tile, then swirl down into the left and right grates!",
-                            activeOverlay = ActiveOverlay.MessageCard(
-                                title = "Flood Warning: Clear Floor Items!",
-                                body = "Oops! Now everything is wet. Pick up first!\n\n(The raised entry threshold kept the water contained while it swirled down the left and right floor grates—clear all coats, accessories, and boots off the floor before tapping the wall tablet!)",
-                                badge = "Flood & Drain Sequence"
+                            solvedPuzzles = cur.solvedPuzzles + PuzzleType.MUDROOM_SYSTEM,
+                            unlockedRooms = cur.unlockedRooms + RoomId.SMART_HOUSE,
+                            lastSoundEvent = nextSound(SoundEffectType.VICTORY),
+                            storyBannerText = "Realtor: \"Oh. I guess that's what they meant by 'mudless mudroom.'\" — Living Room unlocked!",
+                            journal = cur.journal + JournalEntry(
+                                title = "The Mudless Mudroom",
+                                body = "With shoes, coats, and gloves tucked away, water washed neatly across the mudroom tiles and drained cleanly away!",
+                                roomTitle = state.currentRoom.title
+                            ),
+                            activeOverlay = ActiveOverlay.DialogueSequenceModal(
+                                beats = listOf(
+                                    DialogueBeat(
+                                        speaker = "Realtor",
+                                        badge = "Chapter 1 · Mudless Mudroom",
+                                        text = "\"Oh. I guess that's what they meant by 'mudless mudroom.'\""
+                                    ),
+                                    DialogueBeat(
+                                        speaker = "Zoey",
+                                        badge = "Mudroom Cleared!",
+                                        text = "\"Can I keep investigating? For science?\""
+                                    ),
+                                    DialogueBeat(
+                                        speaker = "Lyra",
+                                        badge = "Living Room Unlocked!",
+                                        text = "\"For science.\"",
+                                        ctaLabel = "Step Into Living Room →",
+                                        ctaAction = "ENTER_LIVING_ROOM"
+                                    )
+                                )
                             )
                         )
                     }
                 } else {
-                    // Win state: Clean mudroom, safe wash & lights ON!
+                    // Free Explore Win state: Clean mudroom, safe wash & lights ON!
                     _uiState.update {
                         it.copy(
                             mudroomState = mud.copy(systemActivated = true, isFlooding = false),
@@ -1270,7 +1557,23 @@ class FaradayGameViewModel : ViewModel() {
 
             MudroomActionType.ENTER_LIVING_ROOM -> {
                 if (mud.systemActivated) {
-                    travelToRoom(RoomId.SMART_HOUSE)
+                    if (state.gameMode == GameMode.STORY) {
+                        _uiState.update { cur ->
+                            cur.copy(
+                                currentRoomId = RoomId.SMART_HOUSE,
+                                visitedRooms = cur.visitedRooms + RoomId.SMART_HOUSE,
+                                viewingBuildingExterior = false,
+                                smartHouseState = cur.smartHouseState.copy(activeView = SmartHouseView.LIVING_HEARTH),
+                                mudroomState = cur.mudroomState.copy(isFlooding = false),
+                                activeOverlay = ActiveOverlay.None,
+                                hintTargetHotspotId = null,
+                                storyBannerText = "Welcome to the Living Room! Admire the tall windows, find the Lab Notebook, and test the fireplace & couch!",
+                                lastSoundEvent = nextSound(SoundEffectType.CHIME)
+                            )
+                        }
+                    } else {
+                        travelToRoom(RoomId.SMART_HOUSE)
+                    }
                 } else {
                     _uiState.update {
                         it.copy(
@@ -1695,7 +1998,7 @@ class FaradayGameViewModel : ViewModel() {
         val meal = state.gravyTrainMealState
 
         if (dish.targetDiner == null) {
-            val feedback = "Ooh, ${dish.displayName} smells incredible, but Finn is on a mission for his signature international sampler from the track ends: Street Tacos (Mexican End), Sushi Roll (Asian End), and Shepherd's Pie (Irish Pub End)!"
+            val feedback = "Ooh, ${dish.displayName} smells incredible, but Finn is on a mission for his signature international sampler from the track ends: Street Tacos (Mexican End), Sushi Roll (Asian End), and Shepherd's Pie (Ireland Counter)!"
             _uiState.update {
                 it.copy(
                     gravyTrainMealState = meal.copy(finnFeedback = feedback),
@@ -1814,10 +2117,10 @@ class FaradayGameViewModel : ViewModel() {
         if (controlIndex == 4) {
             _uiState.update {
                 it.copy(
-                    smartHouseState = SmartHousePuzzleState(
+                    smartHouseState = it.smartHouseState.copy(
                         enteredSequence = emptyList(),
                         ladderTriggered = true,
-                        feedbackMessage = "CLATTER! That unlabeled brass lever dropped the vintage ceiling ladder! 'The house hit me!' Resetting safely—follow the 4-step Lab Notebook order!"
+                        feedbackMessage = "CLATTER! That unlabeled brass lever buzzed ominously! Resetting safely—follow the 4-step Lab Notebook order!"
                     )
                 )
             }
@@ -1830,20 +2133,71 @@ class FaradayGameViewModel : ViewModel() {
 
         if (updatedSeq.size == 4) {
             if (updatedSeq == FaradayStoryData.smartHouseSolution) {
-                completePuzzle(
-                    puzzleType = PuzzleType.SMART_HOUSE_PANEL,
-                    unlockRoom = RoomId.RISING_SPOON,
-                    rewardItem = null,
-                    title = "The Benevolent Overlord Calmed!",
-                    body = "WHIR-DING! The dining tabletop glides open, the fireplace glows steady, and the family piles back in the car! Dr. Arthur says to head three blocks down Main Street to Tilly's Rising Spoon—just don't argue with her oven!"
-                )
+                if (state.gameMode == GameMode.STORY) {
+                    _uiState.update { cur ->
+                        val nextManual = if (cur.chapterOneState.organizedManual.any { it.id == "m_dining_retrieve" }) {
+                            cur.chapterOneState.organizedManual
+                        } else {
+                            cur.chapterOneState.organizedManual + OrganizedManualEntry(
+                                id = "m_dining_retrieve",
+                                room = "Dining Room",
+                                controlName = "Table Pedestal Retrieval Panel",
+                                instruction = "Insert Brass Override Key from Pantry Bay #3 and enter: Mudroom Wash → Instant Hearth → Stealth TV → Rotating Pantry (skip the unlabeled lever).",
+                                category = ManualEntryCategory.PRACTICAL
+                            )
+                        }
+                        val nextCh1 = cur.chapterOneState.copy(
+                            dishesRetrieved = true,
+                            stage = if (cur.chapterOneState.stage.ordinal < ChapterOneStage.UPSTAIRS_HALLWAY.ordinal) {
+                                ChapterOneStage.UPSTAIRS_HALLWAY
+                            } else cur.chapterOneState.stage,
+                            organizedManual = nextManual
+                        )
+                        cur.copy(
+                            chapterOneState = nextCh1,
+                            solvedPuzzles = cur.solvedPuzzles + PuzzleType.SMART_HOUSE_PANEL,
+                            smartHouseState = cur.smartHouseState.copy(
+                                enteredSequence = updatedSeq,
+                                ladderTriggered = false,
+                                feedbackMessage = "WHIR-DING! Every plate, glass, and fork rises cleanly back onto the dining table!"
+                            ),
+                            storyBannerText = "Dinner saved! Every plate and glass returned cleanly — climb the stairs to explore the Upstairs Hallway!",
+                            journal = cur.journal + JournalEntry(
+                                title = "Dinner Retrieved From the Table Vault!",
+                                body = "Using the Brass Override Key from Pantry Bay #3 and the Lab Notebook sequence, the seamless tabletop slid open and returned all the dishes.",
+                                roomTitle = "Dining Room"
+                            ),
+                            lastSoundEvent = nextSound(SoundEffectType.VICTORY),
+                            activeOverlay = ActiveOverlay.DialogueSequenceModal(
+                                beats = listOf(
+                                    DialogueBeat(
+                                        speaker = "Narrator · Dinner Retrieved!",
+                                        badge = "Upstairs Hallway Unlocked!",
+                                        text = "WHIRRR-DING! The seamless tabletop glides open and lifts every single plate, glass, and fork right back into place — still warm! Now the family can check out the Upstairs Hallway.",
+                                        ctaLabel = "Climb to Upstairs Hallway →",
+                                        ctaAction = "GOTO_UPSTAIRS"
+                                    )
+                                )
+                            )
+                        )
+                    }
+                    persistProgress()
+                } else {
+                    completePuzzle(
+                        puzzleType = PuzzleType.SMART_HOUSE_PANEL,
+                        unlockRoom = RoomId.RISING_SPOON,
+                        rewardItem = null,
+                        title = "The Benevolent Overlord Calmed!",
+                        body = "WHIR-DING! The dining tabletop glides open, the fireplace glows steady, and the family piles back in the car! Dr. Arthur says to head three blocks down Main Street to Tilly's Rising Spoon—just don't argue with her oven!"
+                    )
+                }
             } else {
                 _uiState.update {
                     it.copy(
-                        smartHouseState = SmartHousePuzzleState(
+                        smartHouseState = it.smartHouseState.copy(
                             enteredSequence = emptyList(),
                             ladderTriggered = false,
-                            feedbackMessage = "BZZT! The dining table hummed and stayed closed—check the Tattered Lab Notebook order (Mudroom → Hearth → Stealth TV → Pantry) and try again!"
+                            feedbackMessage = "BZZT! The dining table hummed and stayed closed—check the Lab Notebook order (Mudroom → Hearth → Stealth TV → Pantry) and try again!"
                         )
                     )
                 }
@@ -1851,7 +2205,7 @@ class FaradayGameViewModel : ViewModel() {
         } else {
             _uiState.update {
                 it.copy(
-                    smartHouseState = SmartHousePuzzleState(
+                    smartHouseState = it.smartHouseState.copy(
                         enteredSequence = updatedSeq,
                         ladderTriggered = false,
                         feedbackMessage = "Activated $controlName! (${updatedSeq.size} of 4 safe house controls)"
@@ -1864,8 +2218,10 @@ class FaradayGameViewModel : ViewModel() {
     fun resetSmartHousePanel() {
         _uiState.update {
             it.copy(
-                smartHouseState = SmartHousePuzzleState(
-                    feedbackMessage = "Panel cleared! Tap the 4 safe controls in the Tattered Lab Notebook order."
+                smartHouseState = it.smartHouseState.copy(
+                    enteredSequence = emptyList(),
+                    ladderTriggered = false,
+                    feedbackMessage = "Panel cleared! Tap the 4 safe controls in the Lab Notebook order."
                 )
             )
         }
@@ -2205,11 +2561,11 @@ class FaradayGameViewModel : ViewModel() {
                 !state.gravyTrainMealState.kidsMealComplete ->
                     "Swivel around to the passing crimson Tuscan Pasta Train in the foreground! Lift warming domes for Ayla's Classic Spaghetti and Zoey's 3-pasta flight (Penne, Rigatoni, Fusilli)!"
                 !state.gravyTrainMealState.finnMealComplete ->
-                    "Now tap the exposed General Pickup Track Ends in the upper-left! Grab Street Tacos (Mexican End), Sushi Roll (Asian End), and Shepherd's Pie (Irish Pub End) for Finn!"
+                    "Now tap the exposed General Pickup Track Ends in the upper-right! Grab Street Tacos (Mexican End), Sushi Roll (Asian End), and Shepherd's Pie (Ireland Counter) for Finn!"
                 ItemId.CONDUCTOR_KEY !in state.inventory && ItemId.CONDUCTOR_KEY !in state.usedItems ->
-                    "Fluff peeks out of your coat pocket and chirps toward the crimson Tuscan locomotive caboose on the right—Walt's Brass Conductor Key is tucked right inside!"
+                    "Fluff peeks out of your coat pocket and chirps toward the steaming México Express brass locomotive on the left—Walt's Brass Conductor Key is tucked right inside!"
                 ItemId.TRAIN_SCHEDULE !in state.inventory ->
-                    "Fluff nudges your thumb toward the miniature Tuscan Piazza & Leaning Tower diorama in the center—Sylvie's 4-bell Route Schedule is tucked right beside it!"
+                    "Fluff nudges your thumb toward the miniature Ireland castle and cottage diorama on Counter 3—Sylvie's 4-bell Route Schedule is tucked right beside it!"
                 ChoiceId.GRAVY_TRAIN_TEST !in state.choicesMade ->
                     "Talk to Conductor Walt Bellwether on the right to choose how to test Fluff's calm resonance at The Gravy Train!"
                 PuzzleType.TRAIN_CHIMES !in state.solvedPuzzles ->

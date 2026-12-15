@@ -66,7 +66,7 @@ object FaradayStoryData {
             id = ItemId.TRAIN_SCHEDULE,
             name = "Sylvie's Route Schedule",
             shortName = "Route Clue",
-            description = "A flour-dusted route card tucked by the Tuscan diorama showing the exact 4-bell dispatch order so Walt's trains never collide!",
+            description = "A flour-dusted route card tucked by the Ireland castle diorama showing the exact 4-bell dispatch order so Walt's trains never collide!",
             clueText = "Gravy Train 4-Chime Sequence:\n1st: Tuscan Red\n2nd: Dessert Gold\n3rd: Irish Pine\n4th: Frost Blue",
             iconType = ItemIconType.MUSIC
         ),
@@ -766,16 +766,16 @@ object FaradayStoryData {
             id = RoomId.GRAVY_TRAIN,
             number = 7,
             title = "The Whistle-Stop World Kitchen",
-            subtitle = "México, Italia, Irish Pub, Paris & China Toy-Train Loops + Dessert World",
+            subtitle = "México, Italia, Ireland & China Toy-Train Counters + Dessert World & Drinks Self-Serve",
             imageRes = R.drawable.img_room_gravy_train,
-            imageAspectRatio = 1670f / 942f,
-            introStory = "All aboard Walt & Sylvie's Whistle-Stop World Kitchen! Five U-shaped steel tracks loop around miniature dioramas of México, Italia, the new emerald-and-oak Irish Pub booth, Paris, and China as steaming brass locomotives deliver domed dishes from the central open kitchen—and through the glowing back-right arch sparkles Dessert World's tiered chocolate fountain!",
+            imageAspectRatio = 1672f / 941f,
+            introStory = "All aboard Walt & Sylvie's Whistle-Stop World Kitchen! Four U-shaped steel tracks loop around miniature dioramas of México, Italia, Ireland, and China as steaming brass locomotives deliver domed dishes from the central open kitchen—while Dessert World's tiered chocolate fountain and the Drinks Self-Serve bar gleam in the back-right archway!",
             exitLabel = "Follow Crumbs to Secret Lab",
             puzzleType = PuzzleType.TRAIN_CHIMES,
             hotspots = listOf(
                 Hotspot(
                     id = "train_pasta_cars",
-                    label = "Italia Toy-Train Loop (Kids)",
+                    label = "Italia Toy-Train Counter (Kids)",
                     normX = 0.36f,
                     normY = 0.72f,
                     normWidth = 0.20f,
@@ -784,8 +784,8 @@ object FaradayStoryData {
                 ),
                 Hotspot(
                     id = "train_pickup_ends",
-                    label = "Dessert World & Global Pickup Counters",
-                    normX = 0.80f,
+                    label = "Dessert World, Drinks & Global Pickup",
+                    normX = 0.82f,
                     normY = 0.44f,
                     normWidth = 0.22f,
                     normHeight = 0.26f,
@@ -794,7 +794,7 @@ object FaradayStoryData {
                 Hotspot(
                     id = "train_shelves",
                     label = "México Express Brass Locomotive",
-                    normX = 0.14f,
+                    normX = 0.13f,
                     normY = 0.72f,
                     normWidth = 0.20f,
                     normHeight = 0.26f,
@@ -807,16 +807,16 @@ object FaradayStoryData {
                 ),
                 Hotspot(
                     id = "train_diorama",
-                    label = "Miniature Paris Eiffel Diorama",
-                    normX = 0.62f,
+                    label = "Miniature Ireland Castle & Cottage Diorama",
+                    normX = 0.64f,
                     normY = 0.66f,
                     normWidth = 0.20f,
                     normHeight = 0.28f,
                     kind = HotspotKind.FindItem(
                         itemId = ItemId.TRAIN_SCHEDULE,
                         discoveryTitle = "Found: Sylvie's Route Schedule!",
-                        discoveryStory = "Nestled beside the miniature Eiffel Tower and blossom-lined Paris river bridge is Sylvie's route card! It lists the 4-chime dispatch sequence: Tuscan Red, Dessert Gold, Irish Pine, then Frost Blue!",
-                        afterFoundMessage = "Miniature landmarks from México, Italia, Paris, and China glow warmly inside every track island. Tap Sylvie's Route Schedule in your satchel anytime!"
+                        discoveryStory = "Nestled beside the miniature stone castle, arched river bridge, and thatched Ireland cottage is Sylvie's route card! It lists the 4-chime dispatch sequence: Tuscan Red, Dessert Gold, Irish Pine, then Frost Blue!",
+                        afterFoundMessage = "Miniature landmarks from México, Italia, Ireland, and China glow warmly inside every track island. Tap Sylvie's Route Schedule in your satchel anytime!"
                     )
                 ),
                 Hotspot(
@@ -834,61 +834,52 @@ object FaradayStoryData {
                 Hotspot(
                     id = "train_chime_box",
                     label = "China Loop & Track Chime Switchboard",
-                    normX = 0.85f,
+                    normX = 0.87f,
                     normY = 0.72f,
                     normWidth = 0.20f,
                     normHeight = 0.26f,
                     kind = HotspotKind.UseItemOrPuzzle(
                         requiredItems = listOf(ItemId.CONDUCTOR_KEY),
-                        missingItemPrompt = "Five gleaming railway signal bells sit mounted along the China pagoda loop rail, locked tight! Check the steaming México brass locomotive on the left for Walt's Conductor Key.",
+                        missingItemPrompt = "Four gleaming railway signal bells sit mounted along the China pagoda loop rail, locked tight! Check the steaming México brass locomotive on the left for Walt's Conductor Key.",
                         onItemPlacedMessage = "Click-whir! Walt's Conductor Key unlocks the track switchboard—now chime the 4 regional bells in Sylvie's route order!",
                         puzzleType = PuzzleType.TRAIN_CHIMES,
-                        solvedMessage = "DING-DING! Every global locomotive glides smoothly past Dessert World's chocolate fountain! Walt hands you a Copper Coupling Lead for Finn—just as you remember Fluff's midnight cracker-crumb trail back home!"
+                        solvedMessage = "DING-DING! Every global locomotive glides smoothly past Dessert World's chocolate fountain and Drinks Self-Serve! Walt hands you a Copper Coupling Lead for Finn—just as you remember Fluff's midnight cracker-crumb trail back home!"
                     )
                 ),
                 Hotspot(
                     id = "track_mexico",
-                    label = "México Booth Train Track",
-                    normX = 0.21f,
-                    normY = 0.54f,
-                    normWidth = 0.14f,
-                    normHeight = 0.14f,
+                    label = "México Counter Train Track",
+                    normX = 0.16f,
+                    normY = 0.56f,
+                    normWidth = 0.15f,
+                    normHeight = 0.15f,
                     kind = HotspotKind.GravyTrainAction(GravyTrainActionType.LAUNCH_EXPRESS)
                 ),
                 Hotspot(
                     id = "track_italia",
-                    label = "Italia Booth Train Track",
-                    normX = 0.39f,
-                    normY = 0.54f,
-                    normWidth = 0.14f,
-                    normHeight = 0.14f,
+                    label = "Italia Counter Train Track",
+                    normX = 0.37f,
+                    normY = 0.56f,
+                    normWidth = 0.15f,
+                    normHeight = 0.15f,
                     kind = HotspotKind.GravyTrainAction(GravyTrainActionType.LAUNCH_EXPRESS)
                 ),
                 Hotspot(
-                    id = "track_irish_pub",
-                    label = "Irish Pub Booth Train Track",
-                    normX = 0.50f,
-                    normY = 0.62f,
-                    normWidth = 0.14f,
-                    normHeight = 0.18f,
-                    kind = HotspotKind.GravyTrainAction(GravyTrainActionType.LAUNCH_EXPRESS)
-                ),
-                Hotspot(
-                    id = "track_paris",
-                    label = "Paris Booth Train Track",
-                    normX = 0.61f,
-                    normY = 0.54f,
-                    normWidth = 0.14f,
-                    normHeight = 0.14f,
+                    id = "track_ireland",
+                    label = "Ireland Counter Train Track",
+                    normX = 0.64f,
+                    normY = 0.56f,
+                    normWidth = 0.15f,
+                    normHeight = 0.15f,
                     kind = HotspotKind.GravyTrainAction(GravyTrainActionType.LAUNCH_EXPRESS)
                 ),
                 Hotspot(
                     id = "track_china",
-                    label = "China Booth Train Track",
-                    normX = 0.79f,
-                    normY = 0.54f,
-                    normWidth = 0.14f,
-                    normHeight = 0.14f,
+                    label = "China Counter Train Track",
+                    normX = 0.84f,
+                    normY = 0.56f,
+                    normWidth = 0.15f,
+                    normHeight = 0.15f,
                     kind = HotspotKind.GravyTrainAction(GravyTrainActionType.LAUNCH_EXPRESS)
                 )
             ),
@@ -1043,7 +1034,7 @@ object FaradayStoryData {
             number = 10,
             title = "The Clockwork Mercantile",
             subtitle = "Faraday Falls General Grocery & Rotating Aisle",
-            imageRes = R.drawable.img_room_clockwork_mercantile,
+            imageRes = R.drawable.img_mercantile_cereal,
             imageAspectRatio = 1672f / 941f,
             introStory = "Chapter 10: Welcome to Faraday Falls General Grocery — Mabel & Jasper's Clockwork Mercantile! Fresh potatoes, carrots, and onions pile high on the central produce island, warm knit sweaters and hardware line the left shelves, and at the heart of the store hums Jasper's brass-geared Rotating Aisle System with its push-button Aisle Control console!",
             exitLabel = "Step Out to Downtown",
@@ -1052,10 +1043,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "mercantile_gear_carousel",
                     label = "Rotating Aisle & Brass Control Console",
-                    normX = 0.62f,
-                    normY = 0.46f,
-                    normWidth = 0.34f,
-                    normHeight = 0.56f,
+                    normX = 0.594f,
+                    normY = 0.449f,
+                    normWidth = 0.24f,
+                    normHeight = 0.42f,
                     kind = HotspotKind.MercantileAction(MercantileActionType.SPIN_CAROUSEL)
                 ),
                 Hotspot(

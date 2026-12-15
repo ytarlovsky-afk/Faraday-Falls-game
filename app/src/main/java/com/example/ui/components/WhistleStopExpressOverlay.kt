@@ -181,10 +181,7 @@ fun WhistleStopExpressTracksLayer(
             val h = size.height
             if (w <= 0f || h <= 0f) return@Canvas
 
-            // Emerald-and-oak central Irish Pub booth deck seated between Italia & Paris
-            drawIrishPubBoothDeck()
-
-            // Subtle curved U-bend rail highlights aligned directly to all 5 painted tracks
+            // Subtle curved U-bend rail highlights aligned directly to all 4 painted tracks
             ExpressRegion.entries.forEach { region ->
                 val accent = Color(region.accentHex)
                 val fullLoop = Path().apply {

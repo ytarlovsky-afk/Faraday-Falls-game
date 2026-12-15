@@ -385,7 +385,7 @@ fun GravyTrainFinnFoodDialog(
                 PassengerOrderCard(
                     name = "Finn's Global Sampler Platter",
                     progress = "${mealState.finnDishCount}/3 Loop Ends",
-                    details = "Mexican End (Tacos)  •  Asian End (Sushi)  •  Irish Pub End (Shepherd's Pie)",
+                    details = "Mexican End (Tacos)  •  Asian End (Sushi)  •  Ireland Counter (Shepherd's Pie)",
                     complete = mealState.finnMealComplete,
                     accent = FestivePalette.PineBell,
                     modifier = Modifier.fillMaxWidth()
@@ -404,7 +404,7 @@ fun GravyTrainFinnFoodDialog(
                                 val accentColor = when {
                                     dish.stationLabel.contains("Mexican") -> Color(0xFFD46A2E)
                                     dish.stationLabel.contains("Asian") -> FestivePalette.RubyBell
-                                    dish.stationLabel.contains("Irish") -> FestivePalette.PineBell
+                                    dish.stationLabel.contains("Ireland") || dish.stationLabel.contains("Irish") -> FestivePalette.PineBell
                                     else -> FestivePalette.GoldBell
                                 }
                                 FoodStationCard(
