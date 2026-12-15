@@ -96,6 +96,7 @@ import com.example.data.FaradayWorldData
 import com.example.model.ActiveOverlay
 import com.example.model.GameUiState
 import com.example.model.RoomId
+import com.example.model.SceneGeometry
 import com.example.model.WorldDiscoverySpot
 import com.example.model.WorldLocationPin
 import com.example.ui.components.DominiAdaptiveCabinet
@@ -129,6 +130,7 @@ fun FaradayWorldScreen(
     onDiscoverWorldSpot: (WorldDiscoverySpot) -> Unit,
     onDismissDiscovery: () -> Unit,
     onOpenJournal: () -> Unit,
+    onReopenDialogue: (String) -> Unit = {},
     onDismissOverlay: () -> Unit,
     onToggleOrientation: () -> Unit,
     onReturnToTitle: () -> Unit
@@ -190,7 +192,7 @@ fun FaradayWorldScreen(
             ) {
                 val viewportW = constraints.maxWidth.toFloat().coerceAtLeast(1f)
                 val viewportH = constraints.maxHeight.toFloat().coerceAtLeast(1f)
-                val imageRatio = 16f / 9f
+                val imageRatio = SceneGeometry.WORLD_MAP_SIZE.aspectRatio
                 val viewportRatio = viewportW / viewportH
 
                 val fitW: Float
@@ -327,7 +329,7 @@ fun FaradayWorldScreen(
                         Image(
                             painter = painterResource(id = R.drawable.img_world_faraday_map),
                             contentDescription = "Winter aerial view of Faraday Falls Valley",
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.FillBounds,
                             modifier = Modifier.fillMaxSize()
                         )
 
@@ -830,36 +832,34 @@ fun FaradayWorldScreen(
             }
         }
 
-        // World Discovery Lore Sheet (viewport-responsive with internal scrolling)
+        // Non-blocking World Discovery Lore Card (outer wrapper passes touches through to the map!)
         state.worldMapState.activeDiscovery?.let { spot ->
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(DominiGlassPalette.ScrimDark)
-                    .clickable(onClick = onDismissDiscovery)
                     .statusBarsPadding()
                     .navigationBarsPadding()
-                    .padding(14.dp),
-                contentAlignment = Alignment.BottomCenter
+                    .padding(horizontal = 12.dp, vertical = 68.dp),
+                contentAlignment = if (spot.normY > 0.55f) Alignment.TopCenter else Alignment.BottomCenter
             ) {
-                val responsiveMaxHeight = (maxHeight - 12.dp).coerceAtLeast(180.dp)
+                val responsiveMaxHeight = (maxHeight * 0.45f).coerceIn(160.dp, 280.dp)
                 Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = DominiGlassPalette.GlassBottom,
+                    shape = RoundedCornerShape(20.dp),
+                    color = DominiGlassPalette.GlassBottom.copy(alpha = 0.95f),
                     border = BorderStroke(1.8.dp, DominiGlassPalette.GoldFiligree),
+                    shadowElevation = 10.dp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .widthIn(max = 520.dp)
                         .heightIn(max = responsiveMaxHeight)
-                        .clickable(enabled = false) {}
                         .testTag("world_discovery_dialog")
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .verticalScroll(rememberScrollState())
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -881,27 +881,27 @@ fun FaradayWorldScreen(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
-                            IconButton(onClick = onDismissDiscovery, modifier = Modifier.size(48.dp)) {
+                            IconButton(onClick = onDismissDiscovery, modifier = Modifier.size(44.dp)) {
                                 Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cd_close), tint = DominiGlassPalette.MistSubtext)
                             }
                         }
                         Text(
                             text = spot.title,
-                            style = MaterialTheme.typography.headlineSmall,
+                            style = MaterialTheme.typography.titleLarge,
                             color = DominiGlassPalette.GoldTitle
                         )
                         Text(
                             text = spot.description,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = DominiGlassPalette.IvoryBody
                         )
                         Button(
                             onClick = onDismissDiscovery,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp)
+                                .height(44.dp)
                                 .testTag("world_discovery_close_button"),
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = DominiGlassPalette.EmeraldButton)
                         ) {
                             Text("Keep Exploring Faraday Falls", style = MaterialTheme.typography.labelLarge)
@@ -912,7 +912,11 @@ fun FaradayWorldScreen(
         }
 
         if (state.activeOverlay == ActiveOverlay.JournalModal) {
-            StoryJournalDialog(state = state, onDismiss = onDismissOverlay)
+            StoryJournalDialog(
+                state = state,
+                onReopenDialogue = onReopenDialogue,
+                onDismiss = onDismissOverlay
+            )
         }
     }
 }

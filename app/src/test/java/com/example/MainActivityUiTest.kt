@@ -14,6 +14,7 @@ import com.example.model.MudroomItemId
 import com.example.model.PuzzleType
 import com.example.model.RoomId
 import com.example.model.ScreenMode
+import com.example.model.SmartHouseView
 import com.example.ui.theme.FaradayFallsTheme
 import com.example.viewmodel.FaradayGameViewModel
 import org.junit.Assert.assertEquals
@@ -44,11 +45,15 @@ class MainActivityUiTest {
         }
         composeRule.mainClock.advanceTimeBy(100)
 
-        // 1. Title screen renders cleanly with Begin Adventure immediately visible
-        composeRule.onNodeWithTag("begin_adventure_button")
+        // 1. Title screen renders cleanly with Begin Story Adventure immediately visible
+        composeRule.onNodeWithTag("new_game_button")
             .assertIsDisplayed()
             .performClick()
-        composeRule.mainClock.advanceTimeBy(600)
+        composeRule.mainClock.advanceTimeBy(300)
+        // Switch to Free Exploration at Exterior to exercise the full 8-room prologue & town playthrough
+        vm.startFreeExploration()
+        vm.travelToRoom(RoomId.EXTERIOR, startAtExterior = false)
+        composeRule.mainClock.advanceTimeBy(400)
 
         // 2. Scene 1: Exterior — verify Debug Hotspots toggle & tap Front Porch
         assertEquals(RoomId.EXTERIOR, vm.uiState.value.currentRoomId)
@@ -115,6 +120,8 @@ class MainActivityUiTest {
 
         // 5. Scene 4: Double-Height Living Room ("The Benevolent Overlord")
         assertEquals(RoomId.SMART_HOUSE, vm.uiState.value.currentRoomId)
+        vm.selectSmartHouseView(SmartHouseView.GREAT_ROOM)
+        composeRule.mainClock.advanceTimeBy(150)
         composeRule.onNodeWithTag("hud_map_button").assertIsDisplayed()
         composeRule.onNodeWithTag("hud_journal_button").assertIsDisplayed()
         composeRule.onNodeWithTag("toggle_orientation_button").assertIsDisplayed()
@@ -144,12 +151,18 @@ class MainActivityUiTest {
         composeRule.onNodeWithTag("message_close_button").performClick()
         composeRule.mainClock.advanceTimeBy(200)
 
+        // Switch to Fireplace Lounge sub-view for hearth button
+        vm.selectSmartHouseView(SmartHouseView.LIVING_HEARTH)
+        composeRule.mainClock.advanceTimeBy(200)
         composeRule.onNodeWithTag("hotspot_house_fireplace_button").assertIsDisplayed().performClick()
         composeRule.mainClock.advanceTimeBy(250)
         assertTrue(vm.uiState.value.smartHouseState.fireplaceLit)
         composeRule.onNodeWithTag("message_close_button").performClick()
         composeRule.mainClock.advanceTimeBy(200)
 
+        // Switch to Kitchen & Pantry sub-view for rotating pantry & Brass Override Key
+        vm.selectSmartHouseView(SmartHouseView.KITCHEN_PANTRY)
+        composeRule.mainClock.advanceTimeBy(200)
         // 1st tap opens the shut pantry door
         composeRule.onNodeWithTag("hotspot_house_rotating_pantry").performClick()
         composeRule.mainClock.advanceTimeBy(250)
@@ -165,7 +178,9 @@ class MainActivityUiTest {
         composeRule.onNodeWithTag("message_close_button").performClick()
         composeRule.mainClock.advanceTimeBy(200)
 
-        // Story Choice ("For science!")
+        // Return to Great Room sub-view for sectional couch story choice & Smart House Control Panel
+        vm.selectSmartHouseView(SmartHouseView.GREAT_ROOM)
+        composeRule.mainClock.advanceTimeBy(200)
         composeRule.onNodeWithTag("hotspot_house_sectional_couch").performClick()
         composeRule.mainClock.advanceTimeBy(200)
         composeRule.onNodeWithTag("story_choice_dialog").assertIsDisplayed()
@@ -175,7 +190,6 @@ class MainActivityUiTest {
         composeRule.onNodeWithTag("message_close_button").performClick()
         composeRule.mainClock.advanceTimeBy(200)
 
-        // Solve Smart House Control Panel
         composeRule.onNodeWithTag("hotspot_house_dining_table").performClick()
         composeRule.mainClock.advanceTimeBy(200)
         composeRule.onNodeWithTag("quick_use_item_button").assertIsDisplayed().performClick()
@@ -302,7 +316,8 @@ class MainActivityUiTest {
     fun `render widescreen landscape mode cleanly with zoom controls and mudroom gameplay`() {
         composeRule.mainClock.autoAdvance = false
         val vm = FaradayGameViewModel()
-        vm.startNewAdventure()
+        vm.startFreeExploration()
+        vm.travelToRoom(RoomId.EXTERIOR, startAtExterior = false)
 
         composeRule.setContent {
             FaradayFallsTheme(darkTheme = true) {

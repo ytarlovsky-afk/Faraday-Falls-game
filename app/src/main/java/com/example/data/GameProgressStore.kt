@@ -3,6 +3,8 @@ package com.example.data
 import android.content.Context
 import com.example.model.ChapterOneStage
 import com.example.model.ChapterOneState
+import com.example.model.DialogueBeat
+import com.example.model.DialogueLogEntry
 import com.example.model.GameMode
 import com.example.model.GameUiState
 import com.example.model.ItemId
@@ -47,7 +49,8 @@ data class SavedGameProgress(
     val apothecarySalveMixed: Boolean,
     val expressHighScore: Int,
     val expressRewardClaimed: Boolean,
-    val journal: List<JournalEntry>
+    val journal: List<JournalEntry>,
+    val dialogueHistory: List<DialogueLogEntry> = emptyList()
 ) {
     fun toJson(): String {
         val root = JSONObject()
@@ -146,6 +149,29 @@ data class SavedGameProgress(
             )
         }
         root.put("journal", journalArr)
+
+        val dlgArr = JSONArray()
+        dialogueHistory.take(30).forEach { log ->
+            val beatsArr = JSONArray()
+            log.beats.forEach { b ->
+                beatsArr.put(
+                    JSONObject().apply {
+                        put("speaker", b.speaker)
+                        put("text", b.text)
+                        if (b.badge != null) put("badge", b.badge)
+                    }
+                )
+            }
+            dlgArr.put(
+                JSONObject().apply {
+                    put("id", log.id)
+                    put("roomTitle", log.roomTitle)
+                    put("title", log.title)
+                    put("beats", beatsArr)
+                }
+            )
+        }
+        root.put("dialogueHistory", dlgArr)
         return root.toString()
     }
 
@@ -187,6 +213,7 @@ data class SavedGameProgress(
                 rewardClaimed = expressRewardClaimed
             ),
             journal = journal,
+            dialogueHistory = dialogueHistory,
             storyBannerText = banner,
             hasSavedProgress = true
         )
@@ -217,7 +244,8 @@ data class SavedGameProgress(
             apothecarySalveMixed = state.apothecarySalveMixed,
             expressHighScore = state.whistleStopExpress.highScore,
             expressRewardClaimed = state.whistleStopExpress.rewardClaimed,
-            journal = state.journal.take(40)
+            journal = state.journal.take(40),
+            dialogueHistory = state.dialogueHistory.take(30)
         )
 
         fun fromJson(raw: String): SavedGameProgress? = runCatching {
@@ -263,6 +291,36 @@ data class SavedGameProgress(
                             isChoice = item.optBoolean("isChoice", false)
                         )
                     )
+                }
+            }
+
+            val dialogueEntries = buildList {
+                val arr = obj.optJSONArray("dialogueHistory") ?: return@buildList
+                for (i in 0 until arr.length()) {
+                    val item = arr.optJSONObject(i) ?: continue
+                    val beatsArr = item.optJSONArray("beats") ?: continue
+                    val beats = buildList {
+                        for (j in 0 until beatsArr.length()) {
+                            val b = beatsArr.optJSONObject(j) ?: continue
+                            add(
+                                DialogueBeat(
+                                    speaker = b.optString("speaker"),
+                                    text = b.optString("text"),
+                                    badge = b.optString("badge").takeIf { it.isNotBlank() }
+                                )
+                            )
+                        }
+                    }
+                    if (beats.isNotEmpty()) {
+                        add(
+                            DialogueLogEntry(
+                                id = item.optString("id"),
+                                roomTitle = item.optString("roomTitle"),
+                                title = item.optString("title"),
+                                beats = beats
+                            )
+                        )
+                    }
                 }
             }
 
@@ -353,7 +411,8 @@ data class SavedGameProgress(
                 apothecarySalveMixed = obj.optBoolean("apothecarySalveMixed", false),
                 expressHighScore = obj.optInt("expressHighScore", 0).coerceAtLeast(0),
                 expressRewardClaimed = obj.optBoolean("expressRewardClaimed", false),
-                journal = journalEntries
+                journal = journalEntries,
+                dialogueHistory = dialogueEntries
             )
         }.getOrNull()
 

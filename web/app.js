@@ -109,7 +109,9 @@
       storyTicker: ROOMS.EXTERIOR.introStory,
       dialogue: null,
       dialogueQueue: [],
-      journalTab: 'manual', // 'manual' | 'story'
+      dialogueHistory: [],
+      dialogueMinimized: false,
+      journalTab: 'manual', // 'manual' | 'story' | 'dialogues'
       modal: null, // { type: 'PUZZLE'|'CHOICE'|'JOURNAL'|'CLUE'|'ROOMS'|'LAB_NOTEBOOK'|'ENDLESS_PANTRY'|'CH1_COMPLETE', payload }
       toast: null,
       express: createInitialExpressState(),
@@ -141,6 +143,8 @@
         screen: 'TITLE',
         dialogue: null,
         dialogueQueue: [],
+        dialogueHistory: Array.isArray(parsed.dialogueHistory) ? parsed.dialogueHistory.slice(0, 50) : [],
+        dialogueMinimized: false,
         modal: null,
         toast: null,
         express: {
@@ -186,6 +190,7 @@
         solvedPuzzles: state.solvedPuzzles,
         choicesMade: state.choicesMade,
         journal: state.journal.slice(0, 40),
+        dialogueHistory: (state.dialogueHistory || []).slice(0, 50),
         quarkEnergy: state.quarkEnergy,
         dessertWorldClueUnlocked: state.dessertWorldClueUnlocked,
         groceryAisle: state.groceryAisle,
@@ -279,29 +284,85 @@
     }
   }
 
+  function archiveDialogueEntry(d) {
+    if (!d || !d.text) return;
+    if (!Array.isArray(state.dialogueHistory)) state.dialogueHistory = [];
+    const latest = state.dialogueHistory[0];
+    if (latest && latest.speaker === d.speaker && latest.text === d.text) return;
+    const roomTitle =
+      state.screen === 'WORLD_MAP'
+        ? 'Faraday Falls Valley'
+        : (ROOMS[state.roomId]?.title || 'Faraday Falls');
+    state.dialogueHistory.unshift({
+      id: `dlg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      roomTitle,
+      speaker: d.speaker || 'Narrator',
+      text: d.text,
+      timestamp: Date.now(),
+    });
+    if (state.dialogueHistory.length > 50) {
+      state.dialogueHistory = state.dialogueHistory.slice(0, 50);
+    }
+  }
+
+  function archiveCurrentDialogue() {
+    if (state.dialogue) {
+      archiveDialogueEntry(state.dialogue);
+    }
+  }
+
   function showDialogue(speaker, text, extra = {}) {
+    archiveCurrentDialogue();
     state.dialogueQueue = [];
+    state.dialogueMinimized = false;
     state.dialogue = { speaker, text, ...extra };
     state.storyTicker = text;
   }
 
   function showDialogueSequence(steps) {
     if (!Array.isArray(steps) || !steps.length) return;
+    archiveCurrentDialogue();
     const [first, ...rest] = steps;
+    state.dialogueMinimized = false;
     state.dialogue = { ...first };
     state.dialogueQueue = rest.map((s) => ({ ...s }));
     state.storyTicker = first.text;
   }
 
   function advanceOrDismissDialogue() {
+    archiveCurrentDialogue();
     if (Array.isArray(state.dialogueQueue) && state.dialogueQueue.length > 0) {
       const next = state.dialogueQueue.shift();
       state.dialogue = next;
+      state.dialogueMinimized = false;
       state.storyTicker = next.text;
       soundFx.playChime();
     } else {
       state.dialogue = null;
+      state.dialogueMinimized = false;
     }
+    persistState();
+    render();
+  }
+
+  function dismissDialogue() {
+    archiveCurrentDialogue();
+    state.dialogue = null;
+    state.dialogueQueue = [];
+    state.dialogueMinimized = false;
+    persistState();
+    render();
+  }
+
+  function reopenDialogueById(entryId) {
+    const entry = (state.dialogueHistory || []).find((e) => e.id === entryId);
+    if (!entry) return;
+    state.modal = null;
+    state.dialogueQueue = [];
+    state.dialogueMinimized = false;
+    state.dialogue = { speaker: entry.speaker, text: entry.text };
+    state.storyTicker = entry.text;
+    soundFx.playChime();
     render();
   }
 
@@ -310,13 +371,149 @@
     state.journal.unshift({ roomTitle, title, body });
   }
 
+  function auditHotspots(hotspots, maxOverlapRatio = 0.38) {
+    const list = Array.isArray(hotspots) ? hotspots : [];
+    const issues = [];
+    const rects = list.map((h) => ({
+      h,
+      left: h.x - h.w * 0.5,
+      top: h.y - h.h * 0.5,
+      right: h.x + h.w * 0.5,
+      bottom: h.y + h.h * 0.5,
+      area: Math.max(0.0001, h.w * h.h),
+    }));
+    const tol = 0.015;
+    rects.forEach((r) => {
+      if (r.left < -tol || r.top < -tol || r.right > 1 + tol || r.bottom > 1 + tol) {
+        issues.push({
+          hotspotId: r.h.id,
+          otherHotspotId: null,
+          reason: `Out of bounds (${Math.round(r.left * 100)}..${Math.round(r.right * 100)}%, ${Math.round(r.top * 100)}..${Math.round(r.bottom * 100)}%)`,
+        });
+      }
+      if (r.h.w < 0.04 || r.h.h < 0.04) {
+        issues.push({
+          hotspotId: r.h.id,
+          otherHotspotId: null,
+          reason: `Hitbox too small (${Math.round(r.h.w * 100)}x${Math.round(r.h.h * 100)}%)`,
+        });
+      }
+    });
+    for (let i = 0; i < rects.length; i += 1) {
+      for (let j = i + 1; j < rects.length; j += 1) {
+        const a = rects[i];
+        const b = rects[j];
+        const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ix <= 0 || iy <= 0) continue;
+        const inter = ix * iy;
+        const ratio = inter / Math.min(a.area, b.area);
+        if (ratio > maxOverlapRatio) {
+          issues.push({
+            hotspotId: a.h.id,
+            otherHotspotId: b.h.id,
+            reason: `Overlaps ${b.h.id} by ${Math.round(ratio * 100)}%`,
+          });
+        }
+      }
+    }
+    return issues;
+  }
+
+  function projectHotspotToViewport(h) {
+    const { vw, vh } = getStageViewportSize();
+    const scaledW = cam.baseW * cam.scale;
+    const scaledH = cam.baseH * cam.scale;
+    const originX = (vw - scaledW) * 0.5 + cam.tx;
+    const originY = (vh - scaledH) * 0.5 + cam.ty;
+    const left = originX + (h.x - h.w * 0.5) * scaledW;
+    const top = originY + (h.y - h.h * 0.5) * scaledH;
+    const right = originX + (h.x + h.w * 0.5) * scaledW;
+    const bottom = originY + (h.y + h.h * 0.5) * scaledH;
+    return { left, top, right, bottom, area: Math.max(1, (right - left) * (bottom - top)) };
+  }
+
+  function rectIntersectionArea(a, b) {
+    const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    const iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    return ix > 0 && iy > 0 ? ix * iy : 0;
+  }
+
+  function computeDialogueDockZone(meta) {
+    const { vw, vh } = getStageViewportSize();
+    if (vw <= 0 || vh <= 0) return 'bottom';
+    const hotspots = Array.isArray(meta?.hotspots) ? meta.hotspots : [];
+    let protectedSpots = [];
+    if (state.hintTargetId) {
+      const hinted = hotspots.find((h) => h.id === state.hintTargetId);
+      if (hinted) protectedSpots = [hinted];
+    }
+    if (!protectedSpots.length) {
+      protectedSpots = hotspots.filter(
+        (h) =>
+          h.badgeType === 'required' ||
+          h.isDoorLike ||
+          h.kind === 'TRANSITION' ||
+          h.kind === 'ENTER_INTERIOR' ||
+          h.kind === 'MUDROOM_SYSTEM' ||
+          (h.kind === 'MUDROOM_DROP' && !!state.mudroom.selected)
+      );
+    }
+    if (!protectedSpots.length) protectedSpots = hotspots;
+    if (!protectedSpots.length) return 'bottom';
+
+    const cardW = Math.min(vw * 0.92, 620);
+    const cardH = Math.max(106, Math.min(188, vh * 0.24));
+    const cardLeft = (vw - cardW) * 0.5;
+    const cardRight = cardLeft + cardW;
+    const topReserve = 12;
+    const bottomTrayReserve = state.screen === 'WORLD_MAP' ? 64 : 112;
+
+    const topCand = { left: cardLeft, top: topReserve, right: cardRight, bottom: Math.min(vh, topReserve + cardH) };
+    const botCand = {
+      left: cardLeft,
+      top: Math.max(0, vh - bottomTrayReserve - cardH),
+      right: cardRight,
+      bottom: Math.max(0, vh - bottomTrayReserve),
+    };
+
+    const projected = protectedSpots.map((h) => projectHotspotToViewport(h));
+    const botOverlap = projected.reduce((acc, r) => acc + rectIntersectionArea(r, botCand), 0);
+    const topOverlap = projected.reduce((acc, r) => acc + rectIntersectionArea(r, topCand), 0);
+
+    if (botOverlap <= 1) return 'bottom';
+    if (topOverlap <= 1) return 'top';
+
+    const totalArea = Math.max(1, projected.reduce((acc, r) => acc + r.area, 0));
+    const bestOverlap = Math.min(botOverlap, topOverlap);
+    if (bestOverlap / totalArea > 0.45 && vh < 440) {
+      return 'corner';
+    }
+    return topOverlap < botOverlap ? 'top' : 'bottom';
+  }
+
+  function updateFloatingDialogueDockPosition() {
+    if (!state.dialogue || state.dialogueMinimized) return;
+    const slot = document.getElementById('dialogue-float-slot');
+    if (!slot) return;
+    const ribbon = slot.querySelector('.dialogue-ribbon');
+    if (!ribbon) return;
+    const zone = computeDialogueDockZone(getActiveSceneMeta());
+    slot.classList.toggle('is-dock-top', zone === 'top');
+    slot.classList.toggle('is-dock-bottom', zone !== 'top');
+    ribbon.classList.toggle('is-dock-top', zone === 'top');
+    ribbon.classList.toggle('is-dock-bottom', zone !== 'top');
+  }
+
   function getActiveSceneMeta() {
     if (state.screen === 'WORLD_MAP') {
       return {
         title: 'Faraday Falls Valley',
         subtitle: 'Tap any landmark pin to visit or explore',
         image: imgPath('img_world_faraday_map.jpg'),
-        aspect: 16 / 9,
+        naturalW: 1920,
+        naturalH: 1080,
+        aspect: 1920 / 1080,
         effectId: 'OUTDOOR_SNOW',
         hotspots: [],
       };
@@ -327,7 +524,9 @@
         title: room.exterior.title,
         subtitle: room.exterior.subtitle,
         image: room.exterior.image,
-        aspect: room.exterior.aspect || 16 / 9,
+        naturalW: room.exterior.naturalW || 1376,
+        naturalH: room.exterior.naturalH || 768,
+        aspect: room.exterior.aspect || 1376 / 768,
         effectId: 'OUTDOOR_SNOW',
         hotspots: room.exterior.hotspots,
       };
@@ -339,24 +538,34 @@
 
     if (room.id === 'SMART_HOUSE') {
       const sv = room.subViews[state.smartHouseView] || room.subViews.LIVING_HEARTH;
+      const scopedHotspots = (room.hotspots || []).filter(
+        (h) => !h.subView || h.subView === state.smartHouseView
+      );
       return {
         title: `${room.title} — ${sv.label}`,
         subtitle: state.gameMode === 'STORY' ? 'Chapter 1: The House That Ate Dinner' : room.subtitle,
         image: sv.image,
-        aspect: sv.aspect || room.aspect || 16 / 9,
+        naturalW: sv.naturalW || room.naturalW || 1448,
+        naturalH: sv.naturalH || room.naturalH || 1086,
+        aspect: sv.aspect || room.aspect || 1448 / 1086,
         effectId: sv.effectId,
-        hotspots: storySpots || room.hotspots,
+        hotspots: storySpots || scopedHotspots,
       };
     }
     if (room.id === 'KIDS_WING') {
-      const sv = room.subViews[state.kidsWingView];
+      const sv = room.subViews[state.kidsWingView] || room.subViews.AURORA_LAB;
+      const scopedHotspots = (room.hotspots || []).filter(
+        (h) => !h.subView || h.subView === state.kidsWingView
+      );
       return {
         title: `${room.title} — ${sv.label}`,
         subtitle: room.subtitle,
         image: sv.image,
-        aspect: sv.aspect || room.aspect || 16 / 9,
+        naturalW: sv.naturalW || room.naturalW || 1670,
+        naturalH: sv.naturalH || room.naturalH || 942,
+        aspect: sv.aspect || room.aspect || 1670 / 942,
         effectId: sv.effectId,
-        hotspots: room.hotspots,
+        hotspots: scopedHotspots,
       };
     }
     if (room.id === 'CLOCKWORK_MERCANTILE') {
@@ -365,6 +574,8 @@
         title: room.title,
         subtitle: `${room.subtitle} — ${aisle ? aisle.label : 'Cereal'}`,
         image: (aisle && aisle.image) || room.image,
+        naturalW: room.naturalW || 1672,
+        naturalH: room.naturalH || 941,
         aspect: room.aspect || 1672 / 941,
         effectId: room.effectId || 'GENERAL_GROCERY',
         hotspots: room.hotspots,
@@ -376,7 +587,9 @@
         ? 'Chapter 1: The House That Ate Dinner'
         : room.subtitle,
       image: room.image,
-      aspect: room.aspect || 16 / 9,
+      naturalW: room.naturalW || 1672,
+      naturalH: room.naturalH || 941,
+      aspect: room.aspect || 1672 / 941,
       effectId: room.effectId || 'NONE',
       hotspots: storySpots || room.hotspots,
     };
@@ -451,11 +664,8 @@
     const vp = document.getElementById('scene-viewport');
     if (!worldEl) return;
     worldEl.style.width = `${cam.baseW}px`;
-    worldEl.style.height = 'auto';
+    worldEl.style.height = `${cam.baseH}px`;
     worldEl.style.aspectRatio = `${(cam.activeAspect || 16 / 9).toFixed(6)}`;
-    if (worldEl.clientHeight > 0) {
-      cam.baseH = Math.round(worldEl.clientHeight);
-    }
     clampCamera();
     const isIdentity = Math.abs(cam.scale - 1) < 0.001 && Math.abs(cam.tx) < 0.5 && Math.abs(cam.ty) < 0.5;
     if (isIdentity) {
@@ -468,6 +678,11 @@
     }
     if (vp) {
       vp.classList.toggle('is-pannable', isStagePannable());
+    }
+    updateFloatingDialogueDockPosition();
+    const debugZoom = document.getElementById('debug-zoom-readout');
+    if (debugZoom) {
+      debugZoom.textContent = `${Math.round(cam.scale * 100)}%`;
     }
   }
 
@@ -482,6 +697,7 @@
   function goToRoom(roomId, { showExterior = false } = {}) {
     const room = ROOMS[roomId];
     if (!room) return;
+    archiveCurrentDialogue();
     state.screen = 'PLAYING';
     state.roomId = roomId;
     if (!state.unlockedBuildings.includes(roomId)) state.unlockedBuildings.push(roomId);
@@ -491,6 +707,7 @@
     state.hintTargetId = null;
     state.dialogue = null;
     state.dialogueQueue = [];
+    state.dialogueMinimized = false;
     state.modal = null;
     state.express.isActive = false;
     state.express.selectedPlate = false;
@@ -506,14 +723,16 @@
   }
 
   function openWorldMap() {
+    archiveCurrentDialogue();
     state.screen = 'WORLD_MAP';
     state.dialogue = null;
     state.dialogueQueue = [];
+    state.dialogueMinimized = false;
     state.modal = null;
     state.express.isActive = false;
     soundFx.playChime();
     render();
-    resetCamera(16 / 9);
+    resetCamera(1920 / 1080);
   }
 
   function resumeChapterOneLocation() {
@@ -1394,8 +1613,8 @@
           state.hintTargetId = 'ch1_living_couch';
           showDialogue('Chapter 1 Tip 💡', 'Investigate the plush leather sectional couch on the bottom-left!');
         } else {
-          state.hintTargetId = 'ch1_stealth_tv_btn';
-          showDialogue('Chapter 1 Tip 💡', 'Press the hidden brass button tucked into the couch armrest seam!');
+          state.hintTargetId = 'ch1_living_couch';
+          showDialogue('Chapter 1 Tip 💡', 'Tap the sectional couch again to press the hidden brass button tucked into the armrest seam!');
         }
         render();
         return;
@@ -1500,32 +1719,50 @@
       return;
     }
 
-    const hotspots = room.hotspots || [];
-    const rescue = hotspots.find((h) => h.kind === 'RESCUE_FLUFF' && !state.fluffRescued);
+    const activeMeta = getActiveSceneMeta();
+    const hotspots = activeMeta.hotspots || [];
+    const allRoomHotspots = room.hotspots || [];
+    const switchSubViewIfNeeded = (spot) => {
+      if (!spot || !spot.subView) return;
+      if (state.roomId === 'SMART_HOUSE' && state.smartHouseView !== spot.subView) {
+        state.smartHouseView = spot.subView;
+        resetCamera(getActiveSceneMeta().aspect);
+      } else if (state.roomId === 'KIDS_WING' && state.kidsWingView !== spot.subView) {
+        state.kidsWingView = spot.subView;
+        resetCamera(getActiveSceneMeta().aspect);
+      }
+    };
+    const rescue = allRoomHotspots.find((h) => h.kind === 'RESCUE_FLUFF' && !state.fluffRescued);
     if (rescue) {
+      switchSubViewIfNeeded(rescue);
       state.hintTargetId = rescue.id;
       showDialogue('Hint ✨', 'Something snowy and shimmering is peeking outside the arched window on the right—tap it!');
       render();
       return;
     }
-    const missingItemSpot = hotspots.find(
-      (h) => h.kind === 'FIND_ITEM' && !state.inventory.includes(h.itemId) && !state.usedItems.includes(h.itemId)
-    );
+    const missingItemSpot =
+      hotspots.find((h) => h.kind === 'FIND_ITEM' && !state.inventory.includes(h.itemId) && !state.usedItems.includes(h.itemId)) ||
+      allRoomHotspots.find((h) => h.kind === 'FIND_ITEM' && !state.inventory.includes(h.itemId) && !state.usedItems.includes(h.itemId));
     if (missingItemSpot) {
+      switchSubViewIfNeeded(missingItemSpot);
       state.hintTargetId = missingItemSpot.id;
       showDialogue('Fluff Hint ✨', `Check the ${missingItemSpot.label}—there's something useful tucked right there!`);
       render();
       return;
     }
-    const puzzleSpot = hotspots.find((h) => h.kind === 'PUZZLE' && !state.solvedPuzzles.includes(h.puzzleType));
+    const puzzleSpot =
+      hotspots.find((h) => h.kind === 'PUZZLE' && !state.solvedPuzzles.includes(h.puzzleType)) ||
+      allRoomHotspots.find((h) => h.kind === 'PUZZLE' && !state.solvedPuzzles.includes(h.puzzleType));
     if (puzzleSpot) {
+      switchSubViewIfNeeded(puzzleSpot);
       state.hintTargetId = puzzleSpot.id;
       showDialogue('Fluff Hint ✨', `Head over to the ${puzzleSpot.label} to solve this room's contraption!`);
       render();
       return;
     }
-    const transSpot = hotspots.find((h) => h.kind === 'TRANSITION');
+    const transSpot = hotspots.find((h) => h.kind === 'TRANSITION') || allRoomHotspots.find((h) => h.kind === 'TRANSITION');
     if (transSpot) {
+      switchSubViewIfNeeded(transSpot);
       state.hintTargetId = transSpot.id;
       showDialogue('Fluff Hint ✨', `Tap "${transSpot.label}" to keep exploring!`);
       render();
@@ -2451,6 +2688,8 @@
             </div>
           </div>
           <div id="express-ticket-slot"></div>
+          <div id="debug-inspector-slot" class="debug-inspector-slot"></div>
+          <div id="dialogue-float-slot" class="dialogue-float-slot"></div>
           <div id="bottom-dock-slot" class="bottom-dock"></div>
         </div>
         <div id="modal-slot"></div>
@@ -2615,25 +2854,32 @@
       ch1PropsMount.innerHTML = renderCh1ScenePropsOverlayHtml(state);
     }
 
-    // 2. Hotspots layer
+    // 2. Hotspots layer + Developer Debug Mode Audit
+    const debugIssues = !isMap && !expressActive && state.showHotspotLabels ? auditHotspots(meta.hotspots) : [];
+    const debugIssueIds = new Set();
+    debugIssues.forEach((iss) => {
+      if (iss.hotspotId) debugIssueIds.add(iss.hotspotId);
+      if (iss.otherHotspotId) debugIssueIds.add(iss.otherHotspotId);
+    });
+
     let hotspotsHtml = '';
     if (isMap) {
       hotspotsHtml =
         WORLD_PINS.map(
           (pin) => `
-            <button class="world-pin" style="left:${pin.normX * 100}%;top:${pin.normY * 100}%;color:${pin.accent}" data-world-pin="${pin.roomId}">
+            <button class="world-pin ${state.showHotspotLabels ? 'is-debug' : ''}" style="left:${pin.normX * 100}%;top:${pin.normY * 100}%;color:${pin.accent}" data-world-pin="${pin.roomId}">
               <span class="world-pin-dot" style="background:${pin.accent}">★</span>
-              <span class="world-pin-label">${pin.title}</span>
+              <span class="world-pin-label">${pin.title}${state.showHotspotLabels ? ` (${Math.round(pin.normX * 100)}%,${Math.round(pin.normY * 100)}%)` : ''}</span>
             </button>`
         ).join('') +
         WORLD_DISCOVERIES.map((spot) => {
           const isUnlockedClinic = spot.id === 'disc_clinic' && state.ch1?.clinicUnlocked;
           return isUnlockedClinic
-            ? `<button class="world-pin" style="left:${spot.normX * 100}%;top:${spot.normY * 100}%;color:#5ae4a7" data-world-spot="${spot.id}">
+            ? `<button class="world-pin ${state.showHotspotLabels ? 'is-debug' : ''}" style="left:${spot.normX * 100}%;top:${spot.normY * 100}%;color:#5ae4a7" data-world-spot="${spot.id}">
                  <span class="world-pin-dot" style="background:#5ae4a7">🏥</span>
-                 <span class="world-pin-label">Dr. Arthur's Clinic (Next • Ch. 2)</span>
+                 <span class="world-pin-label">Dr. Arthur's Clinic (Next • Ch. 2)${state.showHotspotLabels ? ` (${Math.round(spot.normX * 100)}%,${Math.round(spot.normY * 100)}%)` : ''}</span>
                </button>`
-            : `<button class="world-spot-btn" style="left:${spot.normX * 100}%;top:${spot.normY * 100}%" data-world-spot="${spot.id}" title="${spot.title}">
+            : `<button class="world-spot-btn ${state.showHotspotLabels ? 'is-debug' : ''}" style="left:${spot.normX * 100}%;top:${spot.normY * 100}%" data-world-spot="${spot.id}" title="${spot.title}">
                  ✦
                </button>`;
         }).join('');
@@ -2650,17 +2896,25 @@
             h.kind === 'EXIT_TO_EXTERIOR';
           const isReq = h.badgeType === 'required';
           const isOpt = h.badgeType === 'optional';
+          const hasIssue = debugIssueIds.has(h.id);
           const cls = ['hotspot-btn'];
           if (isDoor) cls.push('is-door');
           if (isHinted) cls.push('is-hinted');
           if (isReq) cls.push('is-ch1-required');
           if (isOpt) cls.push('is-ch1-optional');
           if (state.showHotspotLabels) cls.push('is-debug');
+          if (hasIssue) cls.push('is-debug-issue');
           if (isDropReady) cls.push('is-drop-ready');
+          const actionLabel = h.ch1Action || h.puzzleType || h.itemId || h.target || h.kind;
           return `
-            <button type="button" class="${cls.join(' ')}" style="left:${h.x * 100}%;top:${h.y * 100}%;width:${h.w * 100}%;height:${h.h * 100}%" data-hotspot="${h.id}" aria-label="${h.label}">
-              ${isDoor ? '<span class="door-glimmer" aria-hidden="true"></span>' : isHinted || isReq || state.showHotspotLabels ? '<span class="hotspot-sparkle-dot" aria-hidden="true"></span>' : ''}
+            <button type="button" class="${cls.join(' ')}" style="left:${h.x * 100}%;top:${h.y * 100}%;width:${h.w * 100}%;height:${h.h * 100}%" data-hotspot="${h.id}" aria-label="${h.label}" title="${h.label}">
+              ${isDoor ? '<span class="door-glimmer" aria-hidden="true"></span>' : isHinted || isReq ? '<span class="hotspot-sparkle-dot" aria-hidden="true"></span>' : ''}
               ${state.showHotspotLabels || isHinted || isDropReady || isDoor || isReq ? `<span class="hotspot-chip">${h.label}</span>` : ''}
+              ${
+                state.showHotspotLabels
+                  ? `<span class="hotspot-debug-meta">${h.id} • ${actionLabel} • c:${Math.round(h.x * 100)}%,${Math.round(h.y * 100)}% ${Math.round(h.w * 100)}×${Math.round(h.h * 100)}%${hasIssue ? ' ⚠' : ''}</span>`
+                  : ''
+              }
             </button>`;
         })
         .join('');
@@ -2670,9 +2924,14 @@
           .map((item) => {
             const isHinted = state.hintTargetId === `mud_item_${item.id}`;
             return `
-              <button class="hotspot-btn ${isHinted ? 'is-hinted' : ''}" style="left:${item.normX * 100}%;top:${item.normY * 100}%;width:${item.w * 100}%;height:${item.h * 100}%" data-hotspot="mud_item_${item.id}" aria-label="${item.name}">
+              <button class="hotspot-btn ${isHinted ? 'is-hinted' : ''} ${state.showHotspotLabels ? 'is-debug' : ''}" style="left:${item.normX * 100}%;top:${item.normY * 100}%;width:${item.w * 100}%;height:${item.h * 100}%" data-hotspot="mud_item_${item.id}" aria-label="${item.name}" title="${item.name}">
                 <img class="mudroom-item-sprite" src="${item.image}" alt="${item.name}" />
                 ${state.showHotspotLabels || isHinted ? `<span class="hotspot-chip">${item.shortName}</span>` : ''}
+                ${
+                  state.showHotspotLabels
+                    ? `<span class="hotspot-debug-meta">mud_${item.id} • c:${Math.round(item.normX * 100)}%,${Math.round(item.normY * 100)}%</span>`
+                    : ''
+                }
               </button>`;
           })
           .join('');
@@ -2680,6 +2939,30 @@
     }
     const hotspotsLayer = document.getElementById('hotspots-layer');
     if (hotspotsLayer) hotspotsLayer.innerHTML = hotspotsHtml;
+
+    // 2b. Developer Debug Inspector Bar (hidden by default; Shift+D or Debug toggle)
+    const debugSlot = document.getElementById('debug-inspector-slot');
+    if (debugSlot) {
+      if (state.showHotspotLabels) {
+        const count = isMap ? WORLD_PINS.length + WORLD_DISCOVERIES.length : (meta.hotspots || []).length;
+        const issueText =
+          debugIssues.length > 0
+            ? `<span class="debug-issue-pill">⚠ ${debugIssues.length} overlap/bounds</span>`
+            : `<span class="debug-ok-pill">✓ 0 issues</span>`;
+        debugSlot.innerHTML = `
+          <div class="debug-inspector-bar">
+            <span>🐞 DEBUG</span>
+            <span>${meta.naturalW || 1672}×${meta.naturalH || 941}</span>
+            <span>Zoom <strong id="debug-zoom-readout">${Math.round(cam.scale * 100)}%</strong></span>
+            <span>${count} hotspots</span>
+            ${issueText}
+            <button type="button" class="debug-close-chip" data-action="toggle-labels" title="Exit Debug Mode (Shift+D)">Hide (Shift+D)</button>
+          </div>
+        `;
+      } else {
+        debugSlot.innerHTML = '';
+      }
+    }
 
     // 3. Express car buttons (rebuilt only when labels/state change)
     const carsLayer = document.getElementById('express-cars-layer');
@@ -2791,7 +3074,56 @@
       expressTicketSlot.innerHTML = expressActive ? renderExpressTicketHtml(state.express, state.quarkEnergy) : '';
     }
 
-    // 7. Bottom dock (Dialogue Ribbon OR Express Tray OR Inventory/Mudroom Tray)
+    // 7a. Non-blocking Floating Dialogue Overlay (auto-docks away from active hotspots)
+    const dialogueSlot = document.getElementById('dialogue-float-slot');
+    if (dialogueSlot) {
+      if (state.dialogue && !expressActive) {
+        const d = state.dialogue;
+        const hasMoreBeats = Array.isArray(state.dialogueQueue) && state.dialogueQueue.length > 0;
+        const dockZone = computeDialogueDockZone(meta);
+        const collapsed = state.dialogueMinimized || dockZone === 'corner';
+        dialogueSlot.classList.toggle('is-dock-top', !collapsed && dockZone === 'top');
+        dialogueSlot.classList.toggle('is-dock-bottom', !collapsed && dockZone !== 'top');
+        dialogueSlot.classList.toggle('is-minimized', collapsed);
+        if (collapsed) {
+          dialogueSlot.innerHTML = `
+            <div class="dialogue-minimized-pill" role="region" aria-label="Minimized dialogue from ${d.speaker}">
+              <button type="button" class="dialogue-expand-btn" data-action="expand-dialogue" title="Expand dialogue">
+                💬 <strong>${d.speaker}</strong> • Tap to read
+              </button>
+              <button type="button" class="dialogue-pill-dismiss" data-action="dismiss-dialogue" aria-label="Dismiss dialogue" title="Dismiss (saved in Journal)">✕</button>
+            </div>
+          `;
+        } else {
+          dialogueSlot.innerHTML = `
+            <div class="dialogue-ribbon ${dockZone === 'top' ? 'is-dock-top' : 'is-dock-bottom'}" role="region" aria-label="Dialogue from ${d.speaker}">
+              <div class="dialogue-speaker-pill">${d.speaker}</div>
+              <div class="dialogue-header-controls">
+                <button type="button" class="dialogue-min-btn" data-action="minimize-dialogue" aria-label="Minimize dialogue" title="Minimize to corner">−</button>
+                <button type="button" class="dialogue-close-btn" data-action="${hasMoreBeats ? 'next-dialogue' : 'dismiss-dialogue'}" aria-label="${hasMoreBeats ? 'Next dialogue line' : 'Dismiss dialogue'}">${hasMoreBeats ? `Next (${state.dialogueQueue.length}) ▸` : '✕'}</button>
+              </div>
+              <div class="dialogue-body">${d.text.replace(/\n/g, '<br>')}</div>
+              ${
+                hasMoreBeats
+                  ? `<div class="dialogue-actions">
+                       <button type="button" class="dialogue-action-btn" data-action="next-dialogue">Continue ▸</button>
+                     </div>`
+                  : d.actionLabel
+                  ? `<div class="dialogue-actions">
+                       <button type="button" class="dialogue-action-btn" data-dialogue-action="run">${d.actionLabel}</button>
+                     </div>`
+                  : ''
+              }
+            </div>
+          `;
+        }
+      } else {
+        dialogueSlot.classList.remove('is-dock-top', 'is-dock-bottom', 'is-minimized');
+        dialogueSlot.innerHTML = '';
+      }
+    }
+
+    // 7b. Bottom dock (Express Tray OR Inventory/Mudroom Tray — always accessible even when dialogue floats)
     let bottomDockHtml = '';
     if (expressActive) {
       bottomDockHtml = `
@@ -2799,27 +3131,6 @@
           <div class="story-ticker-text">${state.express.feedback}</div>
         </div>
         ${renderExpressTrayHtml(state.express)}
-      `;
-    } else if (state.dialogue) {
-      const d = state.dialogue;
-      const hasMoreBeats = Array.isArray(state.dialogueQueue) && state.dialogueQueue.length > 0;
-      bottomDockHtml = `
-        <div class="dialogue-ribbon" data-action="${hasMoreBeats ? 'next-dialogue' : 'dismiss-dialogue'}">
-          <div class="dialogue-speaker-pill">${d.speaker}</div>
-          <button class="dialogue-close-btn" data-action="${hasMoreBeats ? 'next-dialogue' : 'dismiss-dialogue'}">${hasMoreBeats ? `Next (${state.dialogueQueue.length} more) ▸` : 'Close ✕'}</button>
-          <div class="dialogue-body">${d.text.replace(/\n/g, '<br>')}</div>
-          ${
-            hasMoreBeats
-              ? `<div class="dialogue-actions">
-                   <button class="dialogue-action-btn" data-action="next-dialogue">Continue ▸</button>
-                 </div>`
-              : d.actionLabel
-              ? `<div class="dialogue-actions">
-                   <button class="dialogue-action-btn" data-dialogue-action="run">${d.actionLabel}</button>
-                 </div>`
-              : ''
-          }
-        </div>
       `;
     } else if (!isMap) {
       const mudroomTray = state.roomId === 'MUDROOM' && !state.viewingExterior;
@@ -2880,8 +3191,8 @@
         <div class="hud-bottom-bar">
           <div class="story-ticker">
             <div class="story-ticker-text">${state.storyTicker}</div>
-            <button class="hud-icon-btn" style="min-height:32px;min-width:32px;padding:0 8px;font-size:11px" data-action="toggle-labels" title="Show/Hide Hotspots">
-              ${state.showHotspotLabels ? '👁 On' : '👁'}
+            <button class="hud-icon-btn ${state.showHotspotLabels ? 'is-active' : ''}" style="min-height:32px;min-width:32px;padding:0 8px;font-size:11px" data-action="toggle-labels" title="Toggle Developer Debug Mode (Shift+D)">
+              ${state.showHotspotLabels ? '🐞 On' : '🐞'}
             </button>
           </div>
           <div class="inventory-tray">
@@ -2895,6 +3206,9 @@
         <div class="hud-bottom-bar">
           <div class="story-ticker">
             <div class="story-ticker-text">🗺️ Faraday Falls Valley — Click or tap any glowing pin to visit • Drag to pan • Scroll or pinch to zoom!</div>
+            <button class="hud-icon-btn ${state.showHotspotLabels ? 'is-active' : ''}" style="min-height:32px;min-width:32px;padding:0 8px;font-size:11px" data-action="toggle-labels" title="Toggle Developer Debug Mode (Shift+D)">
+              ${state.showHotspotLabels ? '🐞 On' : '🐞'}
+            </button>
             <button class="tray-cta-btn gold" style="min-height:34px;padding:4px 10px;font-size:11px" data-action="resume-room">Back to Room</button>
           </div>
         </div>
@@ -2953,12 +3267,15 @@
         inner = renderChapterOneCompleteModalHtml(state.ch1);
       } else if (state.modal.type === 'JOURNAL') {
         const manualEntries = state.ch1?.organizedManual || [];
-        const activeTab = state.journalTab === 'story' ? 'story' : 'manual';
+        const dialogueHistory = state.dialogueHistory || [];
+        const activeTab =
+          state.journalTab === 'story' ? 'story' : state.journalTab === 'dialogues' ? 'dialogues' : 'manual';
         const subtitleParts = [
           state.gameMode === 'STORY'
             ? `Mode: Story Ch. 1 (${getCh1Objective ? getCh1Objective(state.ch1).stepLabel : 'Active'})`
             : `Quark Energy: ${state.quarkEnergy}%`,
-          `Manual Entries: ${manualEntries.length}`,
+          `Manual: ${manualEntries.length}`,
+          `Dialogues: ${dialogueHistory.length}`,
         ];
         if (!isStoryNoFluff) {
           subtitleParts.push(`Fluff: ${state.fluffRescued ? 'Cozy in Pocket 💙' : 'Not Yet Met'}`);
@@ -2973,10 +3290,13 @@
           </div>
           <div class="journal-tab-row" role="tablist">
             <button type="button" class="journal-tab-btn ${activeTab === 'manual' ? 'active' : ''}" data-journal-tab="manual" role="tab">
-              📋 Practical House Manual (${manualEntries.length})
+              📋 Manual (${manualEntries.length})
             </button>
             <button type="button" class="journal-tab-btn ${activeTab === 'story' ? 'active' : ''}" data-journal-tab="story" role="tab">
-              📖 Story Log (${state.journal.length})
+              📖 Story (${state.journal.length})
+            </button>
+            <button type="button" class="journal-tab-btn ${activeTab === 'dialogues' ? 'active' : ''}" data-journal-tab="dialogues" role="tab">
+              💬 Dialogues (${dialogueHistory.length})
             </button>
           </div>
           ${
@@ -2993,6 +3313,24 @@
                     )
                     .join('')
                 : '<p class="modal-subtitle">Unlike the scientist’s chaotic lab notebook, your Organized Journal records clean, practical house instructions as you test buttons and contraptions!</p>'
+              : activeTab === 'dialogues'
+              ? dialogueHistory.length
+                ? dialogueHistory
+                    .map(
+                      (entry) => `
+                      <div class="journal-entry">
+                        <div class="journal-entry-header">
+                          <div>
+                            <div class="journal-entry-room">${entry.roomTitle}</div>
+                            <div class="journal-entry-title">${entry.speaker}</div>
+                          </div>
+                          <button type="button" class="dialogue-reopen-btn" data-reopen-dialogue="${entry.id}">Reopen ▸</button>
+                        </div>
+                        <div class="journal-entry-body">${entry.text.replace(/\n/g, '<br>')}</div>
+                      </div>`
+                    )
+                    .join('')
+                : '<p class="modal-subtitle">Dismissed and completed conversations appear here so you can re-read or reopen them anytime without cluttering the scene!</p>'
               : state.journal.length
               ? state.journal
                   .map(
@@ -3155,17 +3493,6 @@
         cam.pointerStartedOnInteractive = false;
         cam.dragMoved = false;
         clearDraggingUi();
-      });
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (state.modal) {
-            state.modal = null;
-            render();
-          } else if (state.dialogue) {
-            state.dialogue = null;
-            render();
-          }
-        }
       });
     }
 
@@ -3516,9 +3843,15 @@
     }
 
     if (target.dataset.journalTab) {
-      state.journalTab = target.dataset.journalTab === 'story' ? 'story' : 'manual';
+      const tab = target.dataset.journalTab;
+      state.journalTab = tab === 'story' ? 'story' : tab === 'dialogues' ? 'dialogues' : 'manual';
       soundFx.playChime();
       render();
+      return;
+    }
+
+    if (target.dataset.reopenDialogue) {
+      reopenDialogueById(target.dataset.reopenDialogue);
       return;
     }
 
@@ -3594,8 +3927,10 @@
     if (target.dataset.dialogueAction === 'run' && state.dialogue) {
       e.stopPropagation();
       const { actionType, actionPayload } = state.dialogue;
+      archiveCurrentDialogue();
       state.dialogue = null;
       state.dialogueQueue = [];
+      state.dialogueMinimized = false;
       if (actionType === 'GOTO') goToRoom(actionPayload);
       else if (actionType === 'CH1_ENTER_LIVING') {
         enterStoryLivingRoom();
@@ -3658,8 +3993,14 @@
     if (action === 'next-dialogue') {
       advanceOrDismissDialogue();
     } else if (action === 'dismiss-dialogue') {
-      state.dialogue = null;
-      state.dialogueQueue = [];
+      dismissDialogue();
+    } else if (action === 'minimize-dialogue') {
+      state.dialogueMinimized = true;
+      soundFx.playChime();
+      render();
+    } else if (action === 'expand-dialogue') {
+      state.dialogueMinimized = false;
+      soundFx.playChime();
       render();
     } else if (action === 'open-notebook') {
       state.modal = { type: 'LAB_NOTEBOOK' };
@@ -3821,6 +4162,14 @@
   }
 
   window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.shiftKey && (e.key === 'D' || e.key === 'd') && (state.screen === 'PLAYING' || state.screen === 'WORLD_MAP')) {
+      e.preventDefault();
+      state.showHotspotLabels = !state.showHotspotLabels;
+      render();
+      return;
+    }
     if (e.key === 'Escape') {
       if (state.screen === 'TITLE' && titleModal) {
         titleModal = null;
@@ -3829,8 +4178,7 @@
         state.modal = null;
         render();
       } else if (state.dialogue) {
-        state.dialogue = null;
-        render();
+        dismissDialogue();
       }
     }
   });

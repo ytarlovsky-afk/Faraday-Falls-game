@@ -68,7 +68,7 @@ fun KidsWingSceneCanvas(
             Image(
                 painter = painterResource(id = resId),
                 contentDescription = desc,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxSize()
             )
         }

@@ -11,6 +11,7 @@ import com.example.model.InventoryItem
 import com.example.model.ItemIconType
 import com.example.model.ItemId
 import com.example.model.KidsWingActionType
+import com.example.model.KidsWingSubRoom
 import com.example.model.MercantileActionType
 import com.example.model.MudroomActionType
 import com.example.model.MudroomDropZone
@@ -19,6 +20,7 @@ import com.example.model.PuzzleType
 import com.example.model.RoomDefinition
 import com.example.model.RoomId
 import com.example.model.SmartHouseActionType
+import com.example.model.SmartHouseView
 import com.example.model.StoryChoiceEvent
 import com.example.model.StoryChoiceOption
 
@@ -279,10 +281,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "exterior_front_porch",
                     label = "Front Porch & Door",
-                    normX = 0.44f,
-                    normY = 0.60f,
-                    normWidth = 0.22f,
-                    normHeight = 0.24f,
+                    normX = 0.445f,
+                    normY = 0.635f,
+                    normWidth = 0.20f,
+                    normHeight = 0.25f,
                     kind = HotspotKind.SceneTransition(
                         targetRoomId = RoomId.PORCH,
                         transitionHint = "Approach the twinkling front porch!"
@@ -296,7 +298,7 @@ object FaradayStoryData {
             title = "Front Porch",
             subtitle = "Open Doorway to The Benevolent Overlord",
             imageRes = R.drawable.img_scene_02_porch_open_door,
-            imageAspectRatio = 16f / 9f,
+            imageAspectRatio = 1672f / 941f,
             introStory = "Warm string lights glow overhead and the stained-glass front door stands invitingly open into the mudless mudroom. Step inside to unpack your winter gear!",
             exitLabel = "Enter the Mudroom",
             puzzleType = null,
@@ -304,10 +306,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "porch_open_doorway",
                     label = "Open Doorway Inside",
-                    normX = 0.55f,
-                    normY = 0.49f,
-                    normWidth = 0.22f,
-                    normHeight = 0.60f,
+                    normX = 0.53f,
+                    normY = 0.50f,
+                    normWidth = 0.23f,
+                    normHeight = 0.68f,
                     kind = HotspotKind.SceneTransition(
                         targetRoomId = RoomId.MUDROOM,
                         transitionHint = "Step through the open doorway into the mudroom!"
@@ -441,13 +443,15 @@ object FaradayStoryData {
             exitLabel = "Drive to The Rising Spoon",
             puzzleType = PuzzleType.SMART_HOUSE_PANEL,
             hotspots = listOf(
+                // === GREAT_ROOM (Dining & Great Room) ===
                 Hotspot(
                     id = "house_mudroom_panel",
                     label = "Kitchen Island Smart Panel",
-                    normX = 0.19f,
+                    normX = 0.21f,
                     normY = 0.78f,
                     normWidth = 0.14f,
                     normHeight = 0.20f,
+                    smartHouseView = SmartHouseView.GREAT_ROOM,
                     kind = HotspotKind.FindItem(
                         itemId = ItemId.SMART_HOUSE_MANUAL,
                         discoveryTitle = "Found: Tattered Lab Notebook!",
@@ -456,67 +460,118 @@ object FaradayStoryData {
                     )
                 ),
                 Hotspot(
-                    id = "house_fireplace_button",
-                    label = "Fireplace Push-Button",
-                    normX = 0.37f,
-                    normY = 0.46f,
-                    normWidth = 0.10f,
-                    normHeight = 0.14f,
-                    kind = HotspotKind.SmartHouseAction(SmartHouseActionType.PUSH_FIREPLACE_BUTTON)
-                ),
-                Hotspot(
-                    id = "house_stone_fireplace",
-                    label = "Instant Stone Hearth",
-                    normX = 0.57f,
-                    normY = 0.65f,
-                    normWidth = 0.16f,
-                    normHeight = 0.20f,
-                    kind = HotspotKind.SmartHouseAction(SmartHouseActionType.INSPECT_FIREPLACE)
+                    id = "house_dining_table",
+                    label = "The Table That Ate Dinner",
+                    normX = 0.55f,
+                    normY = 0.66f,
+                    normWidth = 0.22f,
+                    normHeight = 0.22f,
+                    smartHouseView = SmartHouseView.GREAT_ROOM,
+                    kind = HotspotKind.UseItemOrPuzzle(
+                        requiredItems = listOf(ItemId.BRASS_OVERRIDE_KEY),
+                        missingItemPrompt = "Whir-CLICK! The wooden bay-window dining table just swallowed the plates and silverware straight down into its glowing pedestal! Open the tall wooden pantry door in the Kitchen & Pantry view to search for the Brass Override Key.",
+                        onItemPlacedMessage = "Click! The Brass Override Key opens the hidden Smart-House Control Panel! Activate the 4 safe controls in the Tattered Lab Notebook's order—and steer clear of the unlabeled brass lever!",
+                        puzzleType = PuzzleType.SMART_HOUSE_PANEL,
+                        solvedMessage = "WHIRRR-DING! The tabletop glides open to return the dishes, the house lights steady, and everyone's stomach rumbles—Dr. Arthur recommended Tilly's Rising Spoon three blocks down Main Street!"
+                    )
                 ),
                 Hotspot(
                     id = "house_sectional_couch",
                     label = "Plush Leather Sectional",
-                    normX = 0.86f,
-                    normY = 0.72f,
-                    normWidth = 0.24f,
-                    normHeight = 0.32f,
+                    normX = 0.87f,
+                    normY = 0.76f,
+                    normWidth = 0.22f,
+                    normHeight = 0.30f,
+                    smartHouseView = SmartHouseView.GREAT_ROOM,
                     kind = HotspotKind.StoryCharacter(
                         choiceId = ChoiceId.SMART_HOUSE_SCIENCE,
                         afterChoiceMessage = "Zoey grins from the plush leather sectional while Ayla beams at the snowy mountain pines towering outside the bay windows!"
                     )
                 ),
+                // === KITCHEN_PANTRY (Kitchen & Pantry) ===
                 Hotspot(
                     id = "house_rotating_pantry",
                     label = "Tall Pantry Door & Kitchen",
-                    normX = 0.14f,
-                    normY = 0.50f,
-                    normWidth = 0.22f,
-                    normHeight = 0.46f,
+                    normX = 0.17f,
+                    normY = 0.56f,
+                    normWidth = 0.14f,
+                    normHeight = 0.44f,
+                    smartHouseView = SmartHouseView.KITCHEN_PANTRY,
                     kind = HotspotKind.SmartHouseAction(SmartHouseActionType.INTERACT_PANTRY)
                 ),
                 Hotspot(
+                    id = "house_kitchen_island_panel",
+                    label = "Island Smart Droplet Panel",
+                    normX = 0.395f,
+                    normY = 0.79f,
+                    normWidth = 0.10f,
+                    normHeight = 0.14f,
+                    smartHouseView = SmartHouseView.KITCHEN_PANTRY,
+                    kind = HotspotKind.FindItem(
+                        itemId = ItemId.SMART_HOUSE_MANUAL,
+                        discoveryTitle = "Found: Tattered Lab Notebook!",
+                        discoveryStory = "Tucked beside the glowing blue droplet panel on the kitchen island sits the realtor's Tattered Lab Notebook with the safe Smart-House reset order!",
+                        afterFoundMessage = "The kitchen island panel glows steady—check the House Manual in your tray anytime!"
+                    )
+                ),
+                Hotspot(
+                    id = "house_kitchen_window_sink",
+                    label = "Kitchen Window & Faucet",
+                    normX = 0.735f,
+                    normY = 0.56f,
+                    normWidth = 0.14f,
+                    normHeight = 0.22f,
+                    smartHouseView = SmartHouseView.KITCHEN_PANTRY,
+                    kind = HotspotKind.InspectLore(
+                        title = "Refreshingly Ordinary Faucet",
+                        story = "Through the multipaned kitchen window, snow blankets the pine trees—and twisting the brass faucet yields plain, clear mountain water with zero surprises!"
+                    )
+                ),
+                // === LIVING_HEARTH (Living Room & Loft) ===
+                Hotspot(
+                    id = "house_fireplace_button",
+                    label = "Fireplace Push-Button",
+                    normX = 0.382f,
+                    normY = 0.585f,
+                    normWidth = 0.09f,
+                    normHeight = 0.14f,
+                    smartHouseView = SmartHouseView.LIVING_HEARTH,
+                    kind = HotspotKind.SmartHouseAction(SmartHouseActionType.PUSH_FIREPLACE_BUTTON)
+                ),
+                Hotspot(
+                    id = "house_stone_fireplace",
+                    label = "Instant Stone Hearth",
+                    normX = 0.58f,
+                    normY = 0.63f,
+                    normWidth = 0.18f,
+                    normHeight = 0.20f,
+                    smartHouseView = SmartHouseView.LIVING_HEARTH,
+                    kind = HotspotKind.SmartHouseAction(SmartHouseActionType.INSPECT_FIREPLACE)
+                ),
+                Hotspot(
                     id = "house_unlabeled_switch",
-                    label = "Unlabeled Brass Switch",
-                    normX = 0.72f,
-                    normY = 0.45f,
+                    label = "Upstairs Loft Brass Switch",
+                    normX = 0.585f,
+                    normY = 0.33f,
+                    normWidth = 0.16f,
+                    normHeight = 0.14f,
+                    smartHouseView = SmartHouseView.LIVING_HEARTH,
                     kind = HotspotKind.InspectLore(
                         title = "Rogue Ceiling Ladder!",
                         story = "CLATTER! A heavy vintage wooden ladder drops straight out of the upstairs ceiling hatch! 'The house hit me!' Zoey squeaks—thank goodness Dr. Arthur's clinic is just fifteen minutes away. The Benevolent Overlord is officially on timeout!"
                     )
                 ),
                 Hotspot(
-                    id = "house_dining_table",
-                    label = "The Table That Ate Dinner",
-                    normX = 0.55f,
-                    normY = 0.68f,
-                    normWidth = 0.22f,
-                    normHeight = 0.24f,
-                    kind = HotspotKind.UseItemOrPuzzle(
-                        requiredItems = listOf(ItemId.BRASS_OVERRIDE_KEY),
-                        missingItemPrompt = "Whir-CLICK! The wooden bay-window dining table just swallowed the plates and silverware straight down into its glowing pedestal! Open the tall wooden pantry door in the kitchen to search for the Brass Override Key.",
-                        onItemPlacedMessage = "Click! The Brass Override Key opens the hidden Smart-House Control Panel! Activate the 4 safe controls in the Tattered Lab Notebook's order—and steer clear of the unlabeled brass lever!",
-                        puzzleType = PuzzleType.SMART_HOUSE_PANEL,
-                        solvedMessage = "WHIRRR-DING! The tabletop glides open to return the dishes, the house lights steady, and everyone's stomach rumbles—Dr. Arthur recommended Tilly's Rising Spoon three blocks down Main Street!"
+                    id = "house_living_couch",
+                    label = "Living Room Sectional",
+                    normX = 0.25f,
+                    normY = 0.80f,
+                    normWidth = 0.34f,
+                    normHeight = 0.18f,
+                    smartHouseView = SmartHouseView.LIVING_HEARTH,
+                    kind = HotspotKind.StoryCharacter(
+                        choiceId = ChoiceId.SMART_HOUSE_SCIENCE,
+                        afterChoiceMessage = "Zoey grins from the plush leather sectional beside the roaring river-stone hearth!"
                     )
                 )
             )
@@ -532,22 +587,25 @@ object FaradayStoryData {
             exitLabel = "Visit The Rising Spoon",
             puzzleType = null,
             hotspots = listOf(
+                // === AURORA_LAB ===
                 Hotspot(
                     id = "kids_aurora_bed",
                     label = "Bioluminescent Bed & Aurora Ceiling",
                     normX = 0.20f,
-                    normY = 0.62f,
+                    normY = 0.64f,
                     normWidth = 0.30f,
-                    normHeight = 0.38f,
+                    normHeight = 0.36f,
+                    kidsWingSubRoom = KidsWingSubRoom.AURORA_LAB,
                     kind = HotspotKind.KidsWingAction(KidsWingActionType.TOGGLE_AURORA_BED)
                 ),
                 Hotspot(
                     id = "kids_lab_bench",
                     label = "Marine Science Bench & Flasks",
                     normX = 0.72f,
-                    normY = 0.54f,
-                    normWidth = 0.28f,
-                    normHeight = 0.32f,
+                    normY = 0.56f,
+                    normWidth = 0.26f,
+                    normHeight = 0.28f,
+                    kidsWingSubRoom = KidsWingSubRoom.AURORA_LAB,
                     kind = HotspotKind.StoryCharacter(
                         choiceId = ChoiceId.KIDS_WING_EXPLORE,
                         afterChoiceMessage = "Zoey beams beside her glowing Erlenmeyer flasks, dual marine-science monitors, and chalkboard whale sketches!"
@@ -556,20 +614,100 @@ object FaradayStoryData {
                 Hotspot(
                     id = "kids_secret_tunnel",
                     label = "25-Foot Secret Crawl Tunnel",
-                    normX = 0.93f,
-                    normY = 0.72f,
-                    normWidth = 0.14f,
+                    normX = 0.935f,
+                    normY = 0.71f,
+                    normWidth = 0.13f,
                     normHeight = 0.36f,
+                    kidsWingSubRoom = KidsWingSubRoom.AURORA_LAB,
                     kind = HotspotKind.KidsWingAction(KidsWingActionType.CRAWL_SECRET_TUNNEL)
                 ),
                 Hotspot(
-                    id = "kids_bubble_bathroom",
-                    label = "Bioluminescent Ocean Bathroom",
-                    normX = 0.49f,
-                    normY = 0.46f,
-                    normWidth = 0.18f,
-                    normHeight = 0.34f,
+                    id = "kids_aurora_window_seat",
+                    label = "Snowy Dormer Window Seat",
+                    normX = 0.495f,
+                    normY = 0.52f,
+                    normWidth = 0.16f,
+                    normHeight = 0.32f,
+                    kidsWingSubRoom = KidsWingSubRoom.AURORA_LAB,
                     kind = HotspotKind.KidsWingAction(KidsWingActionType.TRIGGER_BUBBLE_BATHROOM)
+                ),
+                // === STARRY_NEST ===
+                Hotspot(
+                    id = "kids_starry_tunnel",
+                    label = "Secret Tunnel to Aurora Lab",
+                    normX = 0.075f,
+                    normY = 0.71f,
+                    normWidth = 0.14f,
+                    normHeight = 0.36f,
+                    kidsWingSubRoom = KidsWingSubRoom.STARRY_NEST,
+                    kind = HotspotKind.KidsWingAction(KidsWingActionType.CRAWL_SECRET_TUNNEL)
+                ),
+                Hotspot(
+                    id = "kids_starry_dome",
+                    label = "Constellation Planetarium Dome",
+                    normX = 0.48f,
+                    normY = 0.18f,
+                    normWidth = 0.62f,
+                    normHeight = 0.24f,
+                    kidsWingSubRoom = KidsWingSubRoom.STARRY_NEST,
+                    kind = HotspotKind.InspectLore(
+                        title = "Ayla's Starry Constellation Dome",
+                        story = "Twinkling fiber-optic constellations trace Orion, Cassiopeia, and the Milky Way across the curved ceiling—Ayla points straight up and beams, 'Tars!'"
+                    )
+                ),
+                Hotspot(
+                    id = "kids_starry_nest_bed",
+                    label = "Cozy Round Starry Nest Bed",
+                    normX = 0.49f,
+                    normY = 0.78f,
+                    normWidth = 0.40f,
+                    normHeight = 0.28f,
+                    kidsWingSubRoom = KidsWingSubRoom.STARRY_NEST,
+                    kind = HotspotKind.StoryCharacter(
+                        choiceId = ChoiceId.KIDS_WING_EXPLORE,
+                        afterChoiceMessage = "Ayla curls up with her plush bunny and golden star pillow in the cloud-soft nest!"
+                    )
+                ),
+                // === OCEAN_BATHROOM ===
+                Hotspot(
+                    id = "kids_bubble_bathroom",
+                    label = "Coral Bubble Tub & Shower",
+                    normX = 0.435f,
+                    normY = 0.56f,
+                    normWidth = 0.27f,
+                    normHeight = 0.44f,
+                    kidsWingSubRoom = KidsWingSubRoom.OCEAN_BATHROOM,
+                    kind = HotspotKind.KidsWingAction(KidsWingActionType.TRIGGER_BUBBLE_BATHROOM)
+                ),
+                Hotspot(
+                    id = "kids_bath_panel",
+                    label = "Smart Bubble Control Panel",
+                    normX = 0.735f,
+                    normY = 0.50f,
+                    normWidth = 0.08f,
+                    normHeight = 0.13f,
+                    kidsWingSubRoom = KidsWingSubRoom.OCEAN_BATHROOM,
+                    kind = HotspotKind.KidsWingAction(KidsWingActionType.TRIGGER_BUBBLE_BATHROOM)
+                ),
+                Hotspot(
+                    id = "kids_bath_to_aurora",
+                    label = "Archway to Aurora Lab",
+                    normX = 0.05f,
+                    normY = 0.56f,
+                    normWidth = 0.10f,
+                    normHeight = 0.56f,
+                    kidsWingSubRoom = KidsWingSubRoom.OCEAN_BATHROOM,
+                    kind = HotspotKind.KidsWingAction(KidsWingActionType.TOGGLE_AURORA_BED)
+                ),
+                Hotspot(
+                    id = "kids_bath_to_stars",
+                    label = "Archway to Starry Nest",
+                    normX = 0.95f,
+                    normY = 0.56f,
+                    normWidth = 0.10f,
+                    normHeight = 0.56f,
+                    kidsWingSubRoom = KidsWingSubRoom.OCEAN_BATHROOM,
+                    kind = HotspotKind.KidsWingAction(KidsWingActionType.CRAWL_SECRET_TUNNEL)
                 )
             )
         ),
@@ -718,7 +856,7 @@ object FaradayStoryData {
             ),
             exteriorView = BuildingExteriorDefinition(
                 imageRes = R.drawable.img_ext_rising_spoon,
-                imageAspectRatio = 16f / 9f,
+                imageAspectRatio = 1376f / 768f,
                 title = "The Rising Spoon — Storefront",
                 subtitle = "Tap the glowing front door to step inside Tilly's bakery",
                 introStory = "Golden light pours through the frosted bakery windows of The Rising Spoon beneath snow-draped Tudor gables and twinkling garland! Smells of fresh croissants and cinnamon curl into the winter air—tap the wooden front door beneath the carved sign to step inside!",
@@ -727,10 +865,10 @@ object FaradayStoryData {
                     Hotspot(
                         id = "ext_rising_spoon_door",
                         label = "The Rising Spoon Front Door",
-                        normX = 0.65f,
-                        normY = 0.68f,
-                        normWidth = 0.16f,
-                        normHeight = 0.36f,
+                        normX = 0.645f,
+                        normY = 0.66f,
+                        normWidth = 0.18f,
+                        normHeight = 0.42f,
                         kind = HotspotKind.EnterBuildingInterior(
                             transitionHint = "Push open the warm wooden door of The Rising Spoon!"
                         )
@@ -776,28 +914,28 @@ object FaradayStoryData {
                 Hotspot(
                     id = "train_pasta_cars",
                     label = "Italia Toy-Train Counter (Kids)",
-                    normX = 0.36f,
-                    normY = 0.72f,
-                    normWidth = 0.20f,
-                    normHeight = 0.28f,
+                    normX = 0.365f,
+                    normY = 0.78f,
+                    normWidth = 0.18f,
+                    normHeight = 0.22f,
                     kind = HotspotKind.GravyTrainAction(GravyTrainActionType.SELECT_KIDS_TRAIN_FOOD)
                 ),
                 Hotspot(
                     id = "train_pickup_ends",
                     label = "Dessert World, Drinks & Global Pickup",
-                    normX = 0.82f,
-                    normY = 0.44f,
+                    normX = 0.84f,
+                    normY = 0.40f,
                     normWidth = 0.22f,
-                    normHeight = 0.26f,
+                    normHeight = 0.20f,
                     kind = HotspotKind.GravyTrainAction(GravyTrainActionType.SELECT_FINN_END_FOOD)
                 ),
                 Hotspot(
                     id = "train_shelves",
                     label = "México Express Brass Locomotive",
-                    normX = 0.13f,
-                    normY = 0.72f,
-                    normWidth = 0.20f,
-                    normHeight = 0.26f,
+                    normX = 0.14f,
+                    normY = 0.78f,
+                    normWidth = 0.18f,
+                    normHeight = 0.22f,
                     kind = HotspotKind.FindItem(
                         itemId = ItemId.CONDUCTOR_KEY,
                         discoveryTitle = "Found: Walt's Conductor Key!",
@@ -808,10 +946,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "train_diorama",
                     label = "Miniature Ireland Castle & Cottage Diorama",
-                    normX = 0.64f,
-                    normY = 0.66f,
-                    normWidth = 0.20f,
-                    normHeight = 0.28f,
+                    normX = 0.635f,
+                    normY = 0.78f,
+                    normWidth = 0.18f,
+                    normHeight = 0.22f,
                     kind = HotspotKind.FindItem(
                         itemId = ItemId.TRAIN_SCHEDULE,
                         discoveryTitle = "Found: Sylvie's Route Schedule!",
@@ -822,9 +960,9 @@ object FaradayStoryData {
                 Hotspot(
                     id = "train_walt_zoey",
                     label = "Central Open Kitchen & Brass Clock",
-                    normX = 0.50f,
-                    normY = 0.38f,
-                    normWidth = 0.20f,
+                    normX = 0.505f,
+                    normY = 0.37f,
+                    normWidth = 0.18f,
                     normHeight = 0.22f,
                     kind = HotspotKind.StoryCharacter(
                         choiceId = ChoiceId.GRAVY_TRAIN_TEST,
@@ -834,10 +972,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "train_chime_box",
                     label = "China Loop & Track Chime Switchboard",
-                    normX = 0.87f,
-                    normY = 0.72f,
-                    normWidth = 0.20f,
-                    normHeight = 0.26f,
+                    normX = 0.86f,
+                    normY = 0.78f,
+                    normWidth = 0.18f,
+                    normHeight = 0.22f,
                     kind = HotspotKind.UseItemOrPuzzle(
                         requiredItems = listOf(ItemId.CONDUCTOR_KEY),
                         missingItemPrompt = "Four gleaming railway signal bells sit mounted along the China pagoda loop rail, locked tight! Check the steaming México brass locomotive on the left for Walt's Conductor Key.",
@@ -850,42 +988,42 @@ object FaradayStoryData {
                     id = "track_mexico",
                     label = "México Counter Train Track",
                     normX = 0.16f,
-                    normY = 0.56f,
+                    normY = 0.57f,
                     normWidth = 0.15f,
-                    normHeight = 0.15f,
+                    normHeight = 0.14f,
                     kind = HotspotKind.GravyTrainAction(GravyTrainActionType.LAUNCH_EXPRESS)
                 ),
                 Hotspot(
                     id = "track_italia",
                     label = "Italia Counter Train Track",
-                    normX = 0.37f,
-                    normY = 0.56f,
+                    normX = 0.365f,
+                    normY = 0.57f,
                     normWidth = 0.15f,
-                    normHeight = 0.15f,
+                    normHeight = 0.14f,
                     kind = HotspotKind.GravyTrainAction(GravyTrainActionType.LAUNCH_EXPRESS)
                 ),
                 Hotspot(
                     id = "track_ireland",
                     label = "Ireland Counter Train Track",
-                    normX = 0.64f,
-                    normY = 0.56f,
+                    normX = 0.635f,
+                    normY = 0.57f,
                     normWidth = 0.15f,
-                    normHeight = 0.15f,
+                    normHeight = 0.14f,
                     kind = HotspotKind.GravyTrainAction(GravyTrainActionType.LAUNCH_EXPRESS)
                 ),
                 Hotspot(
                     id = "track_china",
                     label = "China Counter Train Track",
-                    normX = 0.84f,
-                    normY = 0.56f,
+                    normX = 0.855f,
+                    normY = 0.57f,
                     normWidth = 0.15f,
-                    normHeight = 0.15f,
+                    normHeight = 0.14f,
                     kind = HotspotKind.GravyTrainAction(GravyTrainActionType.LAUNCH_EXPRESS)
                 )
             ),
             exteriorView = BuildingExteriorDefinition(
                 imageRes = R.drawable.img_ext_whistle_stop,
-                imageAspectRatio = 16f / 9f,
+                imageAspectRatio = 1376f / 768f,
                 title = "Whistle-Stop World Kitchen — Exterior",
                 subtitle = "Climb the porch steps and tap the glowing entrance to step inside",
                 introStory = "Steam puffs merrily from the brick chimneys and brass-geared locomotive sign of The Whistle-Stop World Kitchen! Warm amber lanterns line the garland-draped timber porch as neighbors step up the stairs—tap the glowing double doorway to head inside for toy-train dinner!",
@@ -952,10 +1090,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "apothecary_herb_shelves",
                     label = "Hanging Herbs & Tincture Shelves",
-                    normX = 0.35f,
-                    normY = 0.30f,
-                    normWidth = 0.34f,
-                    normHeight = 0.36f,
+                    normX = 0.28f,
+                    normY = 0.29f,
+                    normWidth = 0.26f,
+                    normHeight = 0.32f,
                     kind = HotspotKind.InspectLore(
                         title = "Greenhouse Meets Pharmacy",
                         story = "Trailing ivy, dried lavender, golden chamomile bundles, botanical herbariums, and rows of amber tincture bottles fill Tom's oak cabinets. 'Now this feels like home,' Lyra murmurs as Fluff's snowy nose twitches eagerly from her deep coat pocket!"
@@ -965,9 +1103,9 @@ object FaradayStoryData {
                     id = "apothecary_tom_counter",
                     label = "Violet Alembic Still & Stone Arch",
                     normX = 0.51f,
-                    normY = 0.42f,
-                    normWidth = 0.18f,
-                    normHeight = 0.32f,
+                    normY = 0.38f,
+                    normWidth = 0.16f,
+                    normHeight = 0.28f,
                     kind = HotspotKind.StoryCharacter(
                         choiceId = ChoiceId.APOTHECARY_REMEDY,
                         afterChoiceMessage = "Tom grins warmly beside his bubbling copper-and-glass distillation still, promising to keep studying how his glowing Upper Ridge Stone resonates with Fluff!"
@@ -976,16 +1114,16 @@ object FaradayStoryData {
                 Hotspot(
                     id = "apothecary_salve_bench",
                     label = "Mortar-and-Pestle Stained-Glass Counter",
-                    normX = 0.34f,
-                    normY = 0.65f,
-                    normWidth = 0.36f,
-                    normHeight = 0.32f,
+                    normX = 0.35f,
+                    normY = 0.67f,
+                    normWidth = 0.32f,
+                    normHeight = 0.28f,
                     kind = HotspotKind.ApothecaryAction(ApothecaryActionType.MIX_TWO_ROCK_SALVE)
                 )
             ),
             exteriorView = BuildingExteriorDefinition(
                 imageRes = R.drawable.img_ext_pebble_pestle,
-                imageAspectRatio = 16f / 9f,
+                imageAspectRatio = 1376f / 768f,
                 title = "The Pebble & Pestle — Storefront",
                 subtitle = "Tap the wreath-hung wooden door to step inside Tom's apothecary",
                 introStory = "Warm golden light glows through the stone-and-timber windows of The Pebble & Pestle, revealing hanging dried herbs, rows of amber apothecary jars, and sparkling crystal specimens! Tap the wreath-hung wooden doorway beneath the hanging sign to step inside!",
@@ -1088,7 +1226,7 @@ object FaradayStoryData {
             ),
             exteriorView = BuildingExteriorDefinition(
                 imageRes = R.drawable.img_ext_clockwork_mercantile,
-                imageAspectRatio = 16f / 9f,
+                imageAspectRatio = 1376f / 768f,
                 title = "The Clockwork Mercantile — Storefront",
                 subtitle = "Tap the wreath-trimmed double doors to step inside",
                 introStory = "Interlocking brass clockwork gears gleam in the left display window while burlap provision sacks and vintage balance scales fill the right! Snow dusts the gabled brick awning of Mabel & Jasper's Clockwork Mercantile—tap the warm double wooden doors to step inside!",
@@ -1306,10 +1444,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "lab_smart_house_pipes",
                     label = "Brass Telescope & Specimen Cabinets",
-                    normX = 0.56f,
+                    normX = 0.58f,
                     normY = 0.52f,
-                    normWidth = 0.24f,
-                    normHeight = 0.30f,
+                    normWidth = 0.18f,
+                    normHeight = 0.28f,
                     kind = HotspotKind.InspectLore(
                         title = "Benevolent Overlord Instruments & Crystals",
                         story = "A gleaming brass telescope, test-tube racks, glowing Edison filaments beneath the copper exhaust hood, and glass-front cabinets of amethyst and quartz geodes fill the arched stone vault—the true nerve center of the Sterling Smart House!"
@@ -1332,7 +1470,7 @@ object FaradayStoryData {
                     label = "Bedrock Coupling Switchboard",
                     normX = 0.43f,
                     normY = 0.54f,
-                    normWidth = 0.14f,
+                    normWidth = 0.11f,
                     normHeight = 0.22f,
                     kind = HotspotKind.UseItemOrPuzzle(
                         requiredItems = listOf(ItemId.COPPER_LEAD),
@@ -1350,6 +1488,7 @@ object FaradayStoryData {
             title = "Faraday Falls Main Street",
             subtitle = "Main Street Shops & Grand Holiday Tree",
             imageRes = R.drawable.img_room_main_street_faraday,
+            imageAspectRatio = 1200f / 896f,
             introStory = "Snowflakes drift over Faraday Falls' crooked hand-painted storefronts—The Pebble & Pestle and The Clockwork Mercantile glow on the left, The Rising Spoon and The Whistle-Stop World Kitchen beckon nearby, and the whole town gathers around the Grand Holiday Tree!",
             exitLabel = "Read Your Faraday Falls Finale!",
             puzzleType = PuzzleType.RESONANT_RINGS,
@@ -1357,10 +1496,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "square_valley_ridge",
                     label = "Faraday Falls Ridge & Waterfall",
-                    normX = 0.58f,
-                    normY = 0.22f,
+                    normX = 0.62f,
+                    normY = 0.19f,
                     normWidth = 0.26f,
-                    normHeight = 0.20f,
+                    normHeight = 0.16f,
                     kind = HotspotKind.InspectLore(
                         title = "The Glowing Valley Ridge",
                         story = "High above the snow-blanketed roofs, the waterfall and upper ridge where Tom found his glowing mineral rock ten years ago shimmer under the winter stars—a town where science and wonder walk hand in hand!"
@@ -1383,10 +1522,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "square_neighbors",
                     label = "Faraday Falls Friends",
-                    normX = 0.74f,
-                    normY = 0.78f,
-                    normWidth = 0.28f,
-                    normHeight = 0.26f,
+                    normX = 0.66f,
+                    normY = 0.80f,
+                    normWidth = 0.34f,
+                    normHeight = 0.24f,
                     kind = HotspotKind.StoryCharacter(
                         choiceId = ChoiceId.MAIN_STREET_TOAST,
                         afterChoiceMessage = "Rose and Lily cheer beside Zoey while Miss Winnie lifts giggling Ayla up to see the sparkling tree!"
@@ -1395,10 +1534,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "square_grand_tree",
                     label = "Grand Holiday Tree",
-                    normX = 0.60f,
-                    normY = 0.52f,
-                    normWidth = 0.22f,
-                    normHeight = 0.44f,
+                    normX = 0.595f,
+                    normY = 0.47f,
+                    normWidth = 0.18f,
+                    normHeight = 0.34f,
                     kind = HotspotKind.UseItemOrPuzzle(
                         requiredItems = listOf(ItemId.RIDGE_CRYSTAL, ItemId.MINERAL_CHARM),
                         missingItemPrompt = "To crown Faraday Falls' Grand Holiday Tree, you need both the Battery Bedrock Crystal (from the Secret Basement Lab) and Tom's Two-Rock Charm (from Tom's Apothecary & General Store on the left)!",

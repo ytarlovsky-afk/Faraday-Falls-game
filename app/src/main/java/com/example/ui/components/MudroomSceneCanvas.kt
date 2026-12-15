@@ -89,7 +89,7 @@ fun MudroomSceneCanvas(
             } else {
                 "Faraday Falls smart mudroom with winter gear scattered around"
             },
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.FillBounds,
             modifier = Modifier.fillMaxSize()
         )
 

@@ -9,11 +9,17 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,6 +28,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -36,8 +43,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.model.GeneralGroceryAisle
 import kotlin.math.PI
@@ -58,14 +68,14 @@ private data class RegisterButtonSpec(
     val height: Float
 )
 
-// Exact normalized hitboxes covering each glowing lamp + painted serif label on the brass Aisle Control panel
+// Exact pixel-measured hitboxes covering each glowing lamp + painted serif label on the 1672x941 Aisle Control panel
 private val REGISTER_BUTTONS = listOf(
-    RegisterButtonSpec(GeneralGroceryAisle.CEREAL, 0.762f, 0.6185f, 0.074f, 0.0295f),
-    RegisterButtonSpec(GeneralGroceryAisle.DRY_GOODS, 0.758f, 0.6475f, 0.078f, 0.0295f),
-    RegisterButtonSpec(GeneralGroceryAisle.BAKING, 0.752f, 0.6765f, 0.079f, 0.0295f),
-    RegisterButtonSpec(GeneralGroceryAisle.CANNED, 0.747f, 0.7055f, 0.079f, 0.0295f),
-    RegisterButtonSpec(GeneralGroceryAisle.SNACKS, 0.7415f, 0.735f, 0.080f, 0.0295f),
-    RegisterButtonSpec(GeneralGroceryAisle.HOUSEHOLD, 0.737f, 0.7655f, 0.083f, 0.0305f)
+    RegisterButtonSpec(GeneralGroceryAisle.CEREAL, 0.758f, 0.622f, 0.062f, 0.028f),
+    RegisterButtonSpec(GeneralGroceryAisle.DRY_GOODS, 0.756f, 0.650f, 0.068f, 0.028f),
+    RegisterButtonSpec(GeneralGroceryAisle.BAKING, 0.748f, 0.678f, 0.064f, 0.028f),
+    RegisterButtonSpec(GeneralGroceryAisle.CANNED, 0.743f, 0.707f, 0.066f, 0.028f),
+    RegisterButtonSpec(GeneralGroceryAisle.SNACKS, 0.738f, 0.737f, 0.066f, 0.028f),
+    RegisterButtonSpec(GeneralGroceryAisle.HOUSEHOLD, 0.738f, 0.768f, 0.074f, 0.029f)
 )
 
 @DrawableRes
@@ -122,7 +132,7 @@ fun ClockworkMercantileSceneCanvas(
         Image(
             painter = painterResource(id = drawableForGroceryAisle(selectedAisle)),
             contentDescription = "Faraday Falls General Grocery showing the ${selectedAisle.label} rotating aisle",
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.FillBounds,
             modifier = Modifier.fillMaxSize()
         )
 
@@ -219,7 +229,7 @@ private fun BayAlignedArtworkSlice(
         Image(
             painter = painterResource(id = drawableRes),
             contentDescription = null,
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.FillBounds,
             modifier = Modifier.layout { measurable, _ ->
                 val placeable = measurable.measure(Constraints.fixed(fullW, fullH))
                 layout(placeable.width, placeable.height) {
@@ -238,6 +248,7 @@ private fun BayAlignedArtworkSlice(
 fun ClockworkMercantileRegisterOverlay(
     selectedAisle: GeneralGroceryAisle,
     onSelectAisle: (GeneralGroceryAisle) -> Unit,
+    debugHotspots: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier) {
@@ -245,33 +256,39 @@ fun ClockworkMercantileRegisterOverlay(
         val fullH = constraints.maxHeight
         if (fullW <= 0 || fullH <= 0) return@BoxWithConstraints
 
+        val density = LocalDensity.current
         REGISTER_BUTTONS.forEach { spec ->
             val isSelected = selectedAisle == spec.aisle
             val btnW = (spec.width * fullW).roundToInt().coerceAtLeast(1)
             val btnH = (spec.height * fullH).roundToInt().coerceAtLeast(1)
             val leftPx = (spec.centerX * fullW - btnW / 2f).roundToInt()
             val topPx = (spec.centerY * fullH - btnH / 2f).roundToInt()
+            val btnWDp = with(density) { btnW.toDp() }
+            val btnHDp = with(density) { btnH.toDp() }
             val interactionSource = remember(spec.aisle) { MutableInteractionSource() }
+            val isHovered by interactionSource.collectIsHoveredAsState()
             val shape = RoundedCornerShape(percent = 50)
 
             Box(
                 modifier = Modifier
-                    .layout { measurable, _ ->
-                        val placeable = measurable.measure(Constraints.fixed(btnW, btnH))
-                        layout(placeable.width, placeable.height) {
-                            placeable.placeRelative(leftPx, topPx)
-                        }
-                    }
+                    .offset { IntOffset(leftPx, topPx) }
+                    .size(btnWDp, btnHDp)
                     .clip(shape)
+                    .hoverable(interactionSource = interactionSource)
                     .then(
-                        if (isSelected) {
-                            Modifier.border(
+                        when {
+                            debugHotspots -> Modifier
+                                .background(Color(0xFF00E5FF).copy(alpha = 0.28f))
+                                .border(1.5.dp, Color(0xFFFFD875), RoundedCornerShape(4.dp))
+                            isHovered -> Modifier
+                                .background(Color(0xFFFFE082).copy(alpha = 0.16f))
+                                .border(1.2.dp, Color(0xFFFFE082).copy(alpha = 0.85f), shape)
+                            isSelected -> Modifier.border(
                                 width = 1.dp,
                                 color = Color(0xFFFFD875).copy(alpha = 0.55f),
                                 shape = shape
                             )
-                        } else {
-                            Modifier
+                            else -> Modifier
                         }
                     )
                     .semantics {
@@ -283,8 +300,23 @@ fun ClockworkMercantileRegisterOverlay(
                         role = Role.Button,
                         onClick = { onSelectAisle(spec.aisle) }
                     )
-                    .testTag("mercantile_register_btn_${spec.aisle.name.lowercase()}")
-            )
+                    .testTag("mercantile_register_btn_${spec.aisle.name.lowercase()}"),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                if (debugHotspots) {
+                    Text(
+                        text = "${spec.aisle.label} (${(spec.centerX * 100).roundToInt()}%,${(spec.centerY * 100).roundToInt()}%)",
+                        fontSize = 6.sp,
+                        lineHeight = 7.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .background(Color.Black.copy(alpha = 0.78f))
+                            .padding(horizontal = 2.dp)
+                    )
+                }
+            }
         }
     }
 }

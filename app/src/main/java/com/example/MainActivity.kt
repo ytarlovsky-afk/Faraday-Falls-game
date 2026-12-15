@@ -159,6 +159,7 @@ fun FaradayFallsApp(
                 onDiscoverWorldSpot = viewModel::discoverWorldSpot,
                 onDismissDiscovery = viewModel::dismissWorldDiscovery,
                 onOpenJournal = viewModel::openJournal,
+                onReopenDialogue = viewModel::reopenDialogueFromHistory,
                 onDismissOverlay = viewModel::dismissOverlay,
                 onToggleOrientation = toggleOrientation,
                 onReturnToTitle = viewModel::returnToTitle
@@ -217,6 +218,8 @@ fun FaradayFallsApp(
                 onResetRings = viewModel::resetResonantRings,
                 onAdvanceDialogueBeat = viewModel::advanceDialogueBeat,
                 onRunDialogueCta = viewModel::runDialogueCta,
+                onToggleDialogueMinimized = viewModel::toggleDialogueMinimized,
+                onReopenDialogue = viewModel::reopenDialogueFromHistory,
                 onOpenLabNotebook = viewModel::openLabNotebook,
                 onSelectLabNotebookPage = viewModel::selectLabNotebookPage,
                 onPantryAction = viewModel::handlePantryAction,

@@ -84,7 +84,7 @@ fun SmartHouseSceneCanvas(
             Image(
                 painter = painterResource(id = resId),
                 contentDescription = desc,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.FillBounds,
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -96,7 +96,7 @@ fun SmartHouseSceneCanvas(
             if (w <= 0f || h <= 0f) return@Canvas
 
             if (smartHouseState.activeView == SmartHouseView.LIVING_HEARTH && smartHouseState.fireplaceLit) {
-                val hearthCenter = Offset(w * 0.58f, h * 0.66f)
+                val hearthCenter = Offset(w * 0.58f, h * 0.62f)
                 val hearthRadius = w * 0.16f * (0.92f + 0.08f * pulse)
                 drawCircle(
                     brush = Brush.radialGradient(
@@ -113,7 +113,7 @@ fun SmartHouseSceneCanvas(
             }
 
             if (smartHouseState.activeView == SmartHouseView.KITCHEN_PANTRY && smartHouseState.pantryOpen && !brassKeyFound) {
-                val keyCenter = Offset(w * 0.18f, h * 0.52f)
+                val keyCenter = Offset(w * 0.17f, h * 0.56f)
                 val keyRadius = w * 0.07f * pulse
                 drawCircle(
                     brush = Brush.radialGradient(

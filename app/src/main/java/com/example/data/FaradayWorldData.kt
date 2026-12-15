@@ -18,7 +18,7 @@ object FaradayWorldData {
             chapterBadge = "Ch. 1 & 15",
             roomId = RoomId.MAIN_STREET,
             normX = 0.34f,
-            normY = 0.73f,
+            normY = 0.66f,
             accentHex = 0xFFE57373
         ),
         WorldLocationPin(
@@ -27,8 +27,8 @@ object FaradayWorldData {
             subtitle = "Tilly's Steampunk Bakery & Snowbank Fluff",
             chapterBadge = "Ch. 2 & 10",
             roomId = RoomId.RISING_SPOON,
-            normX = 0.43f,
-            normY = 0.62f,
+            normX = 0.405f,
+            normY = 0.61f,
             accentHex = 0xFFFFB74D
         ),
         WorldLocationPin(
@@ -37,8 +37,8 @@ object FaradayWorldData {
             subtitle = "The Pebble & Pestle • Herbs & Glowing Minerals",
             chapterBadge = "Ch. 11",
             roomId = RoomId.APOTHECARY,
-            normX = 0.10f,
-            normY = 0.82f,
+            normX = 0.085f,
+            normY = 0.81f,
             accentHex = 0xFF81C784
         ),
         WorldLocationPin(
@@ -47,7 +47,7 @@ object FaradayWorldData {
             subtitle = "Clockwork Mercantile • Rotating Brass Aisle",
             chapterBadge = "Ch. 10",
             roomId = RoomId.CLOCKWORK_MERCANTILE,
-            normX = 0.19f,
+            normX = 0.215f,
             normY = 0.70f,
             accentHex = 0xFFD4A74F
         ),
@@ -57,7 +57,7 @@ object FaradayWorldData {
             subtitle = "Walt & Sylvie's Toy-Train Restaurant",
             chapterBadge = "Ch. 5",
             roomId = RoomId.GRAVY_TRAIN,
-            normX = 0.28f,
+            normX = 0.285f,
             normY = 0.56f,
             accentHex = 0xFFD96B43
         ),
@@ -67,8 +67,8 @@ object FaradayWorldData {
             subtitle = "Mudroom, Sterling Living Room & Sterling Kitchen",
             chapterBadge = "Ch. 1",
             roomId = RoomId.EXTERIOR,
-            normX = 0.87f,
-            normY = 0.45f,
+            normX = 0.875f,
+            normY = 0.42f,
             accentHex = 0xFF5FA8D3
         ),
         WorldLocationPin(
@@ -77,7 +77,7 @@ object FaradayWorldData {
             subtitle = "Sterling Bathroom, Aurora Lab & Starry Nest",
             chapterBadge = "Ch. 3–4",
             roomId = RoomId.KIDS_WING,
-            normX = 0.87f,
+            normX = 0.865f,
             normY = 0.34f,
             accentHex = 0xFF5AE4A7
         ),
@@ -87,8 +87,8 @@ object FaradayWorldData {
             subtitle = "Canopy Bed, Sunset Window & Copper Tub",
             chapterBadge = "Sterling Home",
             roomId = RoomId.MASTER_SUITE,
-            normX = 0.72f,
-            normY = 0.36f,
+            normX = 0.725f,
+            normY = 0.43f,
             accentHex = 0xFFE6A756
         ),
         WorldLocationPin(
@@ -98,7 +98,7 @@ object FaradayWorldData {
             chapterBadge = "Civic Campus",
             roomId = RoomId.LITTLE_SPROUTS_DEPOT,
             normX = 0.24f,
-            normY = 0.46f,
+            normY = 0.44f,
             accentHex = 0xFF9CCC65
         ),
         WorldLocationPin(
@@ -107,8 +107,8 @@ object FaradayWorldData {
             subtitle = "Back Porch, Vintage Runner Sled & Snowman",
             chapterBadge = "Ch. 4 • Hillside",
             roomId = RoomId.SLEDDING_HILL,
-            normX = 0.89f,
-            normY = 0.57f,
+            normX = 0.88f,
+            normY = 0.55f,
             accentHex = 0xFF81D4FA
         ),
         WorldLocationPin(
@@ -117,8 +117,8 @@ object FaradayWorldData {
             subtitle = "Hidden Bookcase & Battery Bedrock Vein",
             chapterBadge = "Ch. 9",
             roomId = RoomId.SECRET_LAB,
-            normX = 0.73f,
-            normY = 0.49f,
+            normX = 0.715f,
+            normY = 0.62f,
             accentHex = 0xFF42C5FF
         )
     )
@@ -129,8 +129,8 @@ object FaradayWorldData {
             title = "Faraday Falls Academy",
             chapterBadge = "Civic Campus Edge",
             description = "Nestled along the snowy civic campus edge right behind downtown stand the red-brick bell tower of Faraday Falls Academy and its sunlit glass science commons where Zoey and Rose swap lab notes—just steps from The Little Sprouts Depot next door!",
-            normX = 0.14f,
-            normY = 0.39f
+            normX = 0.145f,
+            normY = 0.42f
         ),
         WorldDiscoverySpot(
             id = "disc_waterfall_lake",
@@ -145,16 +145,16 @@ object FaradayWorldData {
             title = "The Think Tank & Observatory",
             chapterBadge = "Ch. 6 & 11 • Mountain Crest",
             description = "Crowning the snowy upper-right mountain crest stands the glowing glass-and-timber Think Tank & Observatory where Finn lands his mysterious 'thinking' job! Beneath its silver astronomical dome, eccentric engineers once stabilized an energy prototype after accidentally touching a lead with chocolate pudding—and now study the valley's strange acoustic resonance.",
-            normX = 0.78f,
-            normY = 0.21f
+            normX = 0.785f,
+            normY = 0.175f
         ),
         WorldDiscoverySpot(
             id = "disc_dr_arthur_clinic",
             title = "Dr. Arthur's Cozy Clinic Cottage",
             chapterBadge = "Ch. 2 • Riverside Road",
             description = "Smelling faintly of antiseptic layered over gingerbread cookies and winter pine, Dr. Arthur's warm timber cottage sits along the snowy hillside lane. Here silver-haired Dr. Arthur patched up Zoey's forehead after she went three rounds with the rogue ceiling ladder ('The house hit me!')—and pointed the family toward Tilly's Rising Spoon!",
-            normX = 0.85f,
-            normY = 0.75f
+            normX = 0.855f,
+            normY = 0.74f
         )
     )
 

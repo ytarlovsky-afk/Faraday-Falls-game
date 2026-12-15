@@ -852,6 +852,7 @@ fun VillageMapDialog(
 fun StoryJournalDialog(
     state: GameUiState,
     onOpenLabNotebook: () -> Unit = {},
+    onReopenDialogue: (String) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     var selectedTab by remember { mutableIntStateOf(if (state.gameMode == GameMode.STORY) 0 else 1) }
@@ -891,10 +892,10 @@ fun StoryJournalDialog(
             }
         }
 
-        // Two-tab selector: Practical House Manual (clean, organized) vs Story Log
+        // Three-tab selector: House Manual, Story Log, and Reopenable Dialogues
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Surface(
                 onClick = { selectedTab = 0 },
@@ -906,10 +907,10 @@ fun StoryJournalDialog(
                     .heightIn(min = 44.dp)
                     .testTag("journal_tab_manual")
             ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
                     Text(
-                        text = "House Manual (${state.chapterOneState.organizedManual.size})",
-                        style = MaterialTheme.typography.labelMedium,
+                        text = "Manual (${state.chapterOneState.organizedManual.size})",
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = if (selectedTab == 0) Color.White else DominiGlassPalette.IvoryBody
                     )
@@ -925,12 +926,31 @@ fun StoryJournalDialog(
                     .heightIn(min = 44.dp)
                     .testTag("journal_tab_story_log")
             ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
                     Text(
-                        text = "Story Log (${state.journal.size})",
-                        style = MaterialTheme.typography.labelMedium,
+                        text = "Story (${state.journal.size})",
+                        style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = if (selectedTab == 1) Color.White else DominiGlassPalette.IvoryBody
+                    )
+                }
+            }
+            Surface(
+                onClick = { selectedTab = 2 },
+                shape = RoundedCornerShape(12.dp),
+                color = if (selectedTab == 2) DominiGlassPalette.EmeraldButton else DominiGlassPalette.GlassInnerPanel,
+                border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 44.dp)
+                    .testTag("journal_tab_dialogues")
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
+                    Text(
+                        text = "Dialogues (${state.dialogueHistory.size})",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (selectedTab == 2) Color.White else DominiGlassPalette.IvoryBody
                     )
                 }
             }
@@ -957,68 +977,101 @@ fun StoryJournalDialog(
                 .weight(1f, fill = false),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            if (selectedTab == 0) {
-                val entries = state.chapterOneState.organizedManual
-                if (entries.isEmpty()) {
-                    item {
+            when (selectedTab) {
+                0 -> {
+                    val entries = state.chapterOneState.organizedManual
+                    if (entries.isEmpty()) {
+                        item {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = DominiGlassPalette.GlassInnerPanel,
+                                border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "As you test buttons, switches, and household contraptions, your clean, practical house instructions will be organized here — completely separate from the previous owner's chaotic Lab Notebook!",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = DominiGlassPalette.MistSubtext,
+                                    modifier = Modifier.padding(14.dp)
+                                )
+                            }
+                        }
+                    } else {
+                        items(entries) { entry ->
+                            val badgeColor = when (entry.category) {
+                                ManualEntryCategory.PRACTICAL -> Color(0xFF34D399)
+                                ManualEntryCategory.OPTIONAL -> Color(0xFF7DD3FC)
+                                ManualEntryCategory.WARNING -> Color(0xFFF87171)
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = DominiGlassPalette.GlassInnerPanel,
+                                border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.55f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = entry.room.uppercase(),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = DominiGlassPalette.GoldTitle
+                                        )
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = badgeColor.copy(alpha = 0.18f)
+                                        ) {
+                                            Text(
+                                                text = entry.category.label,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = badgeColor,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = entry.controlName,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = DominiGlassPalette.IvoryBody
+                                    )
+                                    Text(
+                                        text = entry.instruction,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = DominiGlassPalette.MistSubtext
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                1 -> {
+                    items(state.journal.reversed()) { entry ->
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = DominiGlassPalette.GlassInnerPanel,
+                            shape = RoundedCornerShape(16.dp),
+                            color = if (entry.isChoice) DominiGlassPalette.GlassChoiceSecondary
+                            else DominiGlassPalette.GlassInnerPanel,
                             border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
-                                text = "As you test buttons, switches, and household contraptions, your clean, practical house instructions will be organized here — completely separate from the previous owner's chaotic Lab Notebook!",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = DominiGlassPalette.MistSubtext,
-                                modifier = Modifier.padding(14.dp)
-                            )
-                        }
-                    }
-                } else {
-                    items(entries) { entry ->
-                        val badgeColor = when (entry.category) {
-                            ManualEntryCategory.PRACTICAL -> Color(0xFF34D399)
-                            ManualEntryCategory.OPTIONAL -> Color(0xFF7DD3FC)
-                            ManualEntryCategory.WARNING -> Color(0xFFF87171)
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = DominiGlassPalette.GlassInnerPanel,
-                            border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.55f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = entry.room.uppercase(),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = DominiGlassPalette.GoldTitle
-                                    )
-                                    Surface(
-                                        shape = CircleShape,
-                                        color = badgeColor.copy(alpha = 0.18f)
-                                    ) {
-                                        Text(
-                                            text = entry.category.label,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = badgeColor,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                        )
-                                    }
-                                }
+                            Column(modifier = Modifier.padding(12.dp)) {
                                 Text(
-                                    text = entry.controlName,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = DominiGlassPalette.IvoryBody
+                                    text = entry.roomTitle,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = DominiGlassPalette.GoldTitle
                                 )
                                 Text(
-                                    text = entry.instruction,
+                                    text = entry.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = DominiGlassPalette.IvoryBody
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = entry.body,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = DominiGlassPalette.MistSubtext
                                 )
@@ -1026,32 +1079,73 @@ fun StoryJournalDialog(
                         }
                     }
                 }
-            } else {
-                items(state.journal.reversed()) { entry ->
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (entry.isChoice) DominiGlassPalette.GlassChoiceSecondary
-                        else DominiGlassPalette.GlassInnerPanel,
-                        border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(
-                                text = entry.roomTitle,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = DominiGlassPalette.GoldTitle
-                            )
-                            Text(
-                                text = entry.title,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = DominiGlassPalette.IvoryBody
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = entry.body,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = DominiGlassPalette.MistSubtext
-                            )
+
+                else -> {
+                    val entries = state.dialogueHistory.reversed()
+                    if (entries.isEmpty()) {
+                        item {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = DominiGlassPalette.GlassInnerPanel,
+                                border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "Completed character conversations and discoveries are saved here automatically so you can dismiss them freely and revisit them anytime.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = DominiGlassPalette.MistSubtext,
+                                    modifier = Modifier.padding(14.dp)
+                                )
+                            }
+                        }
+                    } else {
+                        items(entries, key = { it.id }) { entry ->
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = DominiGlassPalette.GlassInnerPanel,
+                                border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = entry.roomTitle.uppercase(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = DominiGlassPalette.GoldTitle
+                                    )
+                                    Text(
+                                        text = entry.title,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = DominiGlassPalette.IvoryBody
+                                    )
+                                    entry.beats.firstOrNull()?.let { firstBeat ->
+                                        Text(
+                                            text = firstBeat.text,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = DominiGlassPalette.MistSubtext,
+                                            maxLines = 2
+                                        )
+                                    }
+                                    OutlinedButton(
+                                        onClick = { onReopenDialogue(entry.id) },
+                                        modifier = Modifier
+                                            .heightIn(min = 40.dp)
+                                            .testTag("journal_reopen_dialogue_${entry.id}"),
+                                        shape = RoundedCornerShape(10.dp),
+                                        border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligree),
+                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = DominiGlassPalette.GoldTitle)
+                                    ) {
+                                        Text(
+                                            text = "Reopen Dialogue (${entry.beats.size} ${if (entry.beats.size == 1) "line" else "lines"})",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }

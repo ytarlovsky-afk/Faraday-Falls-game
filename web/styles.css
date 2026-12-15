@@ -1156,7 +1156,8 @@ button:active {
 .scene-img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: fill;
   image-rendering: high-quality;
   pointer-events: none;
   -webkit-user-drag: none;
@@ -1196,8 +1197,15 @@ button:active {
 @media (hover: hover) {
   .hotspot-btn:hover {
     background: rgba(242, 212, 136, 0.14);
+    border: 1.5px solid rgba(253, 230, 138, 0.52);
     box-shadow: 0 0 16px rgba(242, 212, 136, 0.42);
   }
+}
+
+.hotspot-btn:active {
+  background: rgba(253, 230, 138, 0.24);
+  border: 1.5px solid rgba(253, 230, 138, 0.85);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
 }
 
 .hotspot-btn.is-hinted {
@@ -1220,8 +1228,40 @@ button:active {
 }
 
 .hotspot-btn.is-debug {
-  background: rgba(242, 212, 136, 0.18);
-  border: 1.5px dashed rgba(242, 212, 136, 0.85);
+  background: rgba(56, 189, 248, 0.16);
+  border: 1.8px dashed rgba(56, 189, 248, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.55);
+}
+
+.hotspot-btn.is-debug-issue {
+  background: rgba(239, 68, 68, 0.22);
+  border: 2px solid #f87171;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.65);
+}
+
+.hotspot-debug-meta {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 180px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(2, 6, 23, 0.88);
+  border: 1px solid rgba(125, 211, 252, 0.6);
+  color: #bae6fd;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.hotspot-btn.is-debug-issue .hotspot-debug-meta {
+  border-color: #f87171;
+  color: #fecaca;
 }
 
 .hotspot-btn.is-drop-ready {
@@ -1540,14 +1580,75 @@ button:active {
   pointer-events: none;
 }
 
-/* Compact Visual-Novel Dialogue Ribbon (keeps 72%+ scene artwork visible) */
+/* Non-blocking Floating Dialogue Layer (passes taps outside card straight to scene hotspots) */
+.dialogue-float-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px calc(10px + var(--safe-right)) calc(114px + var(--safe-bottom)) calc(10px + var(--safe-left));
+}
+
+.dialogue-float-slot.is-dock-top {
+  justify-content: flex-start;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.dialogue-float-slot.is-minimized {
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding-bottom: calc(114px + var(--safe-bottom));
+}
+
+.dialogue-minimized-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 12px;
+  border-radius: 999px;
+  background: rgba(16, 12, 10, 0.9);
+  border: 1.5px solid rgba(242, 212, 136, 0.65);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.dialogue-expand-btn {
+  background: transparent;
+  border: none;
+  color: var(--champagne);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.dialogue-pill-dismiss {
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 50%;
+  background: rgba(242, 212, 136, 0.16);
+  border: 1px solid rgba(242, 212, 136, 0.45);
+  color: var(--brass-light);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Compact Visual-Novel Dialogue Ribbon (never blocks scene clicks outside its bounds) */
 .dialogue-ribbon {
   pointer-events: auto;
   position: relative;
-  width: min(calc(100% - 4px), 680px);
+  width: min(calc(100% - 6px), 620px);
   border-radius: 16px;
-  background: rgba(16, 12, 10, 0.88);
-  border: 1.5px solid rgba(242, 212, 136, 0.55);
+  background: rgba(16, 12, 10, 0.9);
+  border: 1.5px solid rgba(242, 212, 136, 0.58);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
@@ -1567,36 +1668,48 @@ button:active {
   font-weight: 800;
   letter-spacing: 0.3px;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-  max-width: 65%;
+  max-width: 58%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.dialogue-close-btn {
+.dialogue-header-controls {
   position: absolute;
   top: 6px;
   right: 8px;
-  min-width: 34px;
-  min-height: 28px;
-  padding: 3px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dialogue-min-btn,
+.dialogue-close-btn {
+  min-width: 30px;
+  min-height: 26px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: rgba(242, 212, 136, 0.18);
   border: 1px solid rgba(242, 212, 136, 0.48);
   color: var(--brass-light);
   font-size: 11px;
   font-weight: 800;
+  cursor: pointer;
+}
+
+.dialogue-min-btn:hover,
+.dialogue-close-btn:hover {
+  background: rgba(242, 212, 136, 0.3);
 }
 
 .dialogue-body {
-  max-height: min(20%, 116px);
-  max-height: min(20dvh, 116px);
+  max-height: min(19dvh, 108px);
   overflow-y: auto;
   padding-right: 4px;
   font-size: 13px;
   line-height: 1.42;
   color: var(--champagne);
-  margin-top: 2px;
+  margin-top: 6px;
 }
 
 .dialogue-actions {
@@ -1615,6 +1728,70 @@ button:active {
   color: var(--champagne);
   font-size: 12px;
   font-weight: 800;
+  cursor: pointer;
+}
+
+/* Developer Debug Inspector Bar */
+.debug-inspector-slot {
+  position: absolute;
+  top: 8px;
+  left: calc(10px + var(--safe-left));
+  z-index: 30;
+  pointer-events: none;
+}
+
+.debug-inspector-bar {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.88);
+  border: 1.2px solid rgba(56, 189, 248, 0.7);
+  color: #e0f2fe;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+}
+
+.debug-ok-pill {
+  color: #6ee7b7;
+}
+
+.debug-issue-pill {
+  color: #fca5a5;
+}
+
+.debug-close-chip {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #bae6fd;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.merc-register-btn.is-debug {
+  border: 1.5px dashed rgba(56, 189, 248, 0.9);
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.merc-register-debug-tag {
+  position: absolute;
+  right: 2px;
+  top: -12px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(2, 6, 23, 0.88);
+  color: #bae6fd;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8px;
+  pointer-events: none;
 }
 
 /* Compact Status & Inventory Bar */
@@ -2954,8 +3131,31 @@ button:active {
 /* Organized Journal Tabs */
 .journal-tab-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.journal-entry-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 8px;
+}
+
+.dialogue-reopen-btn {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dialogue-reopen-btn:hover {
+  background: rgba(245, 158, 11, 0.34);
 }
 
 .journal-tab-btn {

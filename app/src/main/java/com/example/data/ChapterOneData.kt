@@ -221,7 +221,7 @@ object ChapterOneData {
             )
             else -> ChapterOneObjective(
                 "Chapter 1 · Step 4 of 7",
-                "Open the narrow wooden Pantry Door on the right to discover the Endless Pantry!"
+                "Open the narrow wooden Pantry Door on the left to discover the Endless Pantry!"
             )
         }
         ChapterOneStage.PANTRY -> ChapterOneObjective(
@@ -231,7 +231,7 @@ object ChapterOneData {
         ChapterOneStage.DINING_ROOM -> when {
             !ch1.tableVanished -> ChapterOneObjective(
                 "Chapter 1 · Step 6 of 7",
-                "Discover and press the Large Red Button by the Dining Table!"
+                "Discover and press the Large Red Button under the Dining Table!"
             )
             !ch1.dishesRetrieved -> ChapterOneObjective(
                 "Chapter 1 · Step 6 of 7",
@@ -239,13 +239,13 @@ object ChapterOneData {
             )
             else -> ChapterOneObjective(
                 "Chapter 1 · Step 6 of 7",
-                "Climb the staircase to investigate the Upstairs Hallway!"
+                "Head to the staircase to investigate the Upstairs Hallway!"
             )
         }
         ChapterOneStage.UPSTAIRS_HALLWAY -> when {
             !ch1.ladderAccidentTriggered -> ChapterOneObjective(
                 "Chapter 1 · Step 7 of 7",
-                "Experiment with the upstairs switches and try turning on the Hallway Light."
+                "Experiment with the upstairs loft switches and try turning on the Hallway Light."
             )
             !ch1.tissuesFound -> ChapterOneObjective(
                 "Chapter 1 · Step 7 of 7",
@@ -269,6 +269,7 @@ object ChapterOneData {
     /**
      * Returns Chapter 1 Story Mode hotspots for the active room/view, or null to fall back
      * to the room's standard hotspots (e.g., Mudroom's existing 6-item drag-and-drop puzzle).
+     * Every coordinate is measured directly against the natural pixels of its background artwork.
      */
     fun storyModeHotspots(
         roomId: RoomId,
@@ -281,10 +282,10 @@ object ChapterOneData {
                     Hotspot(
                         id = "ch1_driveway",
                         label = "Heated Driveway & House",
-                        normX = 0.25f,
-                        normY = 0.78f,
-                        normWidth = 0.26f,
-                        normHeight = 0.17f,
+                        normX = 0.58f,
+                        normY = 0.89f,
+                        normWidth = 0.40f,
+                        normHeight = 0.16f,
                         kind = HotspotKind.ChapterOneAction(
                             actionType = ChapterOneActionType.ADMIRE_DRIVEWAY,
                             isRequired = !ch1.admiredHouse
@@ -295,10 +296,10 @@ object ChapterOneData {
                     Hotspot(
                         id = "ch1_realtor",
                         label = "Meet the Realtor",
-                        normX = 0.72f,
-                        normY = 0.68f,
-                        normWidth = 0.20f,
-                        normHeight = 0.22f,
+                        normX = 0.25f,
+                        normY = 0.78f,
+                        normWidth = 0.18f,
+                        normHeight = 0.18f,
                         kind = HotspotKind.ChapterOneAction(
                             actionType = ChapterOneActionType.MEET_REALTOR,
                             isRequired = !ch1.metRealtor
@@ -309,8 +310,8 @@ object ChapterOneData {
                     Hotspot(
                         id = "ch1_front_porch",
                         label = if (ch1.metRealtor) "Walk to Front Porch →" else "Front Porch Door",
-                        normX = 0.50f,
-                        normY = 0.56f,
+                        normX = 0.445f,
+                        normY = 0.635f,
                         normWidth = 0.20f,
                         normHeight = 0.25f,
                         kind = HotspotKind.ChapterOneAction(
@@ -325,11 +326,11 @@ object ChapterOneData {
             RoomId.PORCH -> listOf(
                 Hotspot(
                     id = "ch1_porch_realtor",
-                    label = "Realtor by Doorway",
-                    normX = 0.26f,
-                    normY = 0.60f,
+                    label = "Realtor by Porch Chair",
+                    normX = 0.245f,
+                    normY = 0.69f,
                     normWidth = 0.20f,
-                    normHeight = 0.24f,
+                    normHeight = 0.34f,
                     kind = HotspotKind.ChapterOneAction(
                         actionType = ChapterOneActionType.MEET_REALTOR,
                         isRequired = !ch1.metRealtor
@@ -338,10 +339,10 @@ object ChapterOneData {
                 Hotspot(
                     id = "ch1_porch_enter",
                     label = "Enter Mudroom →",
-                    normX = 0.54f,
-                    normY = 0.48f,
-                    normWidth = 0.22f,
-                    normHeight = 0.34f,
+                    normX = 0.53f,
+                    normY = 0.50f,
+                    normWidth = 0.23f,
+                    normHeight = 0.68f,
                     kind = HotspotKind.ChapterOneAction(
                         actionType = ChapterOneActionType.ENTER_MUDROOM,
                         isRequired = true,
@@ -359,10 +360,10 @@ object ChapterOneData {
                         Hotspot(
                             id = "ch1_living_windows",
                             label = "Tall Snowy Windows",
-                            normX = 0.14f,
-                            normY = 0.44f,
-                            normWidth = 0.18f,
-                            normHeight = 0.34f,
+                            normX = 0.12f,
+                            normY = 0.40f,
+                            normWidth = 0.20f,
+                            normHeight = 0.44f,
                             kind = HotspotKind.ChapterOneAction(
                                 actionType = ChapterOneActionType.ADMIRE_LIVING_WINDOWS,
                                 isRequired = !ch1.livingAdmired
@@ -373,10 +374,10 @@ object ChapterOneData {
                         Hotspot(
                             id = "ch1_lab_notebook",
                             label = if (ch1.notebookFound) "Open Lab Notebook" else "Chaotic Lab Notebook",
-                            normX = 0.37f,
-                            normY = 0.77f,
+                            normX = 0.56f,
+                            normY = 0.79f,
                             normWidth = 0.16f,
-                            normHeight = 0.15f,
+                            normHeight = 0.11f,
                             kind = HotspotKind.ChapterOneAction(
                                 actionType = ChapterOneActionType.FIND_NOTEBOOK,
                                 isRequired = !ch1.notebookFound
@@ -388,9 +389,9 @@ object ChapterOneData {
                             id = "ch1_fireplace_btn",
                             label = if (ch1.fireplaceLit) "Fireplace: Roaring" else "Fireplace Button",
                             normX = 0.58f,
-                            normY = 0.63f,
-                            normWidth = 0.15f,
-                            normHeight = 0.20f,
+                            normY = 0.62f,
+                            normWidth = 0.17f,
+                            normHeight = 0.18f,
                             kind = HotspotKind.ChapterOneAction(
                                 actionType = ChapterOneActionType.TOGGLE_FIREPLACE,
                                 isRequired = !ch1.fireplaceLit
@@ -401,10 +402,10 @@ object ChapterOneData {
                         Hotspot(
                             id = "ch1_overhead_lights",
                             label = if (ch1.overheadLightsOn) "Overhead Lights (On)" else "Overhead Lights Switch",
-                            normX = 0.56f,
-                            normY = 0.18f,
-                            normWidth = 0.18f,
-                            normHeight = 0.16f,
+                            normX = 0.382f,
+                            normY = 0.585f,
+                            normWidth = 0.09f,
+                            normHeight = 0.14f,
                             kind = HotspotKind.ChapterOneAction(
                                 actionType = ChapterOneActionType.TOGGLE_OVERHEAD_LIGHTS,
                                 isRequired = !ch1.overheadLightsOn
@@ -415,10 +416,10 @@ object ChapterOneData {
                         Hotspot(
                             id = "ch1_couch",
                             label = if (ch1.couchInvestigated) "Armrest Stealth TV Button" else "Sectional Couch",
-                            normX = 0.36f,
-                            normY = 0.60f,
-                            normWidth = 0.22f,
-                            normHeight = 0.16f,
+                            normX = 0.25f,
+                            normY = 0.80f,
+                            normWidth = 0.34f,
+                            normHeight = 0.18f,
                             kind = HotspotKind.ChapterOneAction(
                                 actionType = if (ch1.couchInvestigated) ChapterOneActionType.TOGGLE_STEALTH_TV else ChapterOneActionType.INVESTIGATE_COUCH,
                                 isRequired = !ch1.stealthTvDown
@@ -429,10 +430,10 @@ object ChapterOneData {
                         Hotspot(
                             id = "ch1_opt_telescope",
                             label = "Window Brass Telescope (Optional)",
-                            normX = 0.26f,
-                            normY = 0.34f,
-                            normWidth = 0.14f,
-                            normHeight = 0.16f,
+                            normX = 0.23f,
+                            normY = 0.65f,
+                            normWidth = 0.09f,
+                            normHeight = 0.11f,
                             kind = HotspotKind.ChapterOneAction(
                                 actionType = ChapterOneActionType.OPT_TELESCOPE,
                                 isOptional = true
@@ -443,10 +444,10 @@ object ChapterOneData {
                         Hotspot(
                             id = "ch1_opt_bookshelf",
                             label = "Bookshelf Brass Lever (Optional)",
-                            normX = 0.80f,
-                            normY = 0.46f,
-                            normWidth = 0.16f,
-                            normHeight = 0.24f,
+                            normX = 0.74f,
+                            normY = 0.57f,
+                            normWidth = 0.14f,
+                            normHeight = 0.18f,
                             kind = HotspotKind.ChapterOneAction(
                                 actionType = ChapterOneActionType.OPT_BOOKSHELF,
                                 isOptional = true
@@ -457,37 +458,55 @@ object ChapterOneData {
                         Hotspot(
                             id = "ch1_opt_armchair",
                             label = "Cozy Reading Chair (Optional)",
-                            normX = 0.77f,
-                            normY = 0.76f,
-                            normWidth = 0.18f,
-                            normHeight = 0.18f,
+                            normX = 0.74f,
+                            normY = 0.77f,
+                            normWidth = 0.15f,
+                            normHeight = 0.16f,
                             kind = HotspotKind.ChapterOneAction(
                                 actionType = ChapterOneActionType.OPT_ARMCHAIR,
                                 isOptional = true
                             )
                         )
                     )
+                    if (ch1.dishesRetrieved) {
+                        add(
+                            Hotspot(
+                                id = "ch1_living_staircase",
+                                label = "Climb Stairs Upstairs →",
+                                normX = 0.935f,
+                                normY = 0.64f,
+                                normWidth = 0.12f,
+                                normHeight = 0.34f,
+                                kind = HotspotKind.ChapterOneAction(
+                                    actionType = ChapterOneActionType.CLIMB_STAIRS,
+                                    isRequired = !ch1.upstairsVisited,
+                                    isDoorLike = true
+                                )
+                            )
+                        )
+                    }
                 }
 
                 SmartHouseView.KITCHEN_PANTRY -> listOf(
                     Hotspot(
-                        id = "ch1_kitchen_faucet",
-                        label = "Kitchen Sink Faucet (Optional)",
-                        normX = 0.20f,
+                        id = "ch1_pantry_door",
+                        label = if (ch1.pantryRotated) "Open Endless Pantry" else "Narrow Wooden Pantry Door →",
+                        normX = 0.17f,
                         normY = 0.56f,
-                        normWidth = 0.16f,
-                        normHeight = 0.18f,
+                        normWidth = 0.14f,
+                        normHeight = 0.44f,
                         kind = HotspotKind.ChapterOneAction(
-                            actionType = ChapterOneActionType.TOGGLE_FAUCET,
-                            isOptional = true
+                            actionType = ChapterOneActionType.OPEN_ENDLESS_PANTRY,
+                            isRequired = !ch1.pantryRotated,
+                            isDoorLike = true
                         )
                     ),
                     Hotspot(
                         id = "ch1_upper_cabinets",
                         label = "High Upper Cabinets",
-                        normX = 0.45f,
-                        normY = 0.25f,
-                        normWidth = 0.24f,
+                        normX = 0.405f,
+                        normY = 0.42f,
+                        normWidth = 0.12f,
                         normHeight = 0.18f,
                         kind = HotspotKind.ChapterOneAction(
                             actionType = ChapterOneActionType.INSPECT_UPPER_CABINETS,
@@ -496,46 +515,31 @@ object ChapterOneData {
                     ),
                     Hotspot(
                         id = "ch1_kitchen_switches",
-                        label = "Kitchen Counter Switches",
-                        normX = 0.47f,
-                        normY = 0.55f,
-                        normWidth = 0.18f,
-                        normHeight = 0.16f,
+                        label = "Kitchen Island Smart Panel",
+                        normX = 0.395f,
+                        normY = 0.79f,
+                        normWidth = 0.10f,
+                        normHeight = 0.14f,
                         kind = HotspotKind.ChapterOneAction(
                             actionType = ChapterOneActionType.TEST_MYSTERY_SWITCHES,
                             isOptional = true
                         )
                     ),
                     Hotspot(
-                        id = "ch1_pantry_door",
-                        label = if (ch1.pantryRotated) "Open Endless Pantry" else "Narrow Wooden Pantry Door →",
-                        normX = 0.80f,
-                        normY = 0.52f,
-                        normWidth = 0.20f,
-                        normHeight = 0.38f,
+                        id = "ch1_kitchen_faucet",
+                        label = "Kitchen Sink Faucet (Optional)",
+                        normX = 0.735f,
+                        normY = 0.58f,
+                        normWidth = 0.11f,
+                        normHeight = 0.14f,
                         kind = HotspotKind.ChapterOneAction(
-                            actionType = ChapterOneActionType.OPEN_ENDLESS_PANTRY,
-                            isRequired = !ch1.pantryRotated,
-                            isDoorLike = true
+                            actionType = ChapterOneActionType.TOGGLE_FAUCET,
+                            isOptional = true
                         )
                     )
                 )
 
                 SmartHouseView.GREAT_ROOM -> buildList {
-                    add(
-                        Hotspot(
-                            id = "ch1_dining_red_button",
-                            label = if (ch1.tableVanished) "Large Red Button (Activated)" else "Large Red Button!",
-                            normX = 0.62f,
-                            normY = 0.55f,
-                            normWidth = 0.14f,
-                            normHeight = 0.15f,
-                            kind = HotspotKind.ChapterOneAction(
-                                actionType = ChapterOneActionType.PRESS_DINING_RED_BUTTON,
-                                isRequired = !ch1.tableVanished
-                            )
-                        )
-                    )
                     add(
                         Hotspot(
                             id = "ch1_dining_table",
@@ -544,13 +548,27 @@ object ChapterOneData {
                                 ch1.tableVanished -> "Investigate Seamless Tabletop"
                                 else -> "Set Dining Table"
                             },
-                            normX = 0.43f,
-                            normY = 0.66f,
-                            normWidth = 0.26f,
-                            normHeight = 0.22f,
+                            normX = 0.55f,
+                            normY = 0.615f,
+                            normWidth = 0.22f,
+                            normHeight = 0.09f,
                             kind = HotspotKind.ChapterOneAction(
                                 actionType = ChapterOneActionType.INVESTIGATE_DINING_TABLE,
                                 isRequired = ch1.tableVanished && !ch1.dishesRetrieved
+                            )
+                        )
+                    )
+                    add(
+                        Hotspot(
+                            id = "ch1_dining_red_button",
+                            label = if (ch1.tableVanished) "Large Red Button (Activated)" else "Large Red Button!",
+                            normX = 0.55f,
+                            normY = 0.725f,
+                            normWidth = 0.12f,
+                            normHeight = 0.10f,
+                            kind = HotspotKind.ChapterOneAction(
+                                actionType = ChapterOneActionType.PRESS_DINING_RED_BUTTON,
+                                isRequired = !ch1.tableVanished
                             )
                         )
                     )
@@ -558,11 +576,11 @@ object ChapterOneData {
                         add(
                             Hotspot(
                                 id = "ch1_staircase",
-                                label = "Climb Stairs to Upstairs Hallway →",
-                                normX = 0.86f,
-                                normY = 0.44f,
-                                normWidth = 0.18f,
-                                normHeight = 0.34f,
+                                label = "Head to Upstairs Hallway →",
+                                normX = 0.87f,
+                                normY = 0.74f,
+                                normWidth = 0.20f,
+                                normHeight = 0.28f,
                                 kind = HotspotKind.ChapterOneAction(
                                     actionType = ChapterOneActionType.CLIMB_STAIRS,
                                     isRequired = !ch1.upstairsVisited,
@@ -578,10 +596,10 @@ object ChapterOneData {
                         Hotspot(
                             id = "ch1_upstairs_sw_a",
                             label = "Brass Toggle #1 (Optional)",
-                            normX = 0.24f,
-                            normY = 0.50f,
-                            normWidth = 0.16f,
-                            normHeight = 0.16f,
+                            normX = 0.43f,
+                            normY = 0.33f,
+                            normWidth = 0.12f,
+                            normHeight = 0.14f,
                             kind = HotspotKind.ChapterOneAction(
                                 actionType = ChapterOneActionType.UPSTAIRS_SWITCH_A,
                                 isOptional = true
@@ -590,29 +608,29 @@ object ChapterOneData {
                     )
                     add(
                         Hotspot(
-                            id = "ch1_upstairs_sw_b",
-                            label = "Glowing Rocker #2 (Optional)",
-                            normX = 0.42f,
-                            normY = 0.50f,
-                            normWidth = 0.16f,
-                            normHeight = 0.16f,
+                            id = "ch1_upstairs_light",
+                            label = if (ch1.ladderAccidentTriggered) "Hallway Light Switch (Tape Over!)" else "Hallway Light Switch",
+                            normX = 0.585f,
+                            normY = 0.33f,
+                            normWidth = 0.13f,
+                            normHeight = 0.14f,
                             kind = HotspotKind.ChapterOneAction(
-                                actionType = ChapterOneActionType.UPSTAIRS_SWITCH_B,
-                                isOptional = true
+                                actionType = ChapterOneActionType.UPSTAIRS_HALLWAY_LIGHT,
+                                isRequired = !ch1.ladderAccidentTriggered
                             )
                         )
                     )
                     add(
                         Hotspot(
-                            id = "ch1_upstairs_light",
-                            label = if (ch1.ladderAccidentTriggered) "Hallway Light Switch (Tape Over!)" else "Hallway Light Switch",
-                            normX = 0.64f,
-                            normY = 0.48f,
-                            normWidth = 0.18f,
-                            normHeight = 0.18f,
+                            id = "ch1_upstairs_sw_b",
+                            label = "Glowing Rocker #2 (Optional)",
+                            normX = 0.74f,
+                            normY = 0.33f,
+                            normWidth = 0.12f,
+                            normHeight = 0.14f,
                             kind = HotspotKind.ChapterOneAction(
-                                actionType = ChapterOneActionType.UPSTAIRS_HALLWAY_LIGHT,
-                                isRequired = !ch1.ladderAccidentTriggered
+                                actionType = ChapterOneActionType.UPSTAIRS_SWITCH_B,
+                                isOptional = true
                             )
                         )
                     )
@@ -621,10 +639,10 @@ object ChapterOneData {
                             Hotspot(
                                 id = "ch1_lyra_tissues",
                                 label = "Grab Travel Tissues (Lyra's Coat)",
-                                normX = 0.24f,
-                                normY = 0.78f,
-                                normWidth = 0.24f,
-                                normHeight = 0.18f,
+                                normX = 0.74f,
+                                normY = 0.76f,
+                                normWidth = 0.16f,
+                                normHeight = 0.16f,
                                 kind = HotspotKind.ChapterOneAction(
                                     actionType = ChapterOneActionType.FIND_TISSUES,
                                     isRequired = true
@@ -638,9 +656,9 @@ object ChapterOneData {
                                 id = "ch1_apply_tissues",
                                 label = "Apply Tissues to Zoey's Forehead",
                                 normX = 0.54f,
-                                normY = 0.74f,
-                                normWidth = 0.26f,
-                                normHeight = 0.20f,
+                                normY = 0.64f,
+                                normWidth = 0.20f,
+                                normHeight = 0.18f,
                                 kind = HotspotKind.ChapterOneAction(
                                     actionType = ChapterOneActionType.APPLY_TISSUES,
                                     isRequired = true

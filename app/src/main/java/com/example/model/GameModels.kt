@@ -86,6 +86,13 @@ data class DialogueBeat(
     val ctaAction: String? = null
 )
 
+data class DialogueLogEntry(
+    val id: String,
+    val roomTitle: String,
+    val title: String,
+    val beats: List<DialogueBeat>
+)
+
 data class ChapterOneState(
     val stage: ChapterOneStage = ChapterOneStage.ARRIVAL,
     val admiredHouse: Boolean = false,
@@ -758,7 +765,9 @@ data class Hotspot(
     val normY: Float,
     val normWidth: Float = 0.14f,
     val normHeight: Float = 0.18f,
-    val kind: HotspotKind
+    val kind: HotspotKind,
+    val smartHouseView: SmartHouseView? = null,
+    val kidsWingSubRoom: KidsWingSubRoom? = null
 )
 
 data class BuildingExteriorDefinition(
@@ -937,6 +946,8 @@ data class GameUiState(
     val choicesMade: Map<ChoiceId, StoryChoiceOption> = emptyMap(),
     val inspectedHotspots: Set<String> = emptySet(),
     val journal: List<JournalEntry> = emptyList(),
+    val dialogueHistory: List<DialogueLogEntry> = emptyList(),
+    val dialogueMinimized: Boolean = false,
     val storyBannerText: String = "",
     val hintsUsed: Int = 0,
     val hintTargetHotspotId: String? = null,
@@ -994,6 +1005,14 @@ data class GameUiState(
             else -> currentRoom.title
         }
 
+    val activeSceneAspectRatio: Float
+        get() = SceneGeometry.activeAspectRatio(
+            roomId = currentRoomId,
+            viewingBuildingExterior = isShowingBuildingExterior,
+            smartHouseView = smartHouseState.activeView,
+            kidsWingSubRoom = kidsWingSubRoom
+        )
+
     val activeSceneHotspots: List<Hotspot>
         get() {
             if (isShowingBuildingExterior) return currentRoom.exteriorView!!.hotspots
@@ -1005,7 +1024,15 @@ data class GameUiState(
                 )
                 if (storySpots != null) return storySpots
             }
-            return currentRoom.hotspots
+            return currentRoom.hotspots.filter { spot ->
+                val matchesSmartView = currentRoomId != RoomId.SMART_HOUSE ||
+                    spot.smartHouseView == null ||
+                    spot.smartHouseView == smartHouseState.activeView
+                val matchesKidsView = currentRoomId != RoomId.KIDS_WING ||
+                    spot.kidsWingSubRoom == null ||
+                    spot.kidsWingSubRoom == kidsWingSubRoom
+                matchesSmartView && matchesKidsView
+            }
         }
 
     val isCurrentRoomSolved: Boolean

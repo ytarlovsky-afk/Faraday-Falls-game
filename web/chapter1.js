@@ -216,20 +216,20 @@
         {
           id: 'ch1_heated_driveway',
           label: ch1.admiredDriveway ? 'Steaming Heated Driveway ✓' : 'Admire Heated Driveway',
-          x: 0.44, y: 0.84, w: 0.46, h: 0.18,
+          x: 0.58, y: 0.89, w: 0.40, h: 0.16,
           kind: 'CH1_ACTION', ch1Action: 'ADMIRE_DRIVEWAY',
         },
         {
           id: 'ch1_realtor_arrival',
           label: ch1.metRealtor ? 'Talk to Realtor Again' : 'Meet the Realtor',
-          x: 0.24, y: 0.63, w: 0.18, h: 0.28,
+          x: 0.25, y: 0.78, w: 0.18, h: 0.18,
           kind: 'CH1_ACTION', ch1Action: 'MEET_REALTOR',
           badgeType: ch1.metRealtor ? 'done' : 'required',
         },
         {
           id: 'ch1_exterior_porch',
           label: ch1.metRealtor ? 'Front Porch & Door' : 'Front Porch (Meet Realtor First)',
-          x: 0.50, y: 0.55, w: 0.24, h: 0.28,
+          x: 0.445, y: 0.635, w: 0.20, h: 0.25,
           kind: 'CH1_ACTION', ch1Action: 'GOTO_PORCH',
           isDoorLike: ch1.metRealtor,
         },
@@ -240,9 +240,16 @@
     if (roomId === 'PORCH') {
       return [
         {
+          id: 'ch1_porch_realtor',
+          label: ch1.metRealtor ? 'Realtor by Porch Chair' : 'Meet the Realtor',
+          x: 0.245, y: 0.69, w: 0.20, h: 0.34,
+          kind: 'CH1_ACTION', ch1Action: 'MEET_REALTOR',
+          badgeType: ch1.metRealtor ? 'done' : 'required',
+        },
+        {
           id: 'porch_open_doorway',
           label: 'Step Into Mudless Mudroom',
-          x: 0.55, y: 0.49, w: 0.26, h: 0.58,
+          x: 0.53, y: 0.50, w: 0.23, h: 0.68,
           kind: 'CH1_ACTION', ch1Action: 'ENTER_MUDROOM',
           isDoorLike: true,
         },
@@ -259,76 +266,69 @@
           {
             id: 'ch1_christmas_window',
             label: 'Towering Snowy Windows',
-            x: 0.13, y: 0.42, w: 0.20, h: 0.44,
+            x: 0.12, y: 0.40, w: 0.20, h: 0.44,
             kind: 'CH1_ACTION', ch1Action: 'ADMIRE_LIVING_WINDOWS',
           },
           {
             id: 'ch1_notebook_coffee_table',
             label: ch1.notebookFound ? 'Open Lab Notebook' : 'Tattered Lab Notebook',
-            x: 0.58, y: 0.785, w: 0.13, h: 0.11,
+            x: 0.56, y: 0.79, w: 0.16, h: 0.11,
             kind: 'CH1_ACTION', ch1Action: 'FIND_NOTEBOOK',
             badgeType: ch1.notebookFound ? 'done' : 'required',
           },
           {
             id: 'ch1_fireplace_btn',
             label: ch1.fireplaceActivated ? 'Fireplace Switch (On)' : 'Fireplace Button',
-            x: 0.37, y: 0.46, w: 0.10, h: 0.12,
+            x: 0.58, y: 0.62, w: 0.17, h: 0.18,
             kind: 'CH1_ACTION', ch1Action: 'TOGGLE_FIREPLACE',
             badgeType: ch1.fireplaceActivated ? 'done' : 'required',
           },
           {
             id: 'ch1_overhead_lights_btn',
             label: ch1.overheadLightsOn ? 'Overhead Lights Bank (On)' : 'Overhead Lights Switch',
-            x: 0.38, y: 0.58, w: 0.09, h: 0.11,
+            x: 0.382, y: 0.585, w: 0.09, h: 0.14,
             kind: 'CH1_ACTION', ch1Action: 'TOGGLE_OVERHEAD_LIGHTS',
             badgeType: ch1.overheadLightsOn ? 'done' : 'required',
           },
           {
             id: 'ch1_living_couch',
-            label: ch1.couchInvestigated ? 'Plush Sectional Couch' : 'Investigate Couch',
-            x: 0.26, y: 0.80, w: 0.24, h: 0.22,
-            kind: 'CH1_ACTION', ch1Action: 'INVESTIGATE_COUCH',
-            badgeType: ch1.couchInvestigated ? 'done' : 'required',
+            label: ch1.couchInvestigated
+              ? (ch1.stealthTvDeployed ? 'Retract Stealth TV (Armrest)' : 'Armrest Stealth TV Button')
+              : 'Investigate Couch',
+            x: 0.25, y: 0.80, w: 0.34, h: 0.18,
+            kind: 'CH1_ACTION',
+            ch1Action: ch1.couchInvestigated ? 'TOGGLE_STEALTH_TV' : 'INVESTIGATE_COUCH',
+            badgeType: ch1.stealthTvDiscovered ? 'done' : 'required',
           },
           // 3 Optional Spectacular / Humorous Household Contraptions
           {
             id: 'ch1_opt_telescope',
             label: ch1.optTelescopeUsed ? 'Star-Projector Telescope ★' : 'Brass Window Telescope',
-            x: 0.23, y: 0.65, w: 0.09, h: 0.13,
+            x: 0.23, y: 0.65, w: 0.09, h: 0.11,
             kind: 'CH1_ACTION', ch1Action: 'OPT_TELESCOPE',
             badgeType: 'optional',
           },
           {
             id: 'ch1_opt_bookshelf',
             label: ch1.optBookshelfUsed ? 'Dewey-Decimal Lever ★' : 'Bookshelf Brass Lever',
-            x: 0.74, y: 0.53, w: 0.11, h: 0.18,
+            x: 0.74, y: 0.57, w: 0.14, h: 0.18,
             kind: 'CH1_ACTION', ch1Action: 'OPT_BOOKSHELF',
             badgeType: 'optional',
           },
           {
             id: 'ch1_opt_armchair',
             label: ch1.optArmchairUsed ? 'Pneumatic Cozy Chair ★' : 'Armchair Copper Stud',
-            x: 0.74, y: 0.75, w: 0.13, h: 0.18,
+            x: 0.74, y: 0.77, w: 0.15, h: 0.16,
             kind: 'CH1_ACTION', ch1Action: 'OPT_ARMCHAIR',
             badgeType: 'optional',
           },
         ];
 
-        if (ch1.couchInvestigated) {
-          spots.push({
-            id: 'ch1_stealth_tv_btn',
-            label: ch1.stealthTvDeployed ? 'Retract Stealth TV' : 'Hidden Armrest Button (Stealth TV)',
-            x: 0.42, y: 0.76, w: 0.10, h: 0.10,
-            kind: 'CH1_ACTION', ch1Action: 'TOGGLE_STEALTH_TV',
-            badgeType: ch1.stealthTvDiscovered ? 'done' : 'required',
-          });
-        }
-
         if (isStageUnlocked(ch1, 'UPSTAIRS_HALLWAY')) {
           spots.push({
             id: 'ch1_staircase_up',
             label: 'Climb Stairs to Upstairs Hallway',
-            x: 0.93, y: 0.64, w: 0.13, h: 0.36,
+            x: 0.935, y: 0.64, w: 0.12, h: 0.34,
             kind: 'CH1_ACTION', ch1Action: 'CLIMB_STAIRS',
             isDoorLike: true,
           });
@@ -341,28 +341,28 @@
           {
             id: 'ch1_kitchen_faucet',
             label: ch1.faucetOn ? 'Kitchen Faucet (Running)' : 'Test Kitchen Faucet',
-            x: 0.735, y: 0.56, w: 0.11, h: 0.14,
+            x: 0.735, y: 0.58, w: 0.11, h: 0.14,
             kind: 'CH1_ACTION', ch1Action: 'TOGGLE_FAUCET',
             badgeType: 'optional',
           },
           {
             id: 'ch1_kitchen_upper_cabinets',
             label: ch1.upperCabinetsTested ? 'Upper Cabinets ✓' : 'Inspect Upper Cabinets',
-            x: 0.40, y: 0.43, w: 0.12, h: 0.16,
+            x: 0.405, y: 0.42, w: 0.12, h: 0.18,
             kind: 'CH1_ACTION', ch1Action: 'INSPECT_UPPER_CABINETS',
             badgeType: ch1.upperCabinetsTested ? 'done' : 'required',
           },
           {
             id: 'ch1_kitchen_mystery_switches',
-            label: ch1.mysterySwitchesTested ? 'Mystery Wall Switches ★' : 'Mystery Wall Switches',
-            x: 0.53, y: 0.57, w: 0.11, h: 0.13,
+            label: ch1.mysterySwitchesTested ? 'Kitchen Island Smart Panel ★' : 'Kitchen Island Smart Panel',
+            x: 0.395, y: 0.79, w: 0.10, h: 0.14,
             kind: 'CH1_ACTION', ch1Action: 'TEST_MYSTERY_SWITCHES',
             badgeType: 'optional',
           },
           {
             id: 'ch1_pantry_door',
             label: ch1.pantryDoorDiscovered ? 'Enter Endless Pantry' : 'Narrow Wooden Pantry Door',
-            x: 0.17, y: 0.52, w: 0.14, h: 0.46,
+            x: 0.17, y: 0.56, w: 0.14, h: 0.44,
             kind: 'CH1_ACTION', ch1Action: 'OPEN_ENDLESS_PANTRY',
             isDoorLike: true,
           },
@@ -384,7 +384,7 @@
           {
             id: 'ch1_dining_red_button',
             label: ch1.diningTableEaten ? 'Large Red Button (Activated)' : 'Large Red Button',
-            x: 0.55, y: 0.72, w: 0.12, h: 0.12,
+            x: 0.55, y: 0.725, w: 0.12, h: 0.10,
             kind: 'CH1_ACTION', ch1Action: 'PRESS_DINING_RED_BUTTON',
             badgeType: ch1.diningTableEaten ? 'done' : 'required',
           },
@@ -395,11 +395,20 @@
               : ch1.diningTableEaten
               ? 'Investigate Seamless Tabletop'
               : 'Set Dining Table',
-            x: 0.55, y: 0.59, w: 0.24, h: 0.14,
+            x: 0.55, y: 0.615, w: 0.22, h: 0.09,
             kind: 'CH1_ACTION', ch1Action: 'INVESTIGATE_DINING_TABLE',
             badgeType: ch1.diningTableEaten && !ch1.diningTableInvestigated ? 'required' : 'optional',
           },
         ];
+        if (isStageUnlocked(ch1, 'UPSTAIRS_HALLWAY')) {
+          spots.push({
+            id: 'ch1_dining_staircase',
+            label: 'Head to Upstairs Hallway →',
+            x: 0.87, y: 0.74, w: 0.20, h: 0.28,
+            kind: 'CH1_ACTION', ch1Action: 'CLIMB_STAIRS',
+            isDoorLike: true,
+          });
+        }
         return spots;
       }
 
@@ -408,21 +417,21 @@
           {
             id: 'ch1_upstairs_switch_a',
             label: ch1.upstairsSwitchATested ? 'Linen Closet Chime ★' : 'Brass Switch #1',
-            x: 0.42, y: 0.30, w: 0.10, h: 0.12,
+            x: 0.43, y: 0.33, w: 0.12, h: 0.14,
             kind: 'CH1_ACTION', ch1Action: 'UPSTAIRS_SWITCH_A',
             badgeType: 'optional',
           },
           {
             id: 'ch1_upstairs_switch_b',
             label: ch1.upstairsSwitchBTested ? 'Attic Breeze Fan ★' : 'Brass Switch #2',
-            x: 0.70, y: 0.30, w: 0.10, h: 0.12,
+            x: 0.74, y: 0.33, w: 0.12, h: 0.14,
             kind: 'CH1_ACTION', ch1Action: 'UPSTAIRS_SWITCH_B',
             badgeType: 'optional',
           },
           {
             id: 'ch1_upstairs_ladder_switch',
             label: ch1.ladderIncidentTriggered ? 'Unlabeled Switch (Ceiling Ladder!)' : 'Hallway Light Switch',
-            x: 0.56, y: 0.30, w: 0.11, h: 0.13,
+            x: 0.585, y: 0.33, w: 0.13, h: 0.14,
             kind: 'CH1_ACTION', ch1Action: 'UPSTAIRS_HALLWAY_LIGHT',
             badgeType: ch1.ladderIncidentTriggered ? 'done' : 'required',
           },
@@ -432,7 +441,7 @@
           spots.push({
             id: 'ch1_travel_tissues',
             label: "Lyra's Coat Pocket (Travel Tissues)",
-            x: 0.84, y: 0.64, w: 0.15, h: 0.18,
+            x: 0.74, y: 0.76, w: 0.16, h: 0.16,
             kind: 'CH1_ACTION', ch1Action: 'FIND_TISSUES',
             badgeType: 'required',
           });
@@ -441,7 +450,7 @@
           spots.push({
             id: 'ch1_help_zoey',
             label: "Press Tissues to Zoey's Forehead",
-            x: 0.56, y: 0.58, w: 0.18, h: 0.22,
+            x: 0.54, y: 0.64, w: 0.20, h: 0.18,
             kind: 'CH1_ACTION', ch1Action: 'APPLY_TISSUES',
             badgeType: 'required',
           });
@@ -695,12 +704,12 @@
       const parts = [];
       // Subtle glowing open notebook glint on coffee table before pickup
       if (!ch1.notebookFound) {
-        parts.push(`<div class="ch1-notebook-beacon" style="left:58%;top:78.5%" aria-hidden="true">📓</div>`);
+        parts.push(`<div class="ch1-notebook-beacon" style="left:56%;top:79%" aria-hidden="true">📓</div>`);
       }
       // Animated Stealth TV gliding down over the stone fireplace mantel!
       if (ch1.stealthTvDeployed) {
         parts.push(`
-          <div class="ch1-stealth-tv is-deployed" aria-hidden="true">
+          <div class="ch1-stealth-tv is-deployed" style="left:58%;top:40%" aria-hidden="true">
             <div class="ch1-stealth-tv-arm"></div>
             <div class="ch1-stealth-tv-screen">
               <div class="ch1-stealth-tv-glow">FARADAY FALLS • STEALTH TV</div>
@@ -730,7 +739,7 @@
         ? 'is-eaten'
         : 'is-set';
       return `
-        <div class="ch1-dining-stage ${cls}" aria-hidden="true">
+        <div class="ch1-dining-stage ${cls}" style="left:55%;top:64.5%" aria-hidden="true">
           <div class="ch1-dining-plates">
             <span class="ch1-plate">🍽️</span>
             <span class="ch1-plate">🥛</span>
@@ -746,12 +755,12 @@
     if (state.smartHouseView === 'UPSTAIRS_HALLWAY') {
       return `
         <div class="ch1-upstairs-banner" aria-hidden="true">Upstairs Landing &amp; Hallway Switches</div>
-        <div class="ch1-switch-plate" style="left:42%;top:30%" aria-hidden="true"><span>1</span></div>
-        <div class="ch1-switch-plate is-unlabeled" style="left:56%;top:30%" aria-hidden="true"><span>?</span></div>
-        <div class="ch1-switch-plate" style="left:70%;top:30%" aria-hidden="true"><span>2</span></div>
+        <div class="ch1-switch-plate" style="left:43%;top:33%" aria-hidden="true"><span>1</span></div>
+        <div class="ch1-switch-plate is-unlabeled" style="left:58.5%;top:33%" aria-hidden="true"><span>?</span></div>
+        <div class="ch1-switch-plate" style="left:74%;top:33%" aria-hidden="true"><span>2</span></div>
         ${
           ch1.ladderIncidentTriggered
-            ? `<div class="ch1-ceiling-ladder" aria-hidden="true">
+            ? `<div class="ch1-ceiling-ladder" style="left:58.5%" aria-hidden="true">
                  <div class="ch1-hatch-frame"></div>
                  <div class="ch1-ladder-rails">
                    <div class="ch1-ladder-rung"></div>
@@ -766,7 +775,7 @@
         }
         ${
           ch1.ladderIncidentTriggered && !ch1.tissuesFound
-            ? `<div class="ch1-tissue-beacon" style="left:84%;top:64%" aria-hidden="true">🧻</div>`
+            ? `<div class="ch1-tissue-beacon" style="left:74%;top:76%" aria-hidden="true">🧻</div>`
             : ''
         }
       `;

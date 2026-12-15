@@ -16,6 +16,7 @@ import com.example.model.ChapterOneStage
 import com.example.model.ChapterOneState
 import com.example.model.ChoiceId
 import com.example.model.DialogueBeat
+import com.example.model.DialogueLogEntry
 import com.example.model.ExpressDish
 import com.example.model.ExpressFlyingDish
 import com.example.model.ExpressRegion
@@ -215,18 +216,93 @@ class FaradayGameViewModel : ViewModel() {
         persistProgress()
     }
 
+    private fun archiveOverlayDialogue(
+        history: List<DialogueLogEntry>,
+        overlay: ActiveOverlay,
+        roomTitle: String
+    ): List<DialogueLogEntry> {
+        val candidate: DialogueLogEntry? = when (overlay) {
+            is ActiveOverlay.DialogueSequenceModal -> {
+                val first = overlay.beats.firstOrNull() ?: return history
+                val title = first.badge?.takeIf { it.isNotBlank() }?.let { "$it — ${first.speaker}" } ?: first.speaker
+                DialogueLogEntry(
+                    id = "dlg_${title.hashCode()}_${first.text.hashCode()}",
+                    roomTitle = roomTitle,
+                    title = title,
+                    beats = overlay.beats
+                )
+            }
+            is ActiveOverlay.MessageCard -> {
+                DialogueLogEntry(
+                    id = "msg_${overlay.title.hashCode()}_${overlay.body.hashCode()}",
+                    roomTitle = roomTitle,
+                    title = overlay.title,
+                    beats = listOf(
+                        DialogueBeat(
+                            speaker = overlay.title,
+                            text = overlay.body,
+                            badge = overlay.badge
+                        )
+                    )
+                )
+            }
+            else -> null
+        }
+        val entry = candidate ?: return history
+        val deduped = history.filterNot { it.id == entry.id }
+        return (deduped + entry).takeLast(60)
+    }
+
+    fun toggleDialogueMinimized() {
+        _uiState.update { state ->
+            state.copy(dialogueMinimized = !state.dialogueMinimized)
+        }
+    }
+
+    fun setDialogueMinimized(minimized: Boolean) {
+        _uiState.update { state ->
+            if (state.dialogueMinimized == minimized) state else state.copy(dialogueMinimized = minimized)
+        }
+    }
+
+    fun reopenDialogueFromHistory(entryId: String) {
+        _uiState.update { state ->
+            val entry = state.dialogueHistory.firstOrNull { it.id == entryId } ?: return@update state
+            if (entry.beats.isEmpty()) return@update state
+            state.copy(
+                activeOverlay = ActiveOverlay.DialogueSequenceModal(
+                    beats = entry.beats,
+                    currentIndex = 0
+                ),
+                dialogueMinimized = false,
+                lastSoundEvent = nextSound(SoundEffectType.CHIME)
+            )
+        }
+    }
+
     fun advanceDialogueBeat() {
         _uiState.update { state ->
             val overlay = state.activeOverlay as? ActiveOverlay.DialogueSequenceModal ?: return@update state
             if (overlay.currentIndex + 1 < overlay.beats.size) {
-                state.copy(activeOverlay = overlay.copy(currentIndex = overlay.currentIndex + 1))
-            } else {
                 state.copy(
+                    activeOverlay = overlay.copy(currentIndex = overlay.currentIndex + 1),
+                    dialogueMinimized = false
+                )
+            } else {
+                val updatedHistory = archiveOverlayDialogue(
+                    history = state.dialogueHistory,
+                    overlay = overlay,
+                    roomTitle = state.currentRoom.title
+                )
+                state.copy(
+                    dialogueHistory = updatedHistory,
+                    dialogueMinimized = false,
                     activeOverlay = ActiveOverlay.None,
                     mudroomState = state.mudroomState.copy(isFlooding = false)
                 )
             }
         }
+        persistProgress()
     }
 
     fun runDialogueCta(action: String) {
@@ -566,12 +642,20 @@ class FaradayGameViewModel : ViewModel() {
     }
 
     fun dismissOverlay() {
-        _uiState.update {
-            it.copy(
+        _uiState.update { state ->
+            val updatedHistory = archiveOverlayDialogue(
+                history = state.dialogueHistory,
+                overlay = state.activeOverlay,
+                roomTitle = state.currentRoom.title
+            )
+            state.copy(
+                dialogueHistory = updatedHistory,
+                dialogueMinimized = false,
                 activeOverlay = ActiveOverlay.None,
-                mudroomState = it.mudroomState.copy(isFlooding = false)
+                mudroomState = state.mudroomState.copy(isFlooding = false)
             )
         }
+        persistProgress()
     }
 
     fun openJournal() {
@@ -1011,8 +1095,17 @@ class FaradayGameViewModel : ViewModel() {
 
     fun onHotspotTapped(hotspot: Hotspot) {
         try {
-        if (_uiState.value.hintTargetHotspotId == hotspot.id) {
-            _uiState.update { it.copy(hintTargetHotspotId = null) }
+        _uiState.update { current ->
+            val archived = archiveOverlayDialogue(
+                history = current.dialogueHistory,
+                overlay = current.activeOverlay,
+                roomTitle = current.currentRoom.title
+            )
+            current.copy(
+                dialogueHistory = archived,
+                dialogueMinimized = false,
+                hintTargetHotspotId = if (current.hintTargetHotspotId == hotspot.id) null else current.hintTargetHotspotId
+            )
         }
         val state = _uiState.value
         val room = state.currentRoom
@@ -1743,6 +1836,7 @@ class FaradayGameViewModel : ViewModel() {
                 }
                 _uiState.update {
                     it.copy(
+                        kidsWingSubRoom = KidsWingSubRoom.AURORA_LAB,
                         kidsWingAuroraOn = nextAurora,
                         inspectedHotspots = it.inspectedHotspots + hotspot.id,
                         storyBannerText = story,
@@ -2623,21 +2717,32 @@ class FaradayGameViewModel : ViewModel() {
                 }
             }
 
-            RoomId.SMART_HOUSE -> when {
-                ItemId.SMART_HOUSE_MANUAL !in state.inventory -> "house_mudroom_panel"
-                !state.smartHouseState.fireplaceLit -> "house_fireplace_button"
-                !state.smartHouseState.pantryOpen -> "house_rotating_pantry"
-                ItemId.BRASS_OVERRIDE_KEY !in state.inventory && ItemId.BRASS_OVERRIDE_KEY !in state.usedItems -> "house_rotating_pantry"
-                ChoiceId.SMART_HOUSE_SCIENCE !in state.choicesMade -> "house_sectional_couch"
-                PuzzleType.SMART_HOUSE_PANEL !in state.solvedPuzzles -> "house_dining_table"
-                else -> null
+            RoomId.SMART_HOUSE -> when (state.smartHouseState.activeView) {
+                SmartHouseView.GREAT_ROOM -> when {
+                    ItemId.SMART_HOUSE_MANUAL !in state.inventory -> "house_mudroom_panel"
+                    ChoiceId.SMART_HOUSE_SCIENCE !in state.choicesMade -> "house_sectional_couch"
+                    PuzzleType.SMART_HOUSE_PANEL !in state.solvedPuzzles -> "house_dining_table"
+                    else -> null
+                }
+                SmartHouseView.KITCHEN_PANTRY -> when {
+                    !state.smartHouseState.pantryOpen ||
+                        (ItemId.BRASS_OVERRIDE_KEY !in state.inventory && ItemId.BRASS_OVERRIDE_KEY !in state.usedItems) -> "house_rotating_pantry"
+                    else -> "house_kitchen_island_panel"
+                }
+                SmartHouseView.LIVING_HEARTH, SmartHouseView.UPSTAIRS_HALLWAY -> when {
+                    !state.smartHouseState.fireplaceLit -> "house_fireplace_button"
+                    else -> "house_stone_fireplace"
+                }
             }
 
-            RoomId.KIDS_WING -> when {
-                "kids_secret_tunnel" !in state.inspectedHotspots -> "kids_secret_tunnel"
-                "kids_bubble_bathroom" !in state.inspectedHotspots -> "kids_bubble_bathroom"
-                ChoiceId.KIDS_WING_EXPLORE !in state.choicesMade -> "kids_lab_bench"
-                else -> "kids_aurora_bed"
+            RoomId.KIDS_WING -> when (state.kidsWingSubRoom) {
+                KidsWingSubRoom.AURORA_LAB -> when {
+                    "kids_secret_tunnel" !in state.inspectedHotspots -> "kids_secret_tunnel"
+                    ChoiceId.KIDS_WING_EXPLORE !in state.choicesMade -> "kids_lab_bench"
+                    else -> "kids_aurora_bed"
+                }
+                KidsWingSubRoom.STARRY_NEST -> "kids_starry_tunnel_return"
+                KidsWingSubRoom.OCEAN_BATHROOM -> "kids_bubble_bathroom"
             }
 
             RoomId.MASTER_SUITE -> when {

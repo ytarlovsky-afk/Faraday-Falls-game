@@ -11,12 +11,12 @@
 
   // Exact pixel-measured positions of the 6 brass rows (amber lamp + label text) on the sloped "Aisle Control" cash register
   const REGISTER_BUTTONS = [
-    { id: 'CEREAL', label: 'Cereal', left: 76.2, top: 61.85, width: 7.4, height: 2.95, lampLeft: 21 },
-    { id: 'DRY_GOODS', label: 'Dry Goods', left: 75.8, top: 64.75, width: 7.8, height: 2.95, lampLeft: 20 },
-    { id: 'BAKING', label: 'Baking', left: 75.2, top: 67.65, width: 7.9, height: 2.95, lampLeft: 19 },
-    { id: 'CANNED', label: 'Canned', left: 74.7, top: 70.55, width: 7.9, height: 2.95, lampLeft: 19 },
-    { id: 'SNACKS', label: 'Snacks', left: 74.15, top: 73.5, width: 8.0, height: 2.95, lampLeft: 20 },
-    { id: 'HOUSEHOLD', label: 'Household', left: 73.7, top: 76.55, width: 8.3, height: 3.05, lampLeft: 19 },
+    { id: 'CEREAL', label: 'Cereal', left: 75.8, top: 62.2, width: 6.2, height: 2.8, lampLeft: 18 },
+    { id: 'DRY_GOODS', label: 'Dry Goods', left: 75.6, top: 65.0, width: 6.8, height: 2.8, lampLeft: 17 },
+    { id: 'BAKING', label: 'Baking', left: 74.8, top: 67.8, width: 6.4, height: 2.8, lampLeft: 18 },
+    { id: 'CANNED', label: 'Canned', left: 74.3, top: 70.7, width: 6.6, height: 2.8, lampLeft: 18 },
+    { id: 'SNACKS', label: 'Snacks', left: 73.8, top: 73.7, width: 6.6, height: 2.8, lampLeft: 18 },
+    { id: 'HOUSEHOLD', label: 'Household', left: 73.8, top: 76.8, width: 7.4, height: 2.9, lampLeft: 17 },
   ];
 
   // Interactive props positioned directly over real painted items inside each aisle's central shelf bay (0..100% of ARCHWAY_BOX)
@@ -265,17 +265,21 @@
 
     const registerHtml = REGISTER_BUTTONS.map((b) => {
       const active = b.id === activeAisle;
+      const debugCls = state.showHotspotLabels ? 'is-debug' : '';
       return `
         <button
           type="button"
-          class="merc-register-btn ${active ? 'is-active' : 'is-inactive'}"
+          class="merc-register-btn ${active ? 'is-active' : 'is-inactive'} ${debugCls}"
           style="left:${b.left}%;top:${b.top}%;width:${b.width}%;height:${b.height}%;--lamp-left:${b.lampLeft}%"
           data-aisle="${b.id}"
+          data-debug-id="register_${b.id.toLowerCase()}"
+          data-debug-coords="c:${b.left.toFixed(1)}%,${b.top.toFixed(1)}% ${b.width.toFixed(1)}x${b.height.toFixed(1)}%"
           aria-pressed="${active ? 'true' : 'false'}"
           aria-label="Aisle Control: ${b.label}"
           title="Spin rotating shelf to ${b.label}"
         >
           <span class="merc-register-lamp ${active ? 'is-lit' : 'is-dim'}" aria-hidden="true"></span>
+          ${state.showHotspotLabels ? `<span class="merc-register-debug-tag">${b.label}</span>` : ''}
         </button>
       `;
     }).join('');

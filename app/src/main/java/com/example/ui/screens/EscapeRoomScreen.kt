@@ -18,7 +18,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
@@ -108,6 +111,7 @@ import com.example.model.MudroomActionType
 import com.example.model.MudroomDropZone
 import com.example.model.MudroomItemId
 import com.example.model.RoomId
+import com.example.model.SceneGeometry
 import com.example.model.SmartHouseActionType
 import com.example.model.SmartHouseView
 import com.example.model.StoryChoiceOption
@@ -120,7 +124,6 @@ import com.example.ui.components.ChaoticLabNotebookDialog
 import com.example.ui.components.ClockworkMercantileRegisterOverlay
 import com.example.ui.components.ClockworkMercantileSceneCanvas
 import com.example.ui.components.ContraptionInspectionDialog
-import com.example.ui.components.DialogueSequenceDialog
 import com.example.ui.components.DominiAdaptiveCabinet
 import com.example.ui.components.DominiLandscapeSideHud
 import com.example.ui.components.DominiOrnateWoodHeader
@@ -128,12 +131,11 @@ import com.example.ui.components.DominiParchmentNarrativeFrame
 import com.example.ui.components.DominiSlateBottomHud
 import com.example.ui.components.DragPayload
 import com.example.ui.components.EndlessPantryDialog
-import com.example.ui.components.FluffHintDialog
+import com.example.ui.components.FloatingDialogueOverlay
 import com.example.ui.components.GravyTrainFinnFoodDialog
 import com.example.ui.components.GravyTrainKidsFoodDialog
 import com.example.ui.components.ItemInspectDialog
 import com.example.ui.components.KidsWingSceneCanvas
-import com.example.ui.components.MessageCardDialog
 import com.example.ui.components.MudroomSceneCanvas
 import com.example.ui.components.PuzzleDialogHost
 import com.example.ui.components.SceneEffectsOverlay
@@ -222,6 +224,8 @@ fun EscapeRoomScreen(
     onResetRings: () -> Unit,
     onAdvanceDialogueBeat: () -> Unit = {},
     onRunDialogueCta: (String) -> Unit = {},
+    onToggleDialogueMinimized: () -> Unit = {},
+    onReopenDialogue: (String) -> Unit = {},
     onOpenLabNotebook: () -> Unit = {},
     onSelectLabNotebookPage: (Int) -> Unit = {},
     onPantryAction: (String) -> Unit = {},
@@ -357,6 +361,7 @@ fun EscapeRoomScreen(
                             isExteriorView = sceneKey.isExterior,
                             state = state,
                             isLandscape = true,
+                            isPreFluffChapter = isPreFluffChapter,
                             activeDragMudroomItem = (activeDrag?.payload as? DragPayload.MudroomGear)?.itemId,
                             hoveredDropZone = hoveredDropZone,
                             onSceneContentBoundsChanged = { sceneContentBounds = it },
@@ -378,7 +383,12 @@ fun EscapeRoomScreen(
                             onToggleExpressPlate = onToggleExpressPlate,
                             onTapExpressCar = onTapExpressCar,
                             onDropExpressPlate = onDropExpressPlate,
-                            onTravelToRoom = onTravelToRoom
+                            onTravelToRoom = onTravelToRoom,
+                            onToggleDialogueMinimized = onToggleDialogueMinimized,
+                            onDismissOverlay = onDismissOverlay,
+                            onAdvanceDialogueBeat = onAdvanceDialogueBeat,
+                            onRunDialogueCta = onRunDialogueCta,
+                            onQuickUseItem = onQuickUseItem
                         )
                     }
                 }
@@ -434,6 +444,7 @@ fun EscapeRoomScreen(
                             isExteriorView = sceneKey.isExterior,
                             state = state,
                             isLandscape = false,
+                            isPreFluffChapter = isPreFluffChapter,
                             activeDragMudroomItem = (activeDrag?.payload as? DragPayload.MudroomGear)?.itemId,
                             hoveredDropZone = hoveredDropZone,
                             onSceneContentBoundsChanged = { sceneContentBounds = it },
@@ -455,7 +466,12 @@ fun EscapeRoomScreen(
                             onToggleExpressPlate = onToggleExpressPlate,
                             onTapExpressCar = onTapExpressCar,
                             onDropExpressPlate = onDropExpressPlate,
-                            onTravelToRoom = onTravelToRoom
+                            onTravelToRoom = onTravelToRoom,
+                            onToggleDialogueMinimized = onToggleDialogueMinimized,
+                            onDismissOverlay = onDismissOverlay,
+                            onAdvanceDialogueBeat = onAdvanceDialogueBeat,
+                            onRunDialogueCta = onRunDialogueCta,
+                            onQuickUseItem = onQuickUseItem
                         )
                     }
 
@@ -594,14 +610,13 @@ fun EscapeRoomScreen(
             }
         }
 
-        // Story & Puzzle Overlays
+        // Story & Puzzle Modals (DialogueSequenceModal, MessageCard, and FluffHintModal are rendered
+        // non-blockingly inside ZoomableDominiSceneViewport via FloatingDialogueOverlay!)
         when (val overlay = state.activeOverlay) {
-            ActiveOverlay.None -> Unit
-            is ActiveOverlay.MessageCard -> MessageCardDialog(
-                overlay = overlay,
-                onDismiss = onDismissOverlay,
-                onQuickUseItem = onQuickUseItem
-            )
+            ActiveOverlay.None,
+            is ActiveOverlay.MessageCard,
+            is ActiveOverlay.FluffHintModal,
+            is ActiveOverlay.DialogueSequenceModal -> Unit
 
             is ActiveOverlay.StoryChoiceModal -> StoryChoiceDialog(
                 event = overlay.event,
@@ -623,14 +638,6 @@ fun EscapeRoomScreen(
                 onResetBedrock = onResetBedrock,
                 onRotateRing = onRotateRing,
                 onResetRings = onResetRings
-            )
-
-            is ActiveOverlay.FluffHintModal -> FluffHintDialog(
-                hint = overlay.hint,
-                fluffMood = overlay.fluffMood,
-                fluffRescued = overlay.fluffRescued,
-                isSmartHouseIntro = isPreFluffChapter,
-                onDismiss = onDismissOverlay
             )
 
             is ActiveOverlay.ItemInspectModal -> ItemInspectDialog(
@@ -662,6 +669,7 @@ fun EscapeRoomScreen(
             ActiveOverlay.JournalModal -> StoryJournalDialog(
                 state = state,
                 onOpenLabNotebook = onOpenLabNotebook,
+                onReopenDialogue = onReopenDialogue,
                 onDismiss = onDismissOverlay
             )
 
@@ -670,13 +678,6 @@ fun EscapeRoomScreen(
                 onOpenWorld = onOpenWorld,
                 onResumeStory = onResumeStory,
                 onTravelToRoom = onTravelToRoom,
-                onDismiss = onDismissOverlay
-            )
-
-            is ActiveOverlay.DialogueSequenceModal -> DialogueSequenceDialog(
-                overlay = overlay,
-                onAdvanceBeat = onAdvanceDialogueBeat,
-                onRunCta = onRunDialogueCta,
                 onDismiss = onDismissOverlay
             )
 
@@ -711,6 +712,7 @@ private fun ZoomableDominiSceneViewport(
     isExteriorView: Boolean,
     state: GameUiState,
     isLandscape: Boolean,
+    isPreFluffChapter: Boolean,
     activeDragMudroomItem: MudroomItemId?,
     hoveredDropZone: MudroomDropZone?,
     onSceneContentBoundsChanged: (Rect) -> Unit,
@@ -733,11 +735,22 @@ private fun ZoomableDominiSceneViewport(
     onTapExpressCar: (String, Float, Float) -> Unit,
     onDropExpressPlate: (String) -> Unit,
     onTravelToRoom: (RoomId) -> Unit,
+    onToggleDialogueMinimized: () -> Unit,
+    onDismissOverlay: () -> Unit,
+    onAdvanceDialogueBeat: () -> Unit,
+    onRunDialogueCta: (String) -> Unit,
+    onQuickUseItem: (ItemId, String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val room = FaradayStoryData.roomFor(roomId)
     val exterior = if (isExteriorView) room.exteriorView else null
-    val activeAspectRatio = exterior?.imageAspectRatio ?: room.imageAspectRatio
+    val activeImageSize = SceneGeometry.activeImageSize(
+        roomId = roomId,
+        viewingBuildingExterior = isExteriorView,
+        smartHouseView = state.smartHouseState.activeView,
+        kidsWingSubRoom = state.kidsWingSubRoom
+    )
+    val activeAspectRatio = activeImageSize.aspectRatio
     val activeHotspots = if (exterior != null) {
         exterior.hotspots
     } else if (state.gameMode == GameMode.STORY) {
@@ -747,7 +760,16 @@ private fun ZoomableDominiSceneViewport(
             ch1 = state.chapterOneState
         ) ?: room.hotspots
     } else {
-        room.hotspots
+        room.hotspots.filter { h ->
+            (h.smartHouseView == null || h.smartHouseView == state.smartHouseState.activeView) &&
+                (h.kidsWingSubRoom == null || h.kidsWingSubRoom == state.kidsWingSubRoom)
+        }
+    }
+    val auditIssues = remember(activeHotspots, state.debugHotspots) {
+        if (state.debugHotspots) SceneGeometry.auditHotspots(activeHotspots) else emptyList()
+    }
+    val flaggedIds = remember(auditIssues) {
+        auditIssues.flatMap { listOfNotNull(it.hotspotId, it.otherHotspotId) }.toSet()
     }
     val activeTitle = exterior?.title ?: room.title
     val canExitBuilding = (!isExteriorView && room.exteriorView != null) ||
@@ -791,17 +813,14 @@ private fun ZoomableDominiSceneViewport(
         val viewportRatio = viewportW / viewportH
         val imageRatio = activeAspectRatio
 
-        val fitW: Float
-        val fitH: Float
-        if (viewportRatio > imageRatio) {
-            fitH = viewportH
-            fitW = viewportH * imageRatio
-        } else {
-            fitW = viewportW
-            fitH = viewportW / imageRatio
-        }
+        val (fitW, fitH) = SceneGeometry.computeBaseSceneSize(
+            viewportWidth = viewportW,
+            viewportHeight = viewportH,
+            imageAspectRatio = imageRatio,
+            fillViewport = false
+        )
 
-        val fillScale = max(viewportW / fitW, viewportH / fitH)
+        val fillScale = max(viewportW / fitW.coerceAtLeast(1f), viewportH / fitH.coerceAtLeast(1f))
         val defaultScale = if (isLandscape) fillScale.coerceAtMost(1.12f) else fillScale
         val minScale = 1f
         val maxScale = max(fillScale * 2.2f, 3.2f)
@@ -839,6 +858,12 @@ private fun ZoomableDominiSceneViewport(
                 else -> 0.50f
             }
             focusOnNormalizedPoint(initialFocusX, 0.50f, defaultScale)
+        }
+
+        LaunchedEffect(state.smartHouseState.activeView, state.kidsWingSubRoom, imageRatio) {
+            val clampedScale = zoomScale.coerceIn(minScale, maxScale)
+            zoomScale = clampedScale
+            panOffset = clampPan(Offset.Zero, clampedScale)
         }
 
         LaunchedEffect(state.hintTargetHotspotId) {
@@ -903,7 +928,7 @@ private fun ZoomableDominiSceneViewport(
                     Image(
                         painter = painterResource(id = exterior.imageRes),
                         contentDescription = stringResource(R.string.cd_room_scene, activeTitle),
-                        contentScale = ContentScale.Crop,
+                        contentScale = ContentScale.FillBounds,
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
@@ -937,7 +962,7 @@ private fun ZoomableDominiSceneViewport(
                         else -> Image(
                             painter = painterResource(id = room.imageRes),
                             contentDescription = stringResource(R.string.cd_room_scene, activeTitle),
-                            contentScale = ContentScale.Crop,
+                            contentScale = ContentScale.FillBounds,
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -975,7 +1000,7 @@ private fun ZoomableDominiSceneViewport(
                     )
                 }
 
-                // Render active hotspots (hidden while Whistle-Stop Express moving train cars are active)
+                // Render active image-anchored hotspots (hidden while Whistle-Stop Express moving train cars are active)
                 if (!isExpressActive) activeHotspots.forEachIndexed { index, hotspot ->
                     if (hotspot.kind is HotspotKind.MudroomPickup) {
                         val pickedUp = hotspot.kind.itemId in state.mudroomState.collectedItems ||
@@ -988,24 +1013,24 @@ private fun ZoomableDominiSceneViewport(
                     val showSparkle = shouldShowSparkle(hotspot, isCompleted, state)
                     val tapDesc = stringResource(R.string.cd_hotspot, hotspot.label)
                     val interactionSource = remember(hotspot.id) { MutableInteractionSource() }
+                    val isHovered by interactionSource.collectIsHoveredAsState()
+                    val isPressed by interactionSource.collectIsPressedAsState()
 
+                    val density = LocalDensity.current
                     val boxW = (hotspot.normWidth * contentW).roundToInt().coerceAtLeast(minTouchPx)
                     val boxH = (hotspot.normHeight * contentH).roundToInt().coerceAtLeast(minTouchPx)
+                    val desiredX = (hotspot.normX * contentW - boxW / 2f).roundToInt()
+                    val desiredY = (hotspot.normY * contentH - boxH / 2f).roundToInt()
+                    val clampedX = desiredX.coerceIn(0, (contentW - boxW).coerceAtLeast(0))
+                    val clampedY = desiredY.coerceIn(0, (contentH - boxH).coerceAtLeast(0))
+                    val boxWDp = with(density) { boxW.toDp() }
+                    val boxHDp = with(density) { boxH.toDp() }
 
                     Box(
                         modifier = Modifier
-                            .layout { measurable, _ ->
-                                val placeable = measurable.measure(Constraints.fixed(boxW, boxH))
-                                val desiredX = (hotspot.normX * contentW - boxW / 2f).roundToInt()
-                                val desiredY = (hotspot.normY * contentH - boxH / 2f).roundToInt()
-                                val maxX = (contentW - boxW - edgeMarginPx).coerceAtLeast(edgeMarginPx)
-                                val maxY = (contentH - boxH - edgeMarginPx).coerceAtLeast(edgeMarginPx)
-                                val clampedX = desiredX.coerceIn(edgeMarginPx, maxX)
-                                val clampedY = desiredY.coerceIn(edgeMarginPx, maxY)
-                                layout(placeable.width, placeable.height) {
-                                    placeable.placeRelative(clampedX, clampedY)
-                                }
-                            }
+                            .offset { IntOffset(clampedX, clampedY) }
+                            .size(boxWDp, boxHDp)
+                            .hoverable(interactionSource = interactionSource)
                             .semantics { contentDescription = tapDesc }
                             .clickable(
                                 interactionSource = interactionSource,
@@ -1016,41 +1041,81 @@ private fun ZoomableDominiSceneViewport(
                         contentAlignment = Alignment.Center
                     ) {
                         if (state.debugHotspots) {
+                            val hasIssue = hotspot.id in flaggedIds
+                            val borderColor = if (hasIssue) Color(0xFFFF1744) else Color(0xFF00E5FF)
+                            val fillColor = if (hasIssue) Color(0xFFFF1744).copy(alpha = 0.28f) else Color(0xFF00E5FF).copy(alpha = 0.20f)
+                            val cxPct = (hotspot.normX * 100).roundToInt()
+                            val cyPct = (hotspot.normY * 100).roundToInt()
+                            val wPct = (hotspot.normWidth * 100).roundToInt()
+                            val hPct = (hotspot.normHeight * 100).roundToInt()
+                            val kindTag = hotspot.kind::class.simpleName ?: "Action"
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(Color(0xFF00E5FF).copy(alpha = 0.24f))
-                                    .border(2.dp, Color(0xFFFF1744), RoundedCornerShape(6.dp))
+                                    .background(fillColor, RoundedCornerShape(6.dp))
+                                    .border(2.dp, borderColor, RoundedCornerShape(6.dp))
                                     .padding(2.dp),
                                 contentAlignment = Alignment.TopStart
                             ) {
-                                val leftPct = ((hotspot.normX - hotspot.normWidth / 2f) * 100).roundToInt()
-                                val topPct = ((hotspot.normY - hotspot.normHeight / 2f) * 100).roundToInt()
-                                val wPct = (hotspot.normWidth * 100).roundToInt()
-                                val hPct = (hotspot.normHeight * 100).roundToInt()
                                 Text(
-                                    text = "${hotspot.label}\nL:$leftPct% T:$topPct% ${wPct}x${hPct}%",
-                                    fontSize = 8.sp,
-                                    lineHeight = 9.sp,
+                                    text = "${hotspot.label}\nid:${hotspot.id} [$kindTag]\nc:$cxPct%,$cyPct% ${wPct}x${hPct}%",
+                                    fontSize = 7.5.sp,
+                                    lineHeight = 8.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,
                                     modifier = Modifier
-                                        .background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(3.dp))
+                                        .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(3.dp))
                                         .padding(horizontal = 3.dp, vertical = 1.dp)
                                 )
                             }
-                        } else if (isHinted) {
-                            DominiHintBeaconCanvas(
-                                pulseState = hintPulseState,
-                                modifier = Modifier.size(64.dp)
-                            )
-                        } else if (showSparkle) {
-                            DominiSubtleGlintCanvas(
-                                phaseState = shimmerPhaseState,
-                                phaseOffset = index * 0.21f,
-                                isSapphire = hotspot.kind is HotspotKind.RescueFluff,
-                                modifier = Modifier.size(30.dp)
-                            )
+                        } else {
+                            // Subtle hover (desktop) / press (mobile) feedback hugging the object's exact bounds
+                            if (isHovered || isPressed) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            FestivePalette.WarmLanternGlow.copy(alpha = if (isPressed) 0.22f else 0.12f),
+                                            RoundedCornerShape(10.dp)
+                                        )
+                                        .border(
+                                            width = if (isPressed) 2.dp else 1.5.dp,
+                                            color = FestivePalette.WarmLanternGlow.copy(alpha = if (isPressed) 0.92f else 0.72f),
+                                            shape = RoundedCornerShape(10.dp)
+                                        )
+                                )
+                            }
+
+                            if (isHinted) {
+                                // Luminous hint frame directly matching the interactive object's bounds
+                                val pulseAlpha = 0.55f + hintPulseState.value * 0.42f
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            FestivePalette.WarmLanternGlow.copy(alpha = 0.14f + hintPulseState.value * 0.14f),
+                                            RoundedCornerShape(12.dp)
+                                        )
+                                        .border(
+                                            width = (2.5f + hintPulseState.value * 1.5f).dp,
+                                            color = FestivePalette.WarmLanternGlow.copy(alpha = pulseAlpha),
+                                            shape = RoundedCornerShape(12.dp)
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    DominiHintBeaconCanvas(
+                                        pulseState = hintPulseState,
+                                        modifier = Modifier.size(38.dp)
+                                    )
+                                }
+                            } else if (showSparkle) {
+                                DominiSubtleGlintCanvas(
+                                    phaseState = shimmerPhaseState,
+                                    phaseOffset = index * 0.21f,
+                                    isSapphire = hotspot.kind is HotspotKind.RescueFluff,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -1060,6 +1125,7 @@ private fun ZoomableDominiSceneViewport(
                     ClockworkMercantileRegisterOverlay(
                         selectedAisle = state.mercantileSelectedAisle,
                         onSelectAisle = onSelectGroceryAisle,
+                        debugHotspots = state.debugHotspots,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -1441,6 +1507,69 @@ private fun ZoomableDominiSceneViewport(
                 }
             }
         }
+
+        // Developer Debug Inspector Bar (hidden by default; shown only when debugHotspots is toggled ON)
+        if (state.debugHotspots) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = Color(0xDD0B1220),
+                border = BorderStroke(
+                    1.2.dp,
+                    if (auditIssues.isEmpty()) Color(0xFF00E5FF) else Color(0xFFFF1744)
+                ),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 8.dp, start = 60.dp, end = 120.dp)
+                    .testTag("debug_hotspot_inspector_bar")
+            ) {
+                Text(
+                    text = "DEBUG • ${activeImageSize.widthPx}×${activeImageSize.heightPx} • Zoom ${(zoomScale * 100).roundToInt()}% • ${activeHotspots.size} spots • ${auditIssues.size} issues",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (auditIssues.isEmpty()) Color(0xFF7DD3FC) else Color(0xFFFF8A80),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+            }
+        }
+
+        // Non-blocking in-scene Floating Dialogue Overlay positioned dynamically away from active targets!
+        val protectedHotspots = remember(activeHotspots, state.hintTargetHotspotId) {
+            val hinted = state.hintTargetHotspotId?.let { id -> activeHotspots.filter { it.id == id } }.orEmpty()
+            if (hinted.isNotEmpty()) {
+                hinted
+            } else {
+                val required = activeHotspots.filter { spot ->
+                    val kind = spot.kind
+                    (kind is HotspotKind.ChapterOneAction && (kind.isRequired || kind.isDoorLike)) ||
+                        kind is HotspotKind.EnterBuildingInterior ||
+                        kind is HotspotKind.SceneTransition ||
+                        !isHotspotDone(spot, state)
+                }
+                if (required.isNotEmpty()) required else activeHotspots
+            }
+        }
+        val dialogueDockZone = SceneGeometry.computeDialogueDockZone(
+            protectedHotspots = protectedHotspots,
+            viewportWidth = viewportW,
+            viewportHeight = viewportH,
+            baseWidth = fitW,
+            baseHeight = fitH,
+            scale = zoomScale,
+            offsetX = clampedPan.x,
+            offsetY = clampedPan.y
+        )
+        FloatingDialogueOverlay(
+            overlay = state.activeOverlay,
+            dockZone = dialogueDockZone,
+            minimized = state.dialogueMinimized,
+            isPreFluffChapter = isPreFluffChapter,
+            onToggleMinimized = onToggleDialogueMinimized,
+            onDismiss = onDismissOverlay,
+            onAdvanceBeat = onAdvanceDialogueBeat,
+            onRunCta = onRunDialogueCta,
+            onQuickUseItem = onQuickUseItem,
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }
 

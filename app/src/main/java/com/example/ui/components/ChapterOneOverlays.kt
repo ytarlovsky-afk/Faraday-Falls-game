@@ -1107,14 +1107,14 @@ fun ChapterOneScenePropsOverlay(
 
                 // Animated Motorized Stealth TV descending above hearth
                 if (tvProgress > 0.01f) {
-                    val tvW = (w * 0.24f).roundToInt().coerceAtLeast(110)
-                    val tvH = (h * 0.18f).roundToInt().coerceAtLeast(62)
+                    val tvW = (w * 0.22f).roundToInt().coerceAtLeast(100)
+                    val tvH = (h * 0.16f).roundToInt().coerceAtLeast(58)
                     val tvX = (w * 0.58f - tvW / 2f).roundToInt()
-                    val tvY = ((h * -0.15f) + tvProgress * (h * 0.44f)).roundToInt()
+                    val tvY = ((h * 0.06f) + tvProgress * (h * 0.28f)).roundToInt()
                     Box(
                         modifier = Modifier
                             .offset { IntOffset(tvX, tvY) }
-                            .size(width = (tvW / 2.6f).dp.coerceIn(110.dp, 190.dp), height = (tvH / 2.6f).dp.coerceIn(64.dp, 110.dp))
+                            .size(width = (tvW / 2.6f).dp.coerceIn(104.dp, 184.dp), height = (tvH / 2.6f).dp.coerceIn(60.dp, 106.dp))
                             .alpha(tvProgress)
                             .clip(RoundedCornerShape(10.dp))
                             .background(
@@ -1147,8 +1147,8 @@ fun ChapterOneScenePropsOverlay(
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         drawLine(
                             color = Color(0xFF7DD3FC).copy(alpha = 0.85f),
-                            start = Offset(size.width * 0.20f, size.height * 0.52f),
-                            end = Offset(size.width * 0.20f, size.height * 0.65f),
+                            start = Offset(size.width * 0.735f, size.height * 0.54f),
+                            end = Offset(size.width * 0.735f, size.height * 0.64f),
                             strokeWidth = 6f
                         )
                     }
@@ -1156,42 +1156,42 @@ fun ChapterOneScenePropsOverlay(
             }
 
             SmartHouseView.GREAT_ROOM -> {
-                // Visual Dining Table State + Large Red Button
+                // Visual Dining Table State + Under-Table Large Red Button aligned to dining table artwork
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    val btnCenter = Offset(size.width * 0.62f, size.height * 0.55f)
-                    // Large Red Button pedestal
-                    drawCircle(Color(0xFF451A03), radius = 19.dp.toPx(), center = btnCenter)
+                    val btnCenter = Offset(size.width * 0.55f, size.height * 0.725f)
+                    // Large Red Button pedestal tucked under the dining table rim
+                    drawCircle(Color(0xFF451A03), radius = 17.dp.toPx(), center = btnCenter)
                     drawCircle(
                         color = if (ch1.tableVanished) Color(0xFF991B1B) else Color(0xFFEF4444),
-                        radius = 14.dp.toPx(),
+                        radius = 12.5.dp.toPx(),
                         center = btnCenter
                     )
                     drawCircle(
                         color = Color.White.copy(alpha = 0.35f),
-                        radius = 5.dp.toPx(),
-                        center = Offset(btnCenter.x - 4.dp.toPx(), btnCenter.y - 4.dp.toPx())
+                        radius = 4.5.dp.toPx(),
+                        center = Offset(btnCenter.x - 3.5.dp.toPx(), btnCenter.y - 3.5.dp.toPx())
                     )
 
-                    // Table state indicator (dishes vs seamless sealed lid)
-                    val tableCenter = Offset(size.width * 0.43f, size.height * 0.67f)
+                    // Table state indicator (dishes vs seamless sealed lid) centered on round wooden dining table
+                    val tableCenter = Offset(size.width * 0.55f, size.height * 0.615f)
                     if (!ch1.tableVanished || ch1.dishesRetrieved) {
                         // Draw 3 warm ceramic dinner plates
-                        listOf(-28f, 0f, 28f).forEach { dx ->
+                        listOf(-26f, 0f, 26f).forEach { dx ->
                             val pc = Offset(tableCenter.x + dx.dp.toPx(), tableCenter.y)
-                            drawCircle(Color(0xFFFDF8EE), radius = 11.dp.toPx(), center = pc)
-                            drawCircle(Color(0xFFD97706).copy(alpha = 0.6f), radius = 8.dp.toPx(), center = pc, style = Stroke(2f))
+                            drawCircle(Color(0xFFFDF8EE), radius = 10.dp.toPx(), center = pc)
+                            drawCircle(Color(0xFFD97706).copy(alpha = 0.6f), radius = 7.dp.toPx(), center = pc, style = Stroke(2f))
                         }
                     } else {
                         // Seamless sealed tabletop cover + glowing brass retrieval keyhole
                         drawRoundRect(
                             color = Color(0xFF5C3A21).copy(alpha = 0.86f),
-                            topLeft = Offset(tableCenter.x - 48.dp.toPx(), tableCenter.y - 16.dp.toPx()),
-                            size = Size(96.dp.toPx(), 32.dp.toPx()),
-                            cornerRadius = CornerRadius(14.dp.toPx())
+                            topLeft = Offset(tableCenter.x - 46.dp.toPx(), tableCenter.y - 14.dp.toPx()),
+                            size = Size(92.dp.toPx(), 28.dp.toPx()),
+                            cornerRadius = CornerRadius(12.dp.toPx())
                         )
                         drawCircle(
                             color = FestivePalette.WarmLanternGlow,
-                            radius = 6.dp.toPx(),
+                            radius = 5.5.dp.toPx(),
                             center = tableCenter
                         )
                     }
@@ -1199,43 +1199,43 @@ fun ChapterOneScenePropsOverlay(
             }
 
             SmartHouseView.UPSTAIRS_HALLWAY -> {
-                // Dark hallway tint + 3 switch plates + animated vintage wooden Ceiling Ladder
+                // Dark hallway tint + 3 switch plates along upper loft wall + animated vintage wooden Ceiling Ladder
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     // Upstairs hallway cozy shadow wash
                     drawRect(Color(0xFF0A0D18).copy(alpha = if (ch1.upstairsSwitchBTested) 0.24f else 0.42f))
 
-                    // 3 Switch Plates on the wall
+                    // 3 Switch Plates aligned along the upstairs loft wall (y = 0.33)
                     val switches = listOf(
-                        Triple(0.24f, 0.50f, ch1.upstairsSwitchATested),
-                        Triple(0.42f, 0.50f, ch1.upstairsSwitchBTested),
-                        Triple(0.64f, 0.48f, ch1.ladderAccidentTriggered)
+                        Triple(0.42f, 0.33f, ch1.upstairsSwitchATested),
+                        Triple(0.58f, 0.33f, ch1.ladderAccidentTriggered),
+                        Triple(0.72f, 0.33f, ch1.upstairsSwitchBTested)
                     )
                     switches.forEachIndexed { idx, (sx, sy, active) ->
                         val cx = size.width * sx
                         val cy = size.height * sy
                         drawRoundRect(
                             color = Color(0xFF92400E),
-                            topLeft = Offset(cx - 14.dp.toPx(), cy - 20.dp.toPx()),
-                            size = Size(28.dp.toPx(), 40.dp.toPx()),
+                            topLeft = Offset(cx - 13.dp.toPx(), cy - 18.dp.toPx()),
+                            size = Size(26.dp.toPx(), 36.dp.toPx()),
                             cornerRadius = CornerRadius(6.dp.toPx())
                         )
                         drawCircle(
                             color = when {
-                                idx == 2 && active -> Color(0xFFEF4444)
+                                idx == 1 && active -> Color(0xFFEF4444)
                                 active -> Color(0xFF34D399)
                                 else -> FestivePalette.WarmLanternGlow
                             },
-                            radius = 5.dp.toPx(),
+                            radius = 4.5.dp.toPx(),
                             center = Offset(cx, cy)
                         )
                     }
 
-                    // Animated Vintage Wooden Ceiling Ladder dropping from top hatch!
+                    // Animated Vintage Wooden Ceiling Ladder dropping from top hatch above center loft!
                     if (ladderProgress > 0.01f) {
                         val ladderTopY = 0f
-                        val ladderBottomY = size.height * 0.72f * ladderProgress
-                        val leftRailX = size.width * 0.56f
-                        val rightRailX = size.width * 0.68f
+                        val ladderBottomY = size.height * 0.66f * ladderProgress
+                        val leftRailX = size.width * 0.52f
+                        val rightRailX = size.width * 0.64f
                         val woodColor = Color(0xFFB4692E)
                         val woodEdge = Color(0xFF5C2D0C)
                         // Ceiling hatch opening

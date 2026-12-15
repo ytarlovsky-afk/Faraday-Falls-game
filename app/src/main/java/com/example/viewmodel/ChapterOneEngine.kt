@@ -143,7 +143,7 @@ object ChapterOneEngine {
                             DialogueBeat(
                                 speaker = "Realtor",
                                 badge = "Wait a Moment!",
-                                text = "Hold on before you grab the doorknob — let me give you a quick rundown on the house's quirks first! Tap the Realtor on the right."
+                                text = "Hold on before you grab the doorknob — let me give you a quick rundown on the house's quirks first! Tap the Realtor by the front path on the left."
                             )
                         )
                     )
@@ -571,7 +571,7 @@ object ChapterOneEngine {
                         DialogueBeat(
                             speaker = "Narrator · Upper Cabinets",
                             badge = "Chapter 1 · Kitchen",
-                            text = "Zoey hoists a foot onto the counter edge to peek inside the towering upper cabinets, hunting for secret trapdoors — and spots a narrow, softly glowing wooden pantry door along the far right wall."
+                            text = "Zoey hoists a foot onto the counter edge to peek inside the towering upper cabinets, hunting for secret trapdoors — and spots a narrow, softly glowing wooden pantry door along the left wall."
                         ),
                         DialogueBeat(
                             speaker = "Lyra",
@@ -854,7 +854,7 @@ object ChapterOneEngine {
                         DialogueBeat(
                             speaker = "Lyra",
                             badge = "Quick Action Needed",
-                            text = "Oh honey! Grab the travel pack of tissues out of my coat pocket right there on the lower-left!"
+                            text = "Oh honey! Grab the travel pack of tissues out of my coat pocket right there on the lower-right!"
                         )
                     ),
                     lastSoundEvent = sound(SoundEffectType.WATER_SPLASH)
@@ -1037,8 +1037,8 @@ object ChapterOneEngine {
         val ch1 = state.chapterOneState
         return when (state.currentRoomId) {
             RoomId.EXTERIOR -> when {
-                !ch1.admiredHouse -> "Tap the steaming Heated Driveway & House on the left to admire your new home first!" to "ch1_driveway"
-                !ch1.metRealtor -> "Greet the Realtor on the right path before heading up to the porch!" to "ch1_realtor"
+                !ch1.admiredHouse -> "Tap the steaming Heated Driveway in the center-foreground to admire your new home first!" to "ch1_driveway"
+                !ch1.metRealtor -> "Greet the Realtor along the left path before heading up to the porch!" to "ch1_realtor"
                 else -> "Walk up to the Front Porch Door in the center to head inside!" to "ch1_front_porch"
             }
 
@@ -1061,7 +1061,7 @@ object ChapterOneEngine {
                         "Place ${held.displayName} onto the ${held.targetZone.label} so the floor is ready for the wash cycle!" to zoneId
                     }
                     nextHidden != null -> "Spot the ${nextHidden.displayName} ${nextHidden.spotHint} and tap to pick it up!" to "mudroom_item_${nextHidden.name.lowercase()}"
-                    !mud.systemActivated -> "All 6 items are stowed! Press the Mudroom Floor Switch on the right wall to watch it wash and drain!" to "mudroom_system_button"
+                    !mud.systemActivated -> "All 6 items are stowed! Press the Mudroom Floor Switch on the left wall to watch it wash and drain!" to "mudroom_system_button"
                     else -> "Tap the interior doorway on the right to step into the Living Room!" to "mudroom_interior_door"
                 }
             }
@@ -1069,28 +1069,28 @@ object ChapterOneEngine {
             RoomId.SMART_HOUSE -> when (state.smartHouseState.activeView) {
                 SmartHouseView.LIVING_HEARTH -> when {
                     !ch1.livingAdmired -> "Tap the tall snowy windows on the left to admire the Living Room!" to "ch1_living_windows"
-                    !ch1.notebookFound -> "Look closely at the coffee table to pick up the previous owner's chaotic Lab Notebook!" to "ch1_lab_notebook"
+                    !ch1.notebookFound -> "Look closely at the coffee table in the foreground to pick up the previous owner's chaotic Lab Notebook!" to "ch1_lab_notebook"
                     !ch1.fireplaceLit -> "Press the brass Fireplace Button beside the stone hearth!" to "ch1_fireplace_btn"
-                    !ch1.overheadLightsOn -> "Flip the Overhead Lights Switch near the upper loft beams to test the lights with the hearth!" to "ch1_overhead_lights"
+                    !ch1.overheadLightsOn -> "Flip the Overhead Lights Switch beside the fireplace pillar to test the lights with the hearth!" to "ch1_overhead_lights"
                     !ch1.stealthTvDown -> "Investigate the sectional couch and press its hidden armrest button!" to "ch1_couch"
                     else -> "Try the optional contraptions (telescope, bookshelf, armchair) or switch to the Kitchen!" to null
                 }
 
                 SmartHouseView.KITCHEN_PANTRY -> when {
                     !ch1.kitchenCabinetsInspected -> "Inspect the high Upper Cabinets (and try the kitchen faucet or switches for fun!)." to "ch1_upper_cabinets"
-                    !ch1.pantryRotated -> "Open the narrow wooden Pantry Door on the far right to explore the Endless Pantry!" to "ch1_pantry_door"
+                    !ch1.pantryRotated -> "Open the narrow wooden Pantry Door on the left wall to explore the Endless Pantry!" to "ch1_pantry_door"
                     else -> "Switch to the Dining Room (and make sure you grabbed the Brass Key on Pantry Bay #3!)." to null
                 }
 
                 SmartHouseView.GREAT_ROOM -> when {
-                    !ch1.tableVanished -> "Discover and press the gleaming Large Red Button right beside the Dining Table!" to "ch1_dining_red_button"
+                    !ch1.tableVanished -> "Discover and press the gleaming Large Red Button tucked under the Dining Table rim!" to "ch1_dining_red_button"
                     !ch1.dishesRetrieved -> "Investigate the seamless tabletop (with the Brass Key from Pantry Bay #3) to retrieve dinner!" to "ch1_dining_table"
                     else -> "Climb the staircase on the right to explore the Upstairs Hallway!" to "ch1_staircase"
                 }
 
                 SmartHouseView.UPSTAIRS_HALLWAY -> when {
-                    !ch1.ladderAccidentTriggered -> "Try the optional upstairs switches, then flip the Hallway Light Switch on the right!" to "ch1_upstairs_light"
-                    !ch1.tissuesFound -> "Grab the travel pack of tissues from Lyra's coat pocket on the lower-left!" to "ch1_lyra_tissues"
+                    !ch1.ladderAccidentTriggered -> "Try the optional upstairs switches along the loft wall, then flip the Hallway Light Switch in the center!" to "ch1_upstairs_light"
+                    !ch1.tissuesFound -> "Grab the travel pack of tissues from Lyra's coat pocket on the lower-right!" to "ch1_lyra_tissues"
                     !ch1.tissuesApplied -> "Tap Zoey to gently press the tissues to her forehead!" to "ch1_apply_tissues"
                     else -> "Chapter 1 is complete! Open the Valley Map to see Dr. Arthur's Clinic unlocked!" to null
                 }
