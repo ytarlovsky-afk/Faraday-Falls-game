@@ -779,28 +779,28 @@ object FaradayStoryData {
             subtitle = "Quantum Chalkboard & Tilly's Steampunk Oven",
             imageRes = R.drawable.img_room_rising_spoon,
             imageAspectRatio = 1672f / 941f,
-            introStory = "The brass door bell chimes over a wave of cinnamon, yeast, and butter! Warm timber tables, twinkling string lights, a curved glass pastry case, Tilly's science chalkboard menu, and her opinionated brick-and-brass steampunk oven greet you—and outside the arched snowy window on the right, something tiny is sparkling in the snowbank!",
+            introStory = "The brass door bell chimes over a wave of cinnamon, yeast, and butter! Warm brass lanterns, a curved glass pastry case, Tilly's Quantum Menu board, and her opinionated brick-and-brass steampunk oven greet you—and outside the arched snowy window on the left, something tiny is sparkling in the snowbank!",
             exitLabel = "Visit Whistle-Stop World Kitchen",
             puzzleType = PuzzleType.OVEN_DIAL_LOCK,
             hotspots = listOf(
                 Hotspot(
                     id = "bakery_snowbank_window",
                     label = "Arched Snowy Main Street Window",
-                    normX = 0.82f,
-                    normY = 0.34f,
-                    normWidth = 0.18f,
-                    normHeight = 0.40f,
+                    normX = 0.11f,
+                    normY = 0.25f,
+                    normWidth = 0.20f,
+                    normHeight = 0.36f,
                     kind = HotspotKind.RescueFluff(
                         discoveryTitle = "Rescued: Fluff!",
                         discoveryStory = "Just beyond the sidewalk's steaming iron exhaust grate outside The Rising Spoon's arched snowy window, you scoop up a shivering, snow-caked white puffball! Warmed in your scarf, it puffs into a living marshmallow with dazzling sapphire-blue eyes and hops right into your coat pocket!",
-                        afterFoundMessage = "Fluff peeks happily out of your warm coat pocket with sparkling sapphire eyes, watching snow drift past The Clockwork Mercantile across Main Street!"
+                        afterFoundMessage = "Fluff peeks happily out of your warm coat pocket with sparkling sapphire eyes, watching snow drift past Main Street outside the wreath-hung bakery windows!"
                     )
                 ),
                 Hotspot(
                     id = "bakery_honey_jars",
                     label = "Curved Glass Pastry Case & Honey",
-                    normX = 0.14f,
-                    normY = 0.62f,
+                    normX = 0.19f,
+                    normY = 0.57f,
                     normWidth = 0.26f,
                     normHeight = 0.34f,
                     kind = HotspotKind.FindItem(
@@ -812,24 +812,24 @@ object FaradayStoryData {
                 ),
                 Hotspot(
                     id = "bakery_quantum_note",
-                    label = "Giant Quantum Chalkboard",
-                    normX = 0.31f,
-                    normY = 0.24f,
-                    normWidth = 0.28f,
-                    normHeight = 0.34f,
+                    label = "Today's Quantum Menu Board",
+                    normX = 0.775f,
+                    normY = 0.245f,
+                    normWidth = 0.20f,
+                    normHeight = 0.38f,
                     kind = HotspotKind.FindItem(
                         itemId = ItemId.LAB_NOTEBOOK,
                         discoveryTitle = "Found: Quantum Menu & Lab Note!",
-                        discoveryStory = "Right beside Schrödinger's Croissant, Newton's Apple Turnover, The Heisenberg Mystery Muffin, The Quantum Club, and The Double Helix Melt on Tilly's giant chalkboard is Frank's brass-dial calibration order: Snowflake, Candy Cane, Cinnamon Swirl, Golden Star!",
+                        discoveryStory = "Right beside Schrödinger's Croissant, Newton's Apple Turnover, The Heisenberg Mystery Muffin, The Quantum Club, and The Double Helix Melt on Tilly's framed Quantum Menu board is Frank's brass-dial calibration order: Snowflake, Candy Cane, Cinnamon Swirl, Golden Star!",
                         afterFoundMessage = "You tucked the Quantum Menu & Lab Note into your pocket—tap it anytime to check the 4 steampunk oven dials!"
                     )
                 ),
                 Hotspot(
                     id = "bakery_tilly",
                     label = "Tilly's Pastry Counter & Brass Bell",
-                    normX = 0.36f,
-                    normY = 0.54f,
-                    normWidth = 0.18f,
+                    normX = 0.47f,
+                    normY = 0.64f,
+                    normWidth = 0.32f,
                     normHeight = 0.22f,
                     kind = HotspotKind.StoryCharacter(
                         choiceId = ChoiceId.RISING_SPOON_BAKE,
@@ -839,14 +839,14 @@ object FaradayStoryData {
                 Hotspot(
                     id = "bakery_opinionated_oven",
                     label = "Steampunk Brick & Brass Oven",
-                    normX = 0.58f,
-                    normY = 0.40f,
+                    normX = 0.515f,
+                    normY = 0.37f,
                     normWidth = 0.24f,
-                    normHeight = 0.46f,
+                    normHeight = 0.30f,
                     kind = HotspotKind.UseItemOrPuzzle(
                         requiredItems = listOf(ItemId.CRYSTALLIZED_HONEY),
                         requiresFluff = true,
-                        missingFluffPrompt = "Tilly's massive brick-and-brass steampunk oven gives a moody whir and its brass gauges flicker—and look out the arched snowy window on the right! Something tiny and iridescent is shivering in the snowbank outside!",
+                        missingFluffPrompt = "Tilly's massive brick-and-brass steampunk oven gives a moody whir and its brass gauges flicker—and look out the arched snowy window on the left! Something tiny and iridescent is shivering in the snowbank outside!",
                         missingItemPrompt = "Fluff is curled in your coat pocket, still a little chilly! Grab the Crystallized Honey by the curved glass pastry case on the left to perk Fluff up and steady the steampunk oven's brass dials.",
                         onItemPlacedMessage = "Fluff licks the sweet Crystallized Honey with a joyful chirp—and the brass gears and gauges blaze steady! Now dial in Tilly's 4 symbols!",
                         puzzleType = PuzzleType.OVEN_DIAL_LOCK,
@@ -1073,39 +1073,39 @@ object FaradayStoryData {
             title = "The Pebble & Pestle",
             subtitle = "Faraday Falls Apothecary & Glowing Minerals",
             imageRes = R.drawable.img_room_apothecary_cellar,
-            imageAspectRatio = 1672f / 941f,
-            introStory = "Chapter 11: Welcome to Faraday Falls Apothecary! Bundles of hanging dried lavender and herbs scent the warm oak shelves, a glowing violet alembic still bubbles beneath the stone arch, a stained-glass counter holds Tom's mortar and pestle—and on the right, luminous amethyst and cyan crystal geodes pulse whenever Fluff peeks out!",
+            imageAspectRatio = 1448f / 1086f,
+            introStory = "Chapter 11: Welcome to Faraday Falls Apothecary! Trailing ivy and apothecary jars line the warm oak shelves, a glowing copper-and-amber alembic still bubbles beneath the brick arch, a stained-glass counter holds Tom's mortar and pestle—and on the right, luminous quartz, amethyst, and labradorite crystals pulse whenever Fluff peeks out!",
             exitLabel = "Step Out to Main Street",
             puzzleType = null,
             hotspots = listOf(
                 Hotspot(
                     id = "apothecary_glowing_cellar",
                     label = "Glowing Crystal & Geode Cabinet",
-                    normX = 0.90f,
-                    normY = 0.68f,
-                    normWidth = 0.20f,
-                    normHeight = 0.36f,
+                    normX = 0.87f,
+                    normY = 0.56f,
+                    normWidth = 0.24f,
+                    normHeight = 0.34f,
                     kind = HotspotKind.ApothecaryAction(ApothecaryActionType.INSPECT_GLOWING_CELLAR)
                 ),
                 Hotspot(
                     id = "apothecary_herb_shelves",
-                    label = "Hanging Herbs & Tincture Shelves",
-                    normX = 0.28f,
-                    normY = 0.29f,
-                    normWidth = 0.26f,
-                    normHeight = 0.32f,
+                    label = "Herb, Mineral & Tincture Shelves",
+                    normX = 0.35f,
+                    normY = 0.27f,
+                    normWidth = 0.18f,
+                    normHeight = 0.28f,
                     kind = HotspotKind.InspectLore(
                         title = "Greenhouse Meets Pharmacy",
-                        story = "Trailing ivy, dried lavender, golden chamomile bundles, botanical herbariums, and rows of amber tincture bottles fill Tom's oak cabinets. 'Now this feels like home,' Lyra murmurs as Fluff's snowy nose twitches eagerly from her deep coat pocket!"
+                        story = "Trailing ivy, citrine geodes, botanical herbariums, and rows of amber tincture bottles fill Tom's oak cabinets. 'Now this feels like home,' Lyra murmurs as Fluff's snowy nose twitches eagerly from her deep coat pocket!"
                     )
                 ),
                 Hotspot(
                     id = "apothecary_tom_counter",
-                    label = "Violet Alembic Still & Stone Arch",
-                    normX = 0.51f,
-                    normY = 0.38f,
-                    normWidth = 0.16f,
-                    normHeight = 0.28f,
+                    label = "Copper Alembic Still & Brick Arch",
+                    normX = 0.515f,
+                    normY = 0.31f,
+                    normWidth = 0.17f,
+                    normHeight = 0.26f,
                     kind = HotspotKind.StoryCharacter(
                         choiceId = ChoiceId.APOTHECARY_REMEDY,
                         afterChoiceMessage = "Tom grins warmly beside his bubbling copper-and-glass distillation still, promising to keep studying how his glowing Upper Ridge Stone resonates with Fluff!"
@@ -1114,9 +1114,9 @@ object FaradayStoryData {
                 Hotspot(
                     id = "apothecary_salve_bench",
                     label = "Mortar-and-Pestle Stained-Glass Counter",
-                    normX = 0.35f,
-                    normY = 0.67f,
-                    normWidth = 0.32f,
+                    normX = 0.34f,
+                    normY = 0.60f,
+                    normWidth = 0.34f,
                     normHeight = 0.28f,
                     kind = HotspotKind.ApothecaryAction(ApothecaryActionType.MIX_TWO_ROCK_SALVE)
                 )

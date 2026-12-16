@@ -178,12 +178,12 @@ object StyleConfig {
             drawableRes = R.drawable.img_room_apothecary_cellar,
             roomId = RoomId.APOTHECARY,
             paletteChip = PaletteChip.TOWN_WARM,
-            contraptionTitle = "Violet Alembic Still & Mineral Specimen Case",
+            contraptionTitle = "Copper Alembic Still & Mineral Specimen Case",
             contraptionDescription =
-                "Close-up inspection of Tom's copper-and-glass violet alembic still beneath the " +
-                    "stone arch beside glowing amethyst and cyan mineral geodes.",
-            focusNormX = 0.52f,
-            focusNormY = 0.46f
+                "Close-up inspection of Tom's copper-and-glass glowing alembic still beneath the " +
+                    "brick arch beside glowing quartz, amethyst, and labradorite geodes.",
+            focusNormX = 0.51f,
+            focusNormY = 0.34f
         ),
         CanonicalRoomReference(
             assetId = "17596.png",
@@ -195,8 +195,8 @@ object StyleConfig {
             contraptionDescription =
                 "Close-up inspection of Tilly's opinionated brick-and-brass steampunk oven " +
                     "dial clock, steam pressure pipes, and glowing hearth grate.",
-            focusNormX = 0.58f,
-            focusNormY = 0.42f
+            focusNormX = 0.515f,
+            focusNormY = 0.39f
         ),
         CanonicalRoomReference(
             assetId = "17595.png",

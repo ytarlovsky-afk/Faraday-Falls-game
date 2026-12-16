@@ -62,29 +62,31 @@ object SceneArchitecturalMasks {
         listOf(Offset(0.946f, 0.368f), Offset(0.998f, 0.368f), Offset(0.998f, 0.605f), Offset(0.946f, 0.605f))
     )
 
-    /** Exact glass pane polygons for The Rising Spoon (17596.png): arched booth window + glass door. */
+    /** Exact glass pane polygons for The Rising Spoon: left arched snowy windows above pastry case. */
     val risingSpoonWindowPolygons: List<List<Offset>> = listOf(
-        // Large arched bakery window strictly above red booth backrest
+        // Left arched snowy window strictly above curved glass pastry case & wainscoting
         listOf(
-            Offset(0.758f, 0.456f),
-            Offset(0.758f, 0.215f),
-            Offset(0.785f, 0.165f),
-            Offset(0.822f, 0.128f),
-            Offset(0.862f, 0.112f),
-            Offset(0.885f, 0.116f),
-            Offset(0.885f, 0.456f)
+            Offset(0.006f, 0.535f),
+            Offset(0.006f, 0.080f),
+            Offset(0.048f, 0.024f),
+            Offset(0.098f, 0.012f),
+            Offset(0.145f, 0.068f),
+            Offset(0.150f, 0.395f),
+            Offset(0.065f, 0.440f),
+            Offset(0.052f, 0.535f)
         ),
-        // Far-right glass door panes
+        // Adjacent arched snowy window bay above pastry display
         listOf(
-            Offset(0.922f, 0.160f),
-            Offset(0.978f, 0.140f),
-            Offset(0.978f, 0.625f),
-            Offset(0.922f, 0.605f)
+            Offset(0.186f, 0.365f),
+            Offset(0.186f, 0.115f),
+            Offset(0.215f, 0.088f),
+            Offset(0.250f, 0.140f),
+            Offset(0.250f, 0.365f)
         )
     )
 
-    /** Exact arched brick oven firebox opening bounds (normalized) in The Rising Spoon (17596.png). */
-    val risingSpoonOvenMouthBounds: Rect = Rect(left = 0.548f, top = 0.406f, right = 0.623f, bottom = 0.452f)
+    /** Exact arched brick oven firebox opening bounds (normalized) in The Rising Spoon. */
+    val risingSpoonOvenMouthBounds: Rect = Rect(left = 0.448f, top = 0.354f, right = 0.588f, bottom = 0.494f)
 
     /** Exact glass pane polygons for Faraday Falls General Grocery (17598.png). */
     val generalGroceryWindowPolygons: List<List<Offset>> = listOf(
@@ -114,16 +116,17 @@ object SceneArchitecturalMasks {
         )
     )
 
-    /** Exact clear-glass bay window polygon for Faraday Falls Apothecary (17597.png). */
+    /** Exact clear-glass bay window polygon for Faraday Falls Apothecary (below stained-glass arch). */
     val apothecaryWindowPolygons: List<List<Offset>> = listOf(
         listOf(
-            Offset(0.724f, 0.505f),
-            Offset(0.724f, 0.245f),
-            Offset(0.752f, 0.218f),
-            Offset(0.806f, 0.202f),
-            Offset(0.865f, 0.185f),
-            Offset(0.885f, 0.195f),
-            Offset(0.885f, 0.495f)
+            Offset(0.726f, 0.438f),
+            Offset(0.726f, 0.205f),
+            Offset(0.768f, 0.185f),
+            Offset(0.835f, 0.178f),
+            Offset(0.896f, 0.190f),
+            Offset(0.896f, 0.372f),
+            Offset(0.822f, 0.376f),
+            Offset(0.790f, 0.438f)
         )
     )
 }
@@ -556,29 +559,29 @@ internal fun DrawScope.drawApothecaryEffects(phase: Float) {
         flakesPerWindow = 16
     )
 
-    // Swirling purple luminescence & micro-bubbles clipped strictly INSIDE the glass violet globe
-    val violetRect = Rect(w * 0.446f, h * 0.342f, w * 0.514f, h * 0.448f)
+    // Swirling warm amber luminescence & micro-bubbles clipped strictly INSIDE the glass alembic globe
+    val amberRect = Rect(w * 0.446f, h * 0.292f, w * 0.520f, h * 0.378f)
     val swirl = 0.5f + 0.5f * sin(phase * 2.0 * PI).toFloat()
-    clipPath(Path().apply { addOval(violetRect) }) {
+    clipPath(Path().apply { addOval(amberRect) }) {
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    Color(0xFFE040FB).copy(alpha = 0.30f + swirl * 0.18f),
-                    Color(0xFF7C4DFF).copy(alpha = 0.14f),
+                    Color(0xFFFFD54F).copy(alpha = 0.34f + swirl * 0.18f),
+                    Color(0xFFFF8F00).copy(alpha = 0.16f),
                     Color.Transparent
                 ),
-                center = violetRect.center,
-                radius = violetRect.width * 0.60f
+                center = amberRect.center,
+                radius = amberRect.width * 0.58f
             ),
-            radius = violetRect.width * 0.60f,
-            center = violetRect.center
+            radius = amberRect.width * 0.58f,
+            center = amberRect.center
         )
         for (b in 0 until 7) {
             val t = (phase * 1.4f + b * 0.14f) % 1f
-            val bx = violetRect.center.x + sin((t * 3.0 + b) * PI).toFloat() * violetRect.width * 0.24f
-            val by = violetRect.bottom - t * violetRect.height
+            val bx = amberRect.center.x + sin((t * 3.0 + b) * PI).toFloat() * amberRect.width * 0.24f
+            val by = amberRect.bottom - t * amberRect.height
             drawCircle(
-                color = Color(0xFFF3E5F5).copy(alpha = (1f - t) * 0.80f),
+                color = Color(0xFFFFF8E1).copy(alpha = (1f - t) * 0.80f),
                 radius = w * (0.0020f + (b % 2) * 0.0010f),
                 center = Offset(bx, by)
             )
@@ -586,12 +589,12 @@ internal fun DrawScope.drawApothecaryEffects(phase: Float) {
     }
 
     // Cyan luminescence & micro-bubbles clipped strictly INSIDE the vertical cyan glass column
-    val cyanRect = Rect(w * 0.556f, h * 0.362f, w * 0.577f, h * 0.436f)
+    val cyanRect = Rect(w * 0.568f, h * 0.304f, w * 0.588f, h * 0.368f)
     clipRect(cyanRect.left, cyanRect.top, cyanRect.right, cyanRect.bottom) {
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    Color(0xFF40E8FF).copy(alpha = 0.32f + (1f - swirl) * 0.18f),
+                    Color(0xFF40E8FF).copy(alpha = 0.34f + (1f - swirl) * 0.18f),
                     Color.Transparent
                 ),
                 center = cyanRect.center,
@@ -615,20 +618,20 @@ internal fun DrawScope.drawApothecaryEffects(phase: Float) {
     // Soft shimmering sparkles clipped strictly inside the right glass crystal specimen case
     val crystalCasePoly = polygonPath(
         listOf(
-            Offset(0.808f, 0.715f),
-            Offset(0.852f, 0.500f),
-            Offset(0.994f, 0.505f),
-            Offset(0.994f, 0.780f)
+            Offset(0.748f, 0.655f),
+            Offset(0.818f, 0.390f),
+            Offset(0.994f, 0.395f),
+            Offset(0.994f, 0.725f)
         )
     )
     clipPath(crystalCasePoly) {
         val crystals = listOf(
-            Offset(0.868f, 0.595f) to Color(0xFFE040FB),
-            Offset(0.904f, 0.585f) to Color(0xFFE1BEE7),
-            Offset(0.945f, 0.595f) to Color(0xFFFFE082),
-            Offset(0.855f, 0.685f) to Color(0xFFFFF8E1),
-            Offset(0.902f, 0.700f) to Color(0xFFCE93D8),
-            Offset(0.942f, 0.715f) to Color(0xFF40E8FF)
+            Offset(0.880f, 0.455f) to Color(0xFFFFF8E1),
+            Offset(0.922f, 0.470f) to Color(0xFF40E8FF),
+            Offset(0.840f, 0.540f) to Color(0xFFE040FB),
+            Offset(0.892f, 0.548f) to Color(0xFF69F0AE),
+            Offset(0.942f, 0.555f) to Color(0xFFFFE082),
+            Offset(0.916f, 0.642f) to Color(0xFF40C4FF)
         )
         crystals.forEachIndexed { idx, (norm, color) ->
             val tw = 0.5f + 0.5f * sin((phase * 2.0 + idx * 0.37) * PI).toFloat()
@@ -699,14 +702,14 @@ internal fun DrawScope.drawRisingSpoonEffects(phase: Float) {
         }
     }
 
-    // Subtle wisps of steam clipped tightly above the teacups in the red corner booth
-    clipRect(left = w * 0.774f, top = h * 0.425f, right = w * 0.858f, bottom = h * 0.512f) {
-        val cups = listOf(
-            Offset(w * 0.788f, h * 0.502f),
-            Offset(w * 0.818f, h * 0.500f),
-            Offset(w * 0.844f, h * 0.504f)
+    // Subtle warm baking aroma wisps rising gently above the fresh croissants at the oven mouth
+    clipRect(left = w * 0.455f, top = h * 0.385f, right = w * 0.582f, bottom = h * 0.485f) {
+        val vents = listOf(
+            Offset(w * 0.485f, h * 0.470f),
+            Offset(w * 0.520f, h * 0.468f),
+            Offset(w * 0.555f, h * 0.470f)
         )
-        cups.forEachIndexed { cIdx, origin ->
+        vents.forEachIndexed { cIdx, origin ->
             for (i in 0 until 3) {
                 val t = (phase * 1.1f + i * 0.33f + cIdx * 0.22f) % 1f
                 val sx = origin.x + sin((t * 3.0 + cIdx) * PI).toFloat() * w * 0.0045f
@@ -714,7 +717,7 @@ internal fun DrawScope.drawRisingSpoonEffects(phase: Float) {
                 val r = w * (0.0035f + t * 0.0075f)
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(Color.White.copy(alpha = (1f - t) * 0.34f), Color.Transparent),
+                        colors = listOf(Color(0xFFFFF8E1).copy(alpha = (1f - t) * 0.26f), Color.Transparent),
                         center = Offset(sx, sy),
                         radius = r
                     ),
@@ -725,11 +728,11 @@ internal fun DrawScope.drawRisingSpoonEffects(phase: Float) {
         }
     }
 
-    // Gentle twinkling string lights strictly along the ceiling beams & arched window frame
+    // Gentle warm brass lantern glints aligned strictly to the bakery pendants, sconces & table lamps
     val lights = listOf(
-        Offset(0.15f, 0.025f), Offset(0.21f, 0.038f), Offset(0.27f, 0.060f),
-        Offset(0.33f, 0.068f), Offset(0.38f, 0.048f),
-        Offset(0.75f, 0.210f), Offset(0.79f, 0.145f), Offset(0.84f, 0.115f), Offset(0.74f, 0.320f)
+        Offset(0.262f, 0.088f), Offset(0.640f, 0.052f),
+        Offset(0.340f, 0.305f), Offset(0.655f, 0.305f),
+        Offset(0.036f, 0.765f), Offset(0.955f, 0.745f)
     )
     lights.forEachIndexed { idx, norm ->
         val tw = 0.3f + 0.7f * (0.5f + 0.5f * sin((phase * 2.0 + idx * 0.41) * PI).toFloat())

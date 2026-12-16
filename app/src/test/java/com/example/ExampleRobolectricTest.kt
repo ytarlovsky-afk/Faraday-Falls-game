@@ -625,8 +625,8 @@ class ExampleRobolectricTest {
         assertTrue(firebox.top >= 0.62f && firebox.bottom <= 0.73f)
 
         val ovenMouth = SceneArchitecturalMasks.risingSpoonOvenMouthBounds
-        assertTrue(ovenMouth.left >= 0.52f && ovenMouth.right <= 0.63f)
-        assertTrue(ovenMouth.top >= 0.40f && ovenMouth.bottom <= 0.52f)
+        assertTrue(ovenMouth.left >= 0.42f && ovenMouth.right <= 0.61f)
+        assertTrue(ovenMouth.top >= 0.34f && ovenMouth.bottom <= 0.51f)
 
         // 3. Coupled miniature trains scale larger in perspective at front U-bend than at back brick tunnels
         ExpressRegion.entries.forEach { region ->

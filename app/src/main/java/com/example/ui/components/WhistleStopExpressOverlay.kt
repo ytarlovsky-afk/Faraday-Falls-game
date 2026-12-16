@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -185,15 +186,17 @@ fun WhistleStopExpressTracksLayer(
             ExpressRegion.entries.forEach { region ->
                 val accent = Color(region.accentHex)
                 val fullLoop = Path().apply {
-                    for (step in 0..32) {
-                        val pt = sampleWhistleStopTrackPoint(region, step / 32f)
+                    val steps = 96
+                    for (step in 0..steps) {
+                        val t = 0.04f + (step.toFloat() / steps) * 0.92f
+                        val pt = sampleWhistleStopTrackPoint(region, t)
                         if (step == 0) moveTo(pt.x * w, pt.y * h) else lineTo(pt.x * w, pt.y * h)
                     }
                 }
                 drawPath(
                     path = fullLoop,
-                    color = if (plateArmed) Color(0xFF40E8FF).copy(alpha = 0.34f) else accent.copy(alpha = 0.24f),
-                    style = Stroke(width = if (plateArmed) 3.4f else 2.2f, cap = StrokeCap.Round)
+                    color = if (plateArmed) Color(0xFF40E8FF).copy(alpha = 0.34f) else accent.copy(alpha = 0.20f),
+                    style = Stroke(width = if (plateArmed) 3.0f else 1.8f, cap = StrokeCap.Round)
                 )
             }
 
@@ -309,8 +312,8 @@ fun WhistleStopExpressTracksLayer(
 
         // Compact, perspective-scaled interactive click targets & crisp dish labels anchored to each flatcar
         val density = LocalDensity.current
-        val baseHitWDp = with(density) { (contentW * 0.105f).toDp().coerceIn(42.dp, 72.dp) }
-        val baseHitHDp = with(density) { (contentH * 0.088f).toDp().coerceIn(18.dp, 32.dp) }
+        val baseHitWDp = with(density) { (contentW * 0.095f).toDp().coerceIn(38.dp, 68.dp) }
+        val baseHitHDp = with(density) { (contentH * 0.078f).toDp().coerceIn(18.dp, 28.dp) }
         val hitWpx = with(density) { baseHitWDp.roundToPx() }
         val hitHpx = with(density) { baseHitHDp.roundToPx() }
 
@@ -323,14 +326,25 @@ fun WhistleStopExpressTracksLayer(
             val pos = pose.position
             val accent = Color(car.region.accentHex)
             val highlightFlatcar = car.isOutboundFlatcar && !car.plateLoaded && plateArmed
-            // Anchor compact dish tag right above the painted golden cloche / flatcar bed
+            val isNeededDish = !car.isOutboundFlatcar &&
+                !car.clocheLifted &&
+                car.dish != null &&
+                car.dish in expressState.targetDishes &&
+                car.dish !in expressState.collectedDishes
+            val pillZ = when {
+                highlightFlatcar -> 3.5f
+                isNeededDish -> 3.0f
+                else -> 1.0f + pos.y
+            }
+            // Anchor compact dish tag right above the painted glass cloche / flatcar bed
             val cx = (pos.x * contentW - hitWpx / 2f).roundToInt()
                 .coerceIn(0, (contentW - hitWpx).coerceAtLeast(0))
-            val cy = (pos.y * contentH - hitHpx * 0.65f).roundToInt()
+            val cy = (pos.y * contentH - hitHpx * 0.85f).roundToInt()
                 .coerceIn(0, (contentH - hitHpx).coerceAtLeast(0))
 
             Box(
                 modifier = Modifier
+                    .zIndex(pillZ)
                     .offset { IntOffset(cx, cy) }
                     .size(width = baseHitWDp, height = baseHitHDp)
                     .graphicsLayer {

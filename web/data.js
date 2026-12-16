@@ -358,7 +358,7 @@
     },
     RISING_SPOON: {
       id: 'RISING_SPOON', title: 'The Rising Spoon', subtitle: "Quantum Chalkboard & Tilly's Steampunk Oven",
-      image: imgPath('img_room_rising_spoon.jpg'), aspect: 1672 / 941, naturalW: 1672, naturalH: 941, effectId: 'RISING_SPOON', puzzleType: 'OVEN_DIAL_LOCK',
+      image: `${imgPath('img_room_rising_spoon.jpg')}?v=20261216a`, aspect: 1672 / 941, naturalW: 1672, naturalH: 941, effectId: 'RISING_SPOON', puzzleType: 'OVEN_DIAL_LOCK',
       exterior: {
         title: 'The Rising Spoon — Storefront', subtitle: "Tap the glowing front door to step inside Tilly's bakery",
         image: imgPath('img_ext_rising_spoon.jpg'), aspect: 1376 / 768, naturalW: 1376, naturalH: 768,
@@ -369,14 +369,14 @@
           { id: 'ext_rising_lantern', label: 'Wreath-Trimmed Streetlamp', x: 0.11, y: 0.45, w: 0.14, h: 0.56, kind: 'LORE', title: "Snowy Sidewalk Outside Tilly's", story: 'A vintage iron streetlamp wrapped in evergreen wreath lights the brick sidewalk where Fluff shivered beside the warm bakery vent!' },
         ],
       },
-      introStory: "The brass door bell chimes over a wave of cinnamon and butter! Check the arched snowy window on the right—something tiny is sparkling in the snowbank—then grab the Honey Jar and Quantum Chalkboard note to calm Tilly's steampunk oven!",
+      introStory: "The brass door bell chimes over a wave of cinnamon and butter! Check the arched snowy window on the left—something tiny is sparkling in the snowbank—then grab the Honey Jar and Quantum Menu note to calm Tilly's steampunk oven!",
       nextRoomId: 'GRAVY_TRAIN', exitLabel: 'Visit Whistle-Stop Kitchen',
       hotspots: [
-        { id: 'bakery_snowbank_window', label: 'Arched Snowy Window (Fluff!)', x: 0.82, y: 0.34, w: 0.18, h: 0.40, kind: 'RESCUE_FLUFF', title: 'Rescued: Fluff!', story: 'Outside the arched snowy window beside the steaming exhaust grate, you scoop up a shivering white puffball! Warmed in your scarf, it puffs into a living marshmallow with sapphire-blue eyes and hops right into your coat pocket!' },
-        { id: 'bakery_honey_jars', label: 'Curved Pastry Case & Honey', x: 0.14, y: 0.62, w: 0.26, h: 0.34, kind: 'FIND_ITEM', itemId: 'CRYSTALLIZED_HONEY', title: 'Found: Crystallized Honey!', story: "Beside Tilly's curved glass pastry case piled high with Schrödinger's Croissants, you scoop a warm jar of sweet Crystallized Honey—perfect for perking up your shivering pocket puffball!" },
-        { id: 'bakery_quantum_note', label: 'Giant Quantum Chalkboard', x: 0.31, y: 0.24, w: 0.28, h: 0.34, kind: 'FIND_ITEM', itemId: 'LAB_NOTEBOOK', title: 'Found: Quantum Menu & Lab Note!', story: "Scribbled on Tilly's giant chalkboard is Frank's brass-dial calibration order: Snowflake, Candy Cane, Cinnamon Swirl, Golden Star!" },
-        { id: 'bakery_tilly', label: "Tilly's Pastry Counter", x: 0.36, y: 0.54, w: 0.18, h: 0.22, kind: 'CHOICE', choiceId: 'RISING_SPOON_BAKE' },
-        { id: 'bakery_opinionated_oven', label: 'Steampunk Brick & Brass Oven', x: 0.58, y: 0.40, w: 0.24, h: 0.46, kind: 'PUZZLE', puzzleType: 'OVEN_DIAL_LOCK', requiresFluff: true, missingFluffPrompt: "Tilly's massive steampunk oven gives a moody whir—and look out the arched snowy window on the right! Something tiny and sparkling is shivering in the snowbank outside!", requiredItems: ['CRYSTALLIZED_HONEY'], missingPrompt: 'Fluff is curled in your pocket, still a little chilly! Grab the Crystallized Honey by the curved glass pastry case on the left to perk Fluff up and steady the oven dials.', solvedMessage: "DING! Tilly's steampunk oven pops open with golden cinnamon-cherry mini pastries! Fluff purrs happily as you head to Whistle-Stop World Kitchen!" },
+        { id: 'bakery_snowbank_window', label: 'Arched Snowy Window (Fluff!)', x: 0.11, y: 0.25, w: 0.20, h: 0.36, kind: 'RESCUE_FLUFF', title: 'Rescued: Fluff!', story: 'Outside the arched snowy window beside the steaming exhaust grate, you scoop up a shivering white puffball! Warmed in your scarf, it puffs into a living marshmallow with sapphire-blue eyes and hops right into your coat pocket!' },
+        { id: 'bakery_honey_jars', label: 'Curved Pastry Case & Honey', x: 0.19, y: 0.57, w: 0.26, h: 0.34, kind: 'FIND_ITEM', itemId: 'CRYSTALLIZED_HONEY', title: 'Found: Crystallized Honey!', story: "Beside Tilly's curved glass pastry case piled high with Schrödinger's Croissants, you scoop a warm jar of sweet Crystallized Honey—perfect for perking up your shivering pocket puffball!" },
+        { id: 'bakery_quantum_note', label: "Today's Quantum Menu Board", x: 0.775, y: 0.245, w: 0.20, h: 0.38, kind: 'FIND_ITEM', itemId: 'LAB_NOTEBOOK', title: 'Found: Quantum Menu & Lab Note!', story: "Scribbled on Tilly's framed Quantum Menu board is Frank's brass-dial calibration order: Snowflake, Candy Cane, Cinnamon Swirl, Golden Star!" },
+        { id: 'bakery_tilly', label: "Tilly's Pastry Counter", x: 0.47, y: 0.64, w: 0.32, h: 0.22, kind: 'CHOICE', choiceId: 'RISING_SPOON_BAKE' },
+        { id: 'bakery_opinionated_oven', label: 'Steampunk Brick & Brass Oven', x: 0.515, y: 0.37, w: 0.24, h: 0.30, kind: 'PUZZLE', puzzleType: 'OVEN_DIAL_LOCK', requiresFluff: true, missingFluffPrompt: "Tilly's massive steampunk oven gives a moody whir—and look out the arched snowy window on the left! Something tiny and sparkling is shivering in the snowbank outside!", requiredItems: ['CRYSTALLIZED_HONEY'], missingPrompt: 'Fluff is curled in your pocket, still a little chilly! Grab the Crystallized Honey by the curved glass pastry case on the left to perk Fluff up and steady the oven dials.', solvedMessage: "DING! Tilly's steampunk oven pops open with golden cinnamon-cherry mini pastries! Fluff purrs happily as you head to Whistle-Stop World Kitchen!" },
       ],
     },
     GRAVY_TRAIN: {
@@ -410,7 +410,7 @@
     },
     APOTHECARY: {
       id: 'APOTHECARY', title: 'The Pebble & Pestle', subtitle: 'Faraday Falls Apothecary & Glowing Minerals',
-      image: imgPath('img_room_apothecary_cellar.jpg'), aspect: 1672 / 941, naturalW: 1672, naturalH: 941, effectId: 'APOTHECARY',
+      image: `${imgPath('img_room_apothecary_cellar.jpg')}?v=20261216a`, aspect: 1448 / 1086, naturalW: 1448, naturalH: 1086, effectId: 'APOTHECARY',
       exterior: {
         title: 'The Pebble & Pestle — Storefront', subtitle: "Tap the wreath-hung oak door to step inside Tom's apothecary",
         image: imgPath('img_ext_pebble_pestle.jpg'), aspect: 1376 / 768, naturalW: 1376, naturalH: 768,
@@ -421,13 +421,13 @@
           { id: 'ext_apoth_sign', label: 'Hanging Apothecary Sign', x: 0.64, y: 0.25, w: 0.16, h: 0.22, kind: 'LORE', title: 'Salves, Tinctures & Minerals', story: "Hand-painted with a mortar, pestle, and smooth mountain stones, Tom's wrought-iron sign creaks gently in the winter breeze." },
         ],
       },
-      introStory: 'Bundles of hanging lavender scent the warm oak shelves, a glowing violet alembic bubbles beneath the stone arch, and luminous amethyst geodes pulse on the right whenever Fluff peeks out!',
+      introStory: 'Trailing ivy and apothecary jars line the warm oak shelves, a glowing copper-and-amber alembic bubbles beneath the brick arch, and luminous quartz, amethyst, and labradorite crystals pulse on the right whenever Fluff peeks out!',
       nextRoomId: 'MAIN_STREET', exitLabel: 'Step Out to Main Street',
       hotspots: [
-        { id: 'apoth_cellar', label: 'Glowing Crystal Cabinet', x: 0.90, y: 0.68, w: 0.20, h: 0.36, kind: 'LORE', title: 'Upper Ridge Glowing Minerals', story: "Tom's amethyst and cyan crystal specimens flare brightly whenever Fluff hops near—just like the Battery Bedrock vein under the Sterling house!" },
-        { id: 'apoth_herbs', label: 'Hanging Herbs & Tinctures', x: 0.28, y: 0.29, w: 0.26, h: 0.32, kind: 'LORE', title: 'Greenhouse Meets Pharmacy', story: "Trailing ivy, dried lavender, chamomile bundles, and rows of amber tincture bottles fill Tom's oak cabinets." },
-        { id: 'apoth_tom', label: 'Violet Alembic & Tom', x: 0.51, y: 0.38, w: 0.16, h: 0.28, kind: 'CHOICE', choiceId: 'APOTHECARY_REMEDY' },
-        { id: 'apoth_salve', label: 'Mix Two-Rock Salve', x: 0.35, y: 0.67, w: 0.32, h: 0.28, kind: 'APOTHECARY_SALVE' },
+        { id: 'apoth_cellar', label: 'Glowing Crystal Cabinet', x: 0.87, y: 0.56, w: 0.24, h: 0.34, kind: 'LORE', title: 'Upper Ridge Glowing Minerals', story: "Tom's quartz, amethyst, and labradorite crystal specimens flare brightly whenever Fluff hops near—just like the Battery Bedrock vein under the Sterling house!" },
+        { id: 'apoth_herbs', label: 'Herb & Mineral Shelves', x: 0.35, y: 0.27, w: 0.18, h: 0.28, kind: 'LORE', title: 'Greenhouse Meets Pharmacy', story: "Trailing ivy, citrine geodes, botanical herbariums, and rows of amber tincture bottles fill Tom's oak cabinets." },
+        { id: 'apoth_tom', label: 'Copper Alembic & Tom', x: 0.515, y: 0.31, w: 0.17, h: 0.26, kind: 'CHOICE', choiceId: 'APOTHECARY_REMEDY' },
+        { id: 'apoth_salve', label: 'Mix Two-Rock Salve', x: 0.34, y: 0.60, w: 0.34, h: 0.28, kind: 'APOTHECARY_SALVE' },
       ],
     },
     CLOCKWORK_MERCANTILE: {
@@ -573,9 +573,9 @@
       title: "Frank's Opinionated Oven",
       roomId: 'RISING_SPOON',
       tag: 'Bakery Puzzle',
-      image: imgPath('img_room_rising_spoon.jpg'),
+      image: `${imgPath('img_room_rising_spoon.jpg')}?v=20261216a`,
       excerpt:
-        'Inside The Rising Spoon, cinnamon steam curled past Tilly\'s chalkboard menu while Frank\'s brass-dialed steampunk oven grumbled in protest. Aligning Snowflake, Candy Cane, Cinnamon Swirl, and Golden Star coaxed out the fluffiest winter pastries in town.',
+        'Inside The Rising Spoon, cinnamon steam curled past Tilly\'s framed Quantum Menu while Frank\'s brass-dialed steampunk oven grumbled in protest. Aligning Snowflake, Candy Cane, Cinnamon Swirl, and Golden Star coaxed out the fluffiest winter pastries in town.',
     },
     {
       num: 9,
@@ -600,7 +600,7 @@
       title: "Tom's Two-Rock Apothecary",
       roomId: 'APOTHECARY',
       tag: 'Faraday Apothecary',
-      image: imgPath('img_room_apothecary_cellar.jpg'),
+      image: `${imgPath('img_room_apothecary_cellar.jpg')}?v=20261216a`,
       excerpt:
         'Beneath hanging lavender bundles and a bubbling violet alembic, Tom ground mountain minerals for a soothing two-rock salve. When Fluff peeked from Lyra\'s pocket, the Upper Ridge crystals on the far shelf flared bright sapphire in answer.',
     },
