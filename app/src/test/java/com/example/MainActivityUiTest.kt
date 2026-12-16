@@ -486,4 +486,65 @@ class MainActivityUiTest {
         composeRule.mainClock.advanceTimeBy(200)
         assertFalse(vm.uiState.value.whistleStopExpress.isActive)
     }
+
+    @Test
+    fun `black bottom dock, zoom-out, and multi-view edge panning work cleanly in Smart House and Kids Wing`() {
+        composeRule.mainClock.autoAdvance = false
+        val vm = FaradayGameViewModel()
+        vm.openPlayableWorld()
+        vm.enterRoomFromWorld(RoomId.SMART_HOUSE)
+        vm.selectSmartHouseView(SmartHouseView.KITCHEN_PANTRY)
+
+        composeRule.setContent {
+            FaradayFallsTheme(darkTheme = true) {
+                FaradayFallsApp(viewModel = vm)
+            }
+        }
+        composeRule.mainClock.advanceTimeBy(300)
+
+        // Dedicated black bottom dock and zoom-out controls render below the artwork
+        composeRule.onNodeWithTag("scene_black_bottom_dock").assertIsDisplayed()
+        composeRule.onNodeWithTag("scene_zoom_out_button").assertIsDisplayed().performClick()
+        composeRule.mainClock.advanceTimeBy(150)
+        composeRule.onNodeWithTag("scene_zoom_fit_button").assertIsDisplayed().performClick()
+        composeRule.mainClock.advanceTimeBy(150)
+
+        // Smart House edge-panning: KITCHEN_PANTRY -> right -> GREAT_ROOM -> right -> LIVING_HEARTH -> left -> GREAT_ROOM -> left -> KITCHEN_PANTRY
+        composeRule.onNodeWithTag("scene_edge_pan_right").assertIsDisplayed().performClick()
+        composeRule.mainClock.advanceTimeBy(300)
+        assertEquals(SmartHouseView.GREAT_ROOM, vm.uiState.value.smartHouseState.activeView)
+
+        composeRule.onNodeWithTag("scene_edge_pan_right").assertIsDisplayed().performClick()
+        composeRule.mainClock.advanceTimeBy(300)
+        assertEquals(SmartHouseView.LIVING_HEARTH, vm.uiState.value.smartHouseState.activeView)
+
+        composeRule.onNodeWithTag("scene_edge_pan_left").assertIsDisplayed().performClick()
+        composeRule.mainClock.advanceTimeBy(300)
+        assertEquals(SmartHouseView.GREAT_ROOM, vm.uiState.value.smartHouseState.activeView)
+
+        composeRule.onNodeWithTag("scene_edge_pan_left").assertIsDisplayed().performClick()
+        composeRule.mainClock.advanceTimeBy(300)
+        assertEquals(SmartHouseView.KITCHEN_PANTRY, vm.uiState.value.smartHouseState.activeView)
+
+        // Kids' Wing edge-panning: AURORA_LAB -> right -> OCEAN_BATHROOM -> right -> STARRY_NEST -> left -> OCEAN_BATHROOM -> left -> AURORA_LAB
+        vm.enterRoomFromWorld(RoomId.KIDS_WING)
+        vm.selectKidsWingSubRoom(com.example.model.KidsWingSubRoom.AURORA_LAB)
+        composeRule.mainClock.advanceTimeBy(550)
+
+        composeRule.onNodeWithTag("scene_edge_pan_right").assertIsDisplayed().performClick()
+        composeRule.mainClock.advanceTimeBy(300)
+        assertEquals(com.example.model.KidsWingSubRoom.OCEAN_BATHROOM, vm.uiState.value.kidsWingSubRoom)
+
+        composeRule.onNodeWithTag("scene_edge_pan_right").assertIsDisplayed().performClick()
+        composeRule.mainClock.advanceTimeBy(300)
+        assertEquals(com.example.model.KidsWingSubRoom.STARRY_NEST, vm.uiState.value.kidsWingSubRoom)
+
+        composeRule.onNodeWithTag("scene_edge_pan_left").assertIsDisplayed().performClick()
+        composeRule.mainClock.advanceTimeBy(300)
+        assertEquals(com.example.model.KidsWingSubRoom.OCEAN_BATHROOM, vm.uiState.value.kidsWingSubRoom)
+
+        composeRule.onNodeWithTag("scene_edge_pan_left").assertIsDisplayed().performClick()
+        composeRule.mainClock.advanceTimeBy(300)
+        assertEquals(com.example.model.KidsWingSubRoom.AURORA_LAB, vm.uiState.value.kidsWingSubRoom)
+    }
 }

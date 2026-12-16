@@ -52,7 +52,7 @@ button {
   touch-action: manipulation;
 }
 
-button:active {
+button:not(.hotspot-btn):not(.world-pin):not(.world-spot-btn):not(.merc-shelf-prop):not(.merc-register-btn):not(.express-car-pill):not(.edge-pan-btn):active {
   transform: scale(0.96);
 }
 
@@ -1112,7 +1112,108 @@ button:active {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0a101d;
+  background: #000000;
+}
+
+/* Dedicated solid black bottom box strictly BELOW the scene picture stage so dialogue & commands never overlay artwork */
+.stage-bottom-console {
+  position: relative;
+  z-index: 26;
+  flex-shrink: 0;
+  width: 100%;
+  background: #000000;
+  border-top: 1.5px solid rgba(217, 164, 65, 0.45);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.72);
+  padding: 6px calc(10px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(10px + var(--safe-left));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Edge-click panning tabs for multi-image areas (Sterling Smart House & Kids' Wing) */
+.edge-pan-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+}
+
+.edge-pan-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  min-width: 48px;
+  min-height: 68px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: rgba(0, 0, 0, 0.74);
+  border: 1.4px solid rgba(242, 212, 136, 0.72);
+  color: var(--champagne);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+
+.edge-pan-btn.is-left {
+  left: calc(4px + var(--safe-left));
+  border-radius: 8px 18px 18px 8px;
+}
+
+.edge-pan-btn.is-right {
+  right: calc(4px + var(--safe-right));
+  border-radius: 18px 8px 8px 18px;
+}
+
+.edge-pan-btn:hover,
+.edge-pan-btn:focus-visible {
+  background: rgba(0, 0, 0, 0.92);
+  border-color: #fde68a;
+  box-shadow: 0 0 18px rgba(242, 212, 136, 0.45);
+  transform: translateY(-50%) scale(1.04);
+}
+
+.edge-pan-btn:active {
+  transform: translateY(-50%) scale(0.97);
+}
+
+.edge-pan-chevron {
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.edge-pan-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+@keyframes panSlideFromRight {
+  from { opacity: 0.72; filter: brightness(0.92); }
+  to { opacity: 1; filter: brightness(1); }
+}
+
+@keyframes panSlideFromLeft {
+  from { opacity: 0.72; filter: brightness(0.92); }
+  to { opacity: 1; filter: brightness(1); }
+}
+
+.scene-world.is-pan-from-right {
+  animation: panSlideFromRight 0.24s ease-out;
+}
+
+.scene-world.is-pan-from-left {
+  animation: panSlideFromLeft 0.24s ease-out;
 }
 
 .scene-viewport {
@@ -1185,6 +1286,7 @@ button:active {
   position: absolute;
   transform: translate(-50%, -50%);
   pointer-events: auto;
+  z-index: 5;
   border-radius: 14px;
   display: flex;
   align-items: center;
@@ -1192,6 +1294,18 @@ button:active {
   background: transparent;
   cursor: pointer;
   transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.hotspot-btn.is-drop-zone {
+  z-index: 4;
+}
+
+.hotspot-btn.is-drop-zone.is-drop-ready {
+  z-index: 9;
+}
+
+.hotspot-btn.is-mudroom-item {
+  z-index: 12;
 }
 
 @media (hover: hover) {
@@ -1203,9 +1317,14 @@ button:active {
 }
 
 .hotspot-btn:active {
+  transform: translate(-50%, -50%);
   background: rgba(253, 230, 138, 0.24);
   border: 1.5px solid rgba(253, 230, 138, 0.85);
   box-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
+}
+
+.hotspot-btn.is-mudroom-item:active .mudroom-item-sprite {
+  transform: scale(0.93);
 }
 
 .hotspot-btn.is-hinted {
@@ -1296,6 +1415,7 @@ button:active {
 }
 
 .hotspot-btn.is-door:active {
+  transform: translate(-50%, -50%);
   background: rgba(255, 224, 130, 0.28);
   border-color: #fde68a;
 }
@@ -1565,44 +1685,80 @@ button:active {
   animation: fadeIn 0.3s ease;
 }
 
-/* ==================== BOTTOM DOCK (INVENTORY & COMPACT DIALOGUE) ==================== */
+/* ==================== BOTTOM DOCK (BLACK CONSOLE: DIALOGUE, ZOOM & INVENTORY) ==================== */
 .bottom-dock {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 25;
-  padding: 6px calc(10px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(10px + var(--safe-left));
+  position: relative;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
-/* Non-blocking Floating Dialogue Layer (passes taps outside card straight to scene hotspots) */
+/* Flow-docked Dialogue Slot inside the dedicated black bottom console (zero overlap over artwork) */
 .dialogue-float-slot {
-  position: absolute;
-  inset: 0;
-  z-index: 28;
-  pointer-events: none;
+  position: relative;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
-  padding: 12px calc(10px + var(--safe-right)) calc(114px + var(--safe-bottom)) calc(10px + var(--safe-left));
+  justify-content: center;
+  pointer-events: auto;
 }
 
-.dialogue-float-slot.is-dock-top {
-  justify-content: flex-start;
-  padding-top: 12px;
-  padding-bottom: 12px;
+.dialogue-float-slot:empty {
+  display: none;
 }
 
 .dialogue-float-slot.is-minimized {
-  justify-content: flex-end;
   align-items: flex-end;
-  padding-bottom: calc(114px + var(--safe-bottom));
+}
+
+/* Console Zoom Controls inside the dedicated black bottom box */
+.console-zoom-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: #14110e;
+  border: 1px solid rgba(242, 212, 136, 0.48);
+  flex-shrink: 0;
+}
+
+.console-zoom-btn {
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  color: var(--champagne);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.console-zoom-btn:hover {
+  background: rgba(242, 212, 136, 0.18);
+}
+
+.console-zoom-fit {
+  min-height: 28px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(242, 212, 136, 0.12);
+  border: 1px solid rgba(242, 212, 136, 0.35);
+  color: var(--brass-light);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.console-zoom-fit:hover {
+  background: rgba(242, 212, 136, 0.24);
 }
 
 .dialogue-minimized-pill {
@@ -1731,13 +1887,17 @@ button:active {
   cursor: pointer;
 }
 
-/* Developer Debug Inspector Bar */
+/* Developer Debug Inspector Bar (sits cleanly inside the black bottom console) */
 .debug-inspector-slot {
-  position: absolute;
-  top: 8px;
-  left: calc(10px + var(--safe-left));
-  z-index: 30;
-  pointer-events: none;
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.debug-inspector-slot:empty {
+  display: none;
 }
 
 .debug-inspector-bar {
@@ -1918,6 +2078,10 @@ button:active {
   }
 }
 
+.world-pin:active {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+
 .world-pin-dot {
   width: 22px;
   height: 22px;
@@ -1968,6 +2132,10 @@ button:active {
   }
 }
 
+.world-spot-btn:active {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
 /* ==================== WHISTLE-STOP EXPRESS OVERLAY ==================== */
 .express-car-pill {
   position: absolute;
@@ -1995,6 +2163,10 @@ button:active {
     background: rgba(34, 24, 17, 0.96);
     box-shadow: 0 0 14px rgba(242, 212, 136, 0.7);
   }
+}
+
+.express-car-pill:active {
+  transform: translate(-50%, -65%);
 }
 
 .express-car-pill.highlight {
@@ -2816,6 +2988,12 @@ button:active {
     opacity: 1;
     transform: translate(-50%, 0);
   }
+}
+
+.merc-shelf-prop:active {
+  transform: translate(-50%, -50%);
+  background: rgba(255, 224, 130, 0.28);
+  border-color: rgba(255, 236, 153, 0.95);
 }
 
 .merc-shelf-prop.is-treasure {

@@ -244,14 +244,14 @@
 
   const cam = {
     scale: 1,
-    minScale: 1,
-    maxScale: 2.8,
+    minScale: 0.78,
+    maxScale: 3.2,
     tx: 0,
     ty: 0,
     baseW: 1200,
     baseH: 675,
     activeAspect: 16 / 9,
-    fitMode: isWideDesktopViewport() ? 'fit' : 'fill', // 'fit' (centered locked stage) or 'fill' (immersive portrait pan)
+    fitMode: 'fit', // 'fit' shows the entire illustration cleanly inside the black frame; users can zoom out to 78% or zoom in/fill anytime
     userChoseFitMode: false,
     pointers: new Map(),
     pointerStart: null,
@@ -493,16 +493,90 @@
   }
 
   function updateFloatingDialogueDockPosition() {
-    if (!state.dialogue || state.dialogueMinimized) return;
+    // Dialogue is docked cleanly inside the dedicated black bottom console below the image,
+    // so it never overlaps any room artwork or interactive hotspot.
     const slot = document.getElementById('dialogue-float-slot');
     if (!slot) return;
-    const ribbon = slot.querySelector('.dialogue-ribbon');
-    if (!ribbon) return;
-    const zone = computeDialogueDockZone(getActiveSceneMeta());
-    slot.classList.toggle('is-dock-top', zone === 'top');
-    slot.classList.toggle('is-dock-bottom', zone !== 'top');
-    ribbon.classList.toggle('is-dock-top', zone === 'top');
-    ribbon.classList.toggle('is-dock-bottom', zone !== 'top');
+    slot.classList.remove('is-dock-top');
+    slot.classList.add('is-dock-bottom');
+  }
+
+  function getEdgePanTargets() {
+    if (state.screen !== 'PLAYING' || state.viewingExterior || state.express.isActive) {
+      return { left: null, right: null };
+    }
+    if (state.roomId === 'SMART_HOUSE') {
+      const isStory = state.gameMode === 'STORY' && typeof isStageUnlocked === 'function';
+      const view = state.smartHouseView || 'LIVING_HEARTH';
+      if (view === 'KITCHEN_PANTRY') {
+        const rightTarget =
+          isStory && !isStageUnlocked(state.ch1, 'DINING_ROOM')
+            ? { kind: 'smart', target: 'LIVING_HEARTH', label: 'Living Room' }
+            : { kind: 'smart', target: 'GREAT_ROOM', label: 'Great Room' };
+        return { left: null, right: rightTarget };
+      }
+      if (view === 'GREAT_ROOM') {
+        return {
+          left: { kind: 'smart', target: 'KITCHEN_PANTRY', label: 'Kitchen' },
+          right: { kind: 'smart', target: 'LIVING_HEARTH', label: 'Living Room' },
+        };
+      }
+      if (view === 'LIVING_HEARTH') {
+        let left = null;
+        if (!isStory) {
+          left = { kind: 'smart', target: 'GREAT_ROOM', label: 'Great Room' };
+        } else if (isStageUnlocked(state.ch1, 'DINING_ROOM')) {
+          left = { kind: 'smart', target: 'GREAT_ROOM', label: 'Dining Room' };
+        } else if (isStageUnlocked(state.ch1, 'KITCHEN')) {
+          left = { kind: 'smart', target: 'KITCHEN_PANTRY', label: 'Kitchen' };
+        }
+        const right =
+          !isStory || isStageUnlocked(state.ch1, 'UPSTAIRS_HALLWAY')
+            ? { kind: 'smart', target: 'UPSTAIRS_HALLWAY', label: 'Upstairs' }
+            : null;
+        return { left, right };
+      }
+      if (view === 'UPSTAIRS_HALLWAY') {
+        return {
+          left: { kind: 'smart', target: 'LIVING_HEARTH', label: 'Living Room' },
+          right: null,
+        };
+      }
+    }
+    if (state.roomId === 'KIDS_WING') {
+      const view = state.kidsWingView || 'AURORA_LAB';
+      if (view === 'AURORA_LAB') {
+        return {
+          left: null,
+          right: { kind: 'kids', target: 'OCEAN_BATHROOM', label: 'Ocean Bath' },
+        };
+      }
+      if (view === 'OCEAN_BATHROOM') {
+        return {
+          left: { kind: 'kids', target: 'AURORA_LAB', label: 'Aurora Lab' },
+          right: { kind: 'kids', target: 'STARRY_NEST', label: 'Starry Nest' },
+        };
+      }
+      if (view === 'STARRY_NEST') {
+        return {
+          left: { kind: 'kids', target: 'OCEAN_BATHROOM', label: 'Ocean Bath' },
+          right: null,
+        };
+      }
+    }
+    return { left: null, right: null };
+  }
+
+  function triggerEdgePanAnimation(dir) {
+    const worldEl = document.getElementById('scene-world');
+    if (!worldEl) return;
+    worldEl.classList.remove('is-pan-from-left', 'is-pan-from-right');
+    void worldEl.offsetWidth;
+    worldEl.classList.add(dir === 'left' ? 'is-pan-from-left' : 'is-pan-from-right');
+    setTimeout(() => {
+      const el = document.getElementById('scene-world');
+      if (el) el.classList.remove('is-pan-from-left', 'is-pan-from-right');
+    }, 280);
   }
 
   function getActiveSceneMeta() {
@@ -683,6 +757,11 @@
     const debugZoom = document.getElementById('debug-zoom-readout');
     if (debugZoom) {
       debugZoom.textContent = `${Math.round(cam.scale * 100)}%`;
+    }
+    const zoomFitBtn = document.getElementById('bottom-zoom-fit-btn');
+    if (zoomFitBtn) {
+      const isAtFit = Math.abs(cam.scale - 1) <= 0.04;
+      zoomFitBtn.textContent = isAtFit ? 'Wide' : `Fit ${Math.round(cam.scale * 100)}%`;
     }
   }
 
@@ -2687,11 +2766,14 @@
               <div id="express-cars-layer" class="hotspots-layer"></div>
             </div>
           </div>
+          <div id="edge-pan-slot" class="edge-pan-slot"></div>
           <div id="express-ticket-slot"></div>
+        </div>
+        <footer id="stage-bottom-console" class="stage-bottom-console">
           <div id="debug-inspector-slot" class="debug-inspector-slot"></div>
           <div id="dialogue-float-slot" class="dialogue-float-slot"></div>
           <div id="bottom-dock-slot" class="bottom-dock"></div>
-        </div>
+        </footer>
         <div id="modal-slot"></div>
         <div id="toast-slot"></div>
       </div>
@@ -2899,6 +2981,7 @@
           const hasIssue = debugIssueIds.has(h.id);
           const cls = ['hotspot-btn'];
           if (isDoor) cls.push('is-door');
+          if (h.kind === 'MUDROOM_DROP') cls.push('is-drop-zone');
           if (isHinted) cls.push('is-hinted');
           if (isReq) cls.push('is-ch1-required');
           if (isOpt) cls.push('is-ch1-optional');
@@ -2924,7 +3007,7 @@
           .map((item) => {
             const isHinted = state.hintTargetId === `mud_item_${item.id}`;
             return `
-              <button class="hotspot-btn ${isHinted ? 'is-hinted' : ''} ${state.showHotspotLabels ? 'is-debug' : ''}" style="left:${item.normX * 100}%;top:${item.normY * 100}%;width:${item.w * 100}%;height:${item.h * 100}%" data-hotspot="mud_item_${item.id}" aria-label="${item.name}" title="${item.name}">
+              <button type="button" class="hotspot-btn is-mudroom-item ${isHinted ? 'is-hinted' : ''} ${state.showHotspotLabels ? 'is-debug' : ''}" style="left:${item.normX * 100}%;top:${item.normY * 100}%;width:${item.w * 100}%;height:${item.h * 100}%" data-hotspot="mud_item_${item.id}" aria-label="${item.name}" title="${item.name}">
                 <img class="mudroom-item-sprite" src="${item.image}" alt="${item.name}" />
                 ${state.showHotspotLabels || isHinted ? `<span class="hotspot-chip">${item.shortName}</span>` : ''}
                 ${
@@ -2939,6 +3022,30 @@
     }
     const hotspotsLayer = document.getElementById('hotspots-layer');
     if (hotspotsLayer) hotspotsLayer.innerHTML = hotspotsHtml;
+
+    // 2a. Edge-click panning tabs for multi-image areas (Sterling Smart House & Kids' Wing)
+    const edgePanSlot = document.getElementById('edge-pan-slot');
+    if (edgePanSlot) {
+      const { left, right } = getEdgePanTargets();
+      edgePanSlot.innerHTML = `
+        ${
+          left
+            ? `<button type="button" class="edge-pan-btn is-left" data-edge-pan-kind="${left.kind}" data-edge-pan-target="${left.target}" data-edge-pan-dir="left" aria-label="Pan left to ${left.label}" title="Pan left to ${left.label}">
+                 <span class="edge-pan-chevron" aria-hidden="true">‹</span>
+                 <span class="edge-pan-label">${left.label}</span>
+               </button>`
+            : ''
+        }
+        ${
+          right
+            ? `<button type="button" class="edge-pan-btn is-right" data-edge-pan-kind="${right.kind}" data-edge-pan-target="${right.target}" data-edge-pan-dir="right" aria-label="Pan right to ${right.label}" title="Pan right to ${right.label}">
+                 <span class="edge-pan-chevron" aria-hidden="true">›</span>
+                 <span class="edge-pan-label">${right.label}</span>
+               </button>`
+            : ''
+        }
+      `;
+    }
 
     // 2b. Developer Debug Inspector Bar (hidden by default; Shift+D or Debug toggle)
     const debugSlot = document.getElementById('debug-inspector-slot');
@@ -3074,16 +3181,15 @@
       expressTicketSlot.innerHTML = expressActive ? renderExpressTicketHtml(state.express, state.quarkEnergy) : '';
     }
 
-    // 7a. Non-blocking Floating Dialogue Overlay (auto-docks away from active hotspots)
+    // 7a. Dedicated Black-Box Docked Dialogue (renders cleanly below the scene image, never over artwork!)
     const dialogueSlot = document.getElementById('dialogue-float-slot');
     if (dialogueSlot) {
       if (state.dialogue && !expressActive) {
         const d = state.dialogue;
         const hasMoreBeats = Array.isArray(state.dialogueQueue) && state.dialogueQueue.length > 0;
-        const dockZone = computeDialogueDockZone(meta);
-        const collapsed = state.dialogueMinimized || dockZone === 'corner';
-        dialogueSlot.classList.toggle('is-dock-top', !collapsed && dockZone === 'top');
-        dialogueSlot.classList.toggle('is-dock-bottom', !collapsed && dockZone !== 'top');
+        const collapsed = !!state.dialogueMinimized;
+        dialogueSlot.classList.remove('is-dock-top');
+        dialogueSlot.classList.add('is-dock-bottom');
         dialogueSlot.classList.toggle('is-minimized', collapsed);
         if (collapsed) {
           dialogueSlot.innerHTML = `
@@ -3096,10 +3202,10 @@
           `;
         } else {
           dialogueSlot.innerHTML = `
-            <div class="dialogue-ribbon ${dockZone === 'top' ? 'is-dock-top' : 'is-dock-bottom'}" role="region" aria-label="Dialogue from ${d.speaker}">
+            <div class="dialogue-ribbon is-dock-bottom" role="region" aria-label="Dialogue from ${d.speaker}">
               <div class="dialogue-speaker-pill">${d.speaker}</div>
               <div class="dialogue-header-controls">
-                <button type="button" class="dialogue-min-btn" data-action="minimize-dialogue" aria-label="Minimize dialogue" title="Minimize to corner">−</button>
+                <button type="button" class="dialogue-min-btn" data-action="minimize-dialogue" aria-label="Minimize dialogue" title="Minimize">−</button>
                 <button type="button" class="dialogue-close-btn" data-action="${hasMoreBeats ? 'next-dialogue' : 'dismiss-dialogue'}" aria-label="${hasMoreBeats ? 'Next dialogue line' : 'Dismiss dialogue'}">${hasMoreBeats ? `Next (${state.dialogueQueue.length}) ▸` : '✕'}</button>
               </div>
               <div class="dialogue-body">${d.text.replace(/\n/g, '<br>')}</div>
@@ -3187,10 +3293,20 @@
           ? `<button class="tray-cta-btn" data-action="next-room">${room.exitLabel} ▸</button>`
           : '';
 
+      const isAtFit = Math.abs(cam.scale - 1) <= 0.04;
+      const zoomClusterHtml = `
+        <div class="console-zoom-cluster" role="group" aria-label="Scene zoom controls">
+          <button type="button" class="console-zoom-btn" data-action="zoom-out" title="Zoom out (down to 78%)" aria-label="Zoom out">−</button>
+          <button type="button" id="bottom-zoom-fit-btn" class="console-zoom-fit" data-action="zoom-wide-fit" title="Toggle Fit / Wide zoomed-out frame">${isAtFit ? 'Wide' : `Fit ${Math.round(cam.scale * 100)}%`}</button>
+          <button type="button" class="console-zoom-btn" data-action="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+        </div>
+      `;
+
       bottomDockHtml = `
         <div class="hud-bottom-bar">
           <div class="story-ticker">
             <div class="story-ticker-text">${state.storyTicker}</div>
+            ${zoomClusterHtml}
             <button class="hud-icon-btn ${state.showHotspotLabels ? 'is-active' : ''}" style="min-height:32px;min-width:32px;padding:0 8px;font-size:11px" data-action="toggle-labels" title="Toggle Developer Debug Mode (Shift+D)">
               ${state.showHotspotLabels ? '🐞 On' : '🐞'}
             </button>
@@ -3202,10 +3318,16 @@
         </div>
       `;
     } else {
+      const isAtFit = Math.abs(cam.scale - 1) <= 0.04;
       bottomDockHtml = `
         <div class="hud-bottom-bar">
           <div class="story-ticker">
             <div class="story-ticker-text">🗺️ Faraday Falls Valley — Click or tap any glowing pin to visit • Drag to pan • Scroll or pinch to zoom!</div>
+            <div class="console-zoom-cluster" role="group" aria-label="Map zoom controls">
+              <button type="button" class="console-zoom-btn" data-action="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+              <button type="button" id="bottom-zoom-fit-btn" class="console-zoom-fit" data-action="zoom-wide-fit" title="Toggle Fit / Wide">${isAtFit ? 'Wide' : `Fit ${Math.round(cam.scale * 100)}%`}</button>
+              <button type="button" class="console-zoom-btn" data-action="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+            </div>
             <button class="hud-icon-btn ${state.showHotspotLabels ? 'is-active' : ''}" style="min-height:32px;min-width:32px;padding:0 8px;font-size:11px" data-action="toggle-labels" title="Toggle Developer Debug Mode (Shift+D)">
               ${state.showHotspotLabels ? '🐞 On' : '🐞'}
             </button>
@@ -3357,7 +3479,9 @@
     if (modalSlot) modalSlot.innerHTML = modalHtml;
 
     renderToastSlot();
+    computeSceneDimensions(cam.activeAspect || meta.aspect);
     applyCameraTransform();
+    if (expressActive) updateExpressCarButtonPositions();
   }
 
   function mountExpressCarButtons() {
@@ -3588,8 +3712,7 @@
           cam.tx = cx - (cx - cam.tx) * ratio;
           cam.ty = cy - (cy - cam.ty) * ratio;
           cam.scale = nextScale;
-          if (cam.scale <= 1.01) {
-            cam.scale = 1;
+          if (cam.scale <= 1.001) {
             cam.tx = 0;
             cam.ty = 0;
           }
@@ -3797,6 +3920,28 @@
 
     if (target.dataset.hotspot) {
       handleHotspotClick(target.dataset.hotspot);
+      return;
+    }
+
+    if (target.dataset.edgePanTarget) {
+      const kind = target.dataset.edgePanKind;
+      const dest = target.dataset.edgePanTarget;
+      const dir = target.dataset.edgePanDir || 'right';
+      if (kind === 'smart') {
+        state.smartHouseView = dest;
+        if (state.gameMode === 'STORY') {
+          if (dest === 'KITCHEN_PANTRY') state.ch1.enteredKitchen = true;
+          if (dest === 'GREAT_ROOM') state.ch1.enteredDiningRoom = true;
+          if (dest === 'UPSTAIRS_HALLWAY') state.ch1.enteredUpstairsHallway = true;
+        }
+      } else if (kind === 'kids') {
+        state.kidsWingView = dest;
+      }
+      soundFx.playChime();
+      persistState();
+      render();
+      resetCamera(getActiveSceneMeta().aspect);
+      triggerEdgePanAnimation(dir);
       return;
     }
 
@@ -4038,6 +4183,22 @@
       cam.fitMode = cam.fitMode === 'fill' ? 'fit' : 'fill';
       resetCamera(cam.activeAspect || getActiveSceneMeta().aspect);
       render();
+    } else if (action === 'zoom-out') {
+      cam.scale = Math.max(cam.minScale, +(cam.scale / 1.18).toFixed(3));
+      if (cam.scale <= 1.001) {
+        cam.tx = 0;
+        cam.ty = 0;
+      }
+      applyCameraTransform();
+    } else if (action === 'zoom-in') {
+      cam.scale = Math.min(cam.maxScale, +(cam.scale * 1.22).toFixed(3));
+      applyCameraTransform();
+    } else if (action === 'zoom-wide-fit') {
+      const isAtFit = Math.abs(cam.scale - 1) <= 0.04;
+      cam.scale = isAtFit ? 0.84 : 1;
+      cam.tx = 0;
+      cam.ty = 0;
+      applyCameraTransform();
     } else if (action === 'mute') {
       if (typeof soundFx?.toggleMute === 'function') soundFx.toggleMute();
       render();

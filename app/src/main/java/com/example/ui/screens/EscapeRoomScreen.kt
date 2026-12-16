@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +44,8 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.ExitToApp
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.LocalDining
@@ -89,6 +92,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.example.R
 import com.example.data.ChapterOneData
 import com.example.data.FaradayStoryData
@@ -96,6 +100,7 @@ import com.example.model.ActiveOverlay
 import com.example.model.ApothecaryActionType
 import com.example.model.ChapterOneStage
 import com.example.model.ChoiceId
+import com.example.model.DialogueDockZone
 import com.example.model.GameMode
 import com.example.model.GameUiState
 import com.example.model.GeneralGroceryAisle
@@ -471,44 +476,10 @@ fun EscapeRoomScreen(
                             onDismissOverlay = onDismissOverlay,
                             onAdvanceDialogueBeat = onAdvanceDialogueBeat,
                             onRunDialogueCta = onRunDialogueCta,
-                            onQuickUseItem = onQuickUseItem
+                            onQuickUseItem = onQuickUseItem,
+                            expandSceneInPortrait = expandSceneInPortrait,
+                            onToggleExpandSceneInPortrait = { expandSceneInPortrait = !expandSceneInPortrait }
                         )
-                    }
-
-                    // Bottom-left brass toggle to collapse/show the story plaque for an extra-large scene view
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = WoodVoid.copy(alpha = 0.84f),
-                        border = BorderStroke(1.dp, BrassMid.copy(alpha = 0.8f)),
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(8.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { expandSceneInPortrait = !expandSceneInPortrait }
-                            .testTag("portrait_expand_scene_button")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (expandSceneInPortrait) {
-                                    Icons.Rounded.FullscreenExit
-                                } else {
-                                    Icons.Rounded.Fullscreen
-                                },
-                                contentDescription = if (expandSceneInPortrait) "Show Story Bar" else "Expand Scene",
-                                tint = BrassLight,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = if (expandSceneInPortrait) "Story" else "Big View",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                color = ChampagneText,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
                     }
                 }
 
@@ -740,7 +711,9 @@ private fun ZoomableDominiSceneViewport(
     onAdvanceDialogueBeat: () -> Unit,
     onRunDialogueCta: (String) -> Unit,
     onQuickUseItem: (ItemId, String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    expandSceneInPortrait: Boolean = false,
+    onToggleExpandSceneInPortrait: (() -> Unit)? = null
 ) {
     val room = FaradayStoryData.roomFor(roomId)
     val exterior = if (isExteriorView) room.exteriorView else null
@@ -802,15 +775,109 @@ private fun ZoomableDominiSceneViewport(
         label = "hint_pulse"
     )
 
-    BoxWithConstraints(
+    val minScale = 0.78f
+    val fitScale = 1.0f
+    val wideScale = 0.84f
+    val defaultScale = fitScale
+    var zoomScale by remember(roomId, isExteriorView, isLandscape) { mutableFloatStateOf(defaultScale) }
+    var panOffset by remember(roomId, isExteriorView, isLandscape) { mutableStateOf(Offset.Zero) }
+    var viewportSizePx by remember { mutableStateOf(Pair(1f, 1f)) }
+    var fitSizePx by remember { mutableStateOf(Pair(1f, 1f)) }
+
+    val (lastViewportW, lastViewportH) = viewportSizePx
+    val (lastFitW, lastFitH) = fitSizePx
+    val fillScale = max(lastViewportW / lastFitW.coerceAtLeast(1f), lastViewportH / lastFitH.coerceAtLeast(1f))
+    val maxScale = max(fillScale * 2.2f, 3.2f)
+
+    fun clampPanFor(rawPan: Offset, scale: Float, vw: Float, vh: Float, fw: Float, fh: Float): Offset {
+        val contentW = fw * scale
+        val contentH = fh * scale
+        val maxPanX = max(0f, (contentW - vw) / 2f)
+        val maxPanY = max(0f, (contentH - vh) / 2f)
+        return Offset(
+            x = rawPan.x.coerceIn(-maxPanX, maxPanX),
+            y = rawPan.y.coerceIn(-maxPanY, maxPanY)
+        )
+    }
+
+    val isExpressActive = roomId == RoomId.GRAVY_TRAIN && !isExteriorView && state.whistleStopExpress.isActive
+
+    // Edge-panning targets for multi-image areas (Sterling Smart House & Upstairs Kids' Wing)
+    val edgePanPair: Pair<SceneEdgePanTarget?, SceneEdgePanTarget?> = if (exterior == null && !isExpressActive) {
+        when (roomId) {
+            RoomId.SMART_HOUSE -> {
+                val ch1 = state.chapterOneState
+                val isStory = state.gameMode == GameMode.STORY
+                when (state.smartHouseState.activeView) {
+                    SmartHouseView.KITCHEN_PANTRY -> {
+                        val rightTarget = if (isStory && !ch1.isStageUnlocked(ChapterOneStage.DINING_ROOM)) {
+                            SceneEdgePanTarget("Living Room") { onSelectSmartHouseView(SmartHouseView.LIVING_HEARTH) }
+                        } else {
+                            SceneEdgePanTarget("Great Room") { onSelectSmartHouseView(SmartHouseView.GREAT_ROOM) }
+                        }
+                        null to rightTarget
+                    }
+                    SmartHouseView.GREAT_ROOM -> {
+                        val leftTarget = SceneEdgePanTarget("Kitchen") { onSelectSmartHouseView(SmartHouseView.KITCHEN_PANTRY) }
+                        val rightTarget = SceneEdgePanTarget("Living Room") { onSelectSmartHouseView(SmartHouseView.LIVING_HEARTH) }
+                        leftTarget to rightTarget
+                    }
+                    SmartHouseView.LIVING_HEARTH -> {
+                        val leftTarget = when {
+                            !isStory -> SceneEdgePanTarget("Great Room") { onSelectSmartHouseView(SmartHouseView.GREAT_ROOM) }
+                            ch1.isStageUnlocked(ChapterOneStage.DINING_ROOM) ->
+                                SceneEdgePanTarget("Dining Room") { onSelectSmartHouseView(SmartHouseView.GREAT_ROOM) }
+                            ch1.isStageUnlocked(ChapterOneStage.KITCHEN) ->
+                                SceneEdgePanTarget("Kitchen") { onSelectSmartHouseView(SmartHouseView.KITCHEN_PANTRY) }
+                            else -> null
+                        }
+                        val rightTarget = if (!isStory || ch1.isStageUnlocked(ChapterOneStage.UPSTAIRS_HALLWAY)) {
+                            SceneEdgePanTarget("Upstairs") { onSelectSmartHouseView(SmartHouseView.UPSTAIRS_HALLWAY) }
+                        } else {
+                            null
+                        }
+                        leftTarget to rightTarget
+                    }
+                    SmartHouseView.UPSTAIRS_HALLWAY -> {
+                        SceneEdgePanTarget("Living Room") { onSelectSmartHouseView(SmartHouseView.LIVING_HEARTH) } to null
+                    }
+                }
+            }
+            RoomId.KIDS_WING -> when (state.kidsWingSubRoom) {
+                KidsWingSubRoom.AURORA_LAB -> null to SceneEdgePanTarget("Ocean Bath") {
+                    onSelectKidsWingSubRoom(KidsWingSubRoom.OCEAN_BATHROOM)
+                }
+                KidsWingSubRoom.OCEAN_BATHROOM -> SceneEdgePanTarget("Aurora Lab") {
+                    onSelectKidsWingSubRoom(KidsWingSubRoom.AURORA_LAB)
+                } to SceneEdgePanTarget("Starry Nest") {
+                    onSelectKidsWingSubRoom(KidsWingSubRoom.STARRY_NEST)
+                }
+                KidsWingSubRoom.STARRY_NEST -> SceneEdgePanTarget("Ocean Bath") {
+                    onSelectKidsWingSubRoom(KidsWingSubRoom.OCEAN_BATHROOM)
+                } to null
+            }
+            else -> null to null
+        }
+    } else {
+        null to null
+    }
+    val leftEdgePan = edgePanPair.first
+    val rightEdgePan = edgePanPair.second
+
+    Column(
         modifier = modifier
             .fillMaxSize()
-            .background(WoodVoid)
-            .clipToBounds()
+            .background(Color.Black)
     ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .background(Color.Black)
+                .clipToBounds()
+        ) {
         val viewportW = constraints.maxWidth.toFloat().coerceAtLeast(1f)
         val viewportH = constraints.maxHeight.toFloat().coerceAtLeast(1f)
-        val viewportRatio = viewportW / viewportH
         val imageRatio = activeAspectRatio
 
         val (fitW, fitH) = SceneGeometry.computeBaseSceneSize(
@@ -820,24 +887,16 @@ private fun ZoomableDominiSceneViewport(
             fillViewport = false
         )
 
-        val fillScale = max(viewportW / fitW.coerceAtLeast(1f), viewportH / fitH.coerceAtLeast(1f))
-        val defaultScale = if (isLandscape) fillScale.coerceAtMost(1.12f) else fillScale
-        val minScale = 1f
-        val maxScale = max(fillScale * 2.2f, 3.2f)
-
-        var zoomScale by remember(roomId, isExteriorView, isLandscape) { mutableFloatStateOf(defaultScale) }
-        var panOffset by remember(roomId, isExteriorView, isLandscape) { mutableStateOf(Offset.Zero) }
-
-        fun clampPan(rawPan: Offset, scale: Float): Offset {
-            val contentW = fitW * scale
-            val contentH = fitH * scale
-            val maxPanX = max(0f, (contentW - viewportW) / 2f)
-            val maxPanY = max(0f, (contentH - viewportH) / 2f)
-            return Offset(
-                x = rawPan.x.coerceIn(-maxPanX, maxPanX),
-                y = rawPan.y.coerceIn(-maxPanY, maxPanY)
-            )
+        LaunchedEffect(viewportW, viewportH, fitW, fitH) {
+            viewportSizePx = Pair(viewportW, viewportH)
+            fitSizePx = Pair(fitW, fitH)
         }
+
+        val localFillScale = max(viewportW / fitW.coerceAtLeast(1f), viewportH / fitH.coerceAtLeast(1f))
+        val localMaxScale = max(localFillScale * 2.2f, 3.2f)
+
+        fun clampPan(rawPan: Offset, scale: Float): Offset =
+            clampPanFor(rawPan, scale, viewportW, viewportH, fitW, fitH)
 
         fun focusOnNormalizedPoint(normX: Float, normY: Float, targetScale: Float = zoomScale) {
             val contentW = fitW * targetScale
@@ -861,7 +920,7 @@ private fun ZoomableDominiSceneViewport(
         }
 
         LaunchedEffect(state.smartHouseState.activeView, state.kidsWingSubRoom, imageRatio) {
-            val clampedScale = zoomScale.coerceIn(minScale, maxScale)
+            val clampedScale = zoomScale.coerceIn(minScale, localMaxScale)
             zoomScale = clampedScale
             panOffset = clampPan(Offset.Zero, clampedScale)
         }
@@ -879,7 +938,7 @@ private fun ZoomableDominiSceneViewport(
         }
 
         val transformableState = rememberTransformableState { zoomChange, panChange, _ ->
-            val nextScale = (zoomScale * zoomChange).coerceIn(minScale, maxScale)
+            val nextScale = (zoomScale * zoomChange).coerceIn(minScale, localMaxScale)
             val nextPan = clampPan(panOffset + panChange, nextScale)
             zoomScale = nextScale
             panOffset = nextPan
@@ -890,8 +949,6 @@ private fun ZoomableDominiSceneViewport(
         val clampedPan = clampPan(panOffset, zoomScale)
         val minTouchPx = with(LocalDensity.current) { 48.dp.roundToPx() }
         val edgeMarginPx = with(LocalDensity.current) { 2.dp.roundToPx() }
-
-        val isExpressActive = roomId == RoomId.GRAVY_TRAIN && !isExteriorView && state.whistleStopExpress.isActive
         val expressPhase = if (isExpressActive) {
             rememberExpressTrackPhase(
                 speed = state.whistleStopExpress.speed,
@@ -1026,8 +1083,16 @@ private fun ZoomableDominiSceneViewport(
                     val boxWDp = with(density) { boxW.toDp() }
                     val boxHDp = with(density) { boxH.toDp() }
 
+                    val hotspotZ = when (hotspot.kind) {
+                        is HotspotKind.MudroomPickup -> 4f
+                        is HotspotKind.MudroomDropTarget -> if (state.mudroomState.selectedItem != null) 2.5f else 1f
+                        is HotspotKind.FindItem, is HotspotKind.RescueFluff -> 3f
+                        else -> 2f
+                    }
+
                     Box(
                         modifier = Modifier
+                            .zIndex(hotspotZ)
                             .offset { IntOffset(clampedX, clampedY) }
                             .size(boxWDp, boxHDp)
                             .hoverable(interactionSource = interactionSource)
@@ -1303,37 +1368,7 @@ private fun ZoomableDominiSceneViewport(
         )
 
         if (exterior != null) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = EvergreenPine.copy(alpha = 0.94f),
-                border = BorderStroke(1.6.dp, BrassLight),
-                shadowElevation = 8.dp,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 10.dp)
-                    .minimumInteractiveComponentSize()
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable(onClick = onEnterBuildingInterior)
-                    .testTag("exterior_enter_door_button")
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        text = "Enter Front Door",
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = ChampagneText
-                    )
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = "Step inside ${room.title}",
-                        tint = BrassLight,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
-            }
+            // Exterior front-door button is rendered cleanly inside the black bottom dock below the image!
         } else if (showSterlingInteriorNav) {
             SterlingHouseInteriorNavRow(
                 roomId = roomId,
@@ -1405,6 +1440,30 @@ private fun ZoomableDominiSceneViewport(
             }
         }
 
+        // Edge-click panning tabs for multi-image areas (Sterling Smart House & Upstairs Kids' Wing)
+        leftEdgePan?.let { target ->
+            EdgePanTabButton(
+                label = target.label,
+                isLeft = true,
+                onClick = target.onPan,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 4.dp)
+                    .testTag("scene_edge_pan_left")
+            )
+        }
+        rightEdgePan?.let { target ->
+            EdgePanTabButton(
+                label = target.label,
+                isLeft = false,
+                onClick = target.onPan,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 4.dp)
+                    .testTag("scene_edge_pan_right")
+            )
+        }
+
         if (isExpressActive) {
             WhistleStopExpressHudOverlay(
                 expressState = state.whistleStopExpress,
@@ -1421,155 +1480,283 @@ private fun ZoomableDominiSceneViewport(
                 modifier = Modifier.fillMaxSize()
             )
         }
+        }
 
-        val isAtFit = zoomScale <= minScale + 0.06f
-        if (!isExpressActive) Surface(
-            shape = CircleShape,
-            color = WoodDark.copy(alpha = 0.84f),
-            border = BorderStroke(1.2.dp, BrassMid.copy(alpha = 0.85f)),
+        // Dedicated solid black bottom dock strictly BELOW the picture stage so bottom dialogue & commands NEVER overlay artwork!
+        Column(
             modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(8.dp)
+                .fillMaxWidth()
+                .background(Color.Black)
+                .testTag("scene_black_bottom_dock"),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Box(
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(BrassDark.copy(alpha = 0.65f))
+            )
+
+            // Active dialogue card / minimized pill docked cleanly in the black box beneath the illustration
+            FloatingDialogueOverlay(
+                overlay = state.activeOverlay,
+                dockZone = DialogueDockZone.BOTTOM,
+                minimized = state.dialogueMinimized,
+                isPreFluffChapter = isPreFluffChapter,
+                onToggleMinimized = onToggleDialogueMinimized,
+                onDismiss = onDismissOverlay,
+                onAdvanceBeat = onAdvanceDialogueBeat,
+                onRunCta = onRunDialogueCta,
+                onQuickUseItem = onQuickUseItem,
+                dockedInBottomConsole = true
+            )
+
+            // Developer Debug Inspector Bar (hidden by default; shown only when debugHotspots is toggled ON)
+            if (state.debugHotspots) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = Color(0xFF0B1220),
+                    border = BorderStroke(
+                        1.2.dp,
+                        if (auditIssues.isEmpty()) Color(0xFF00E5FF) else Color(0xFFFF1744)
+                    ),
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .clickable {
-                            val next = (zoomScale / 1.35f).coerceIn(minScale, maxScale)
-                            zoomScale = next
-                            panOffset = clampPan(panOffset, next)
-                        }
-                        .testTag("scene_zoom_out_button"),
-                    contentAlignment = Alignment.Center
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .testTag("debug_hotspot_inspector_bar")
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Remove,
-                        contentDescription = "Zoom out",
-                        tint = ChampagneText,
-                        modifier = Modifier.size(18.dp)
+                    Text(
+                        text = "DEBUG • ${activeImageSize.widthPx}×${activeImageSize.heightPx} • Zoom ${(zoomScale * 100).roundToInt()}% • ${activeHotspots.size} spots • ${auditIssues.size} issues",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (auditIssues.isEmpty()) Color(0xFF7DD3FC) else Color(0xFFFF8A80),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
+            }
 
-                Box(
+            // Bottom command bar inside the dedicated black box (Enter Front Door, Big View, and Zoom Out/Fit/In)
+            if (!isExpressActive) {
+                val isAtFit = abs(zoomScale - fitScale) <= 0.05f
+                Row(
                     modifier = Modifier
-                        .clip(CircleShape)
-                        .clickable {
-                            val target = if (isAtFit) fillScale else minScale
-                            zoomScale = target
-                            panOffset = clampPan(Offset.Zero, target)
-                        }
-                        .padding(horizontal = 6.dp, vertical = 6.dp)
-                        .testTag("scene_zoom_fit_button"),
-                    contentAlignment = Alignment.Center
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp)
+                    if (exterior != null) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = EvergreenPine.copy(alpha = 0.96f),
+                            border = BorderStroke(1.4.dp, BrassLight),
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable(onClick = onEnterBuildingInterior)
+                                .testTag("exterior_enter_door_button")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Text(
+                                    text = "Enter Front Door",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = ChampagneText
+                                )
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                    contentDescription = "Step inside ${room.title}",
+                                    tint = BrassLight,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
+                        }
+                    } else if (onToggleExpandSceneInPortrait != null) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = WoodDark.copy(alpha = 0.92f),
+                            border = BorderStroke(1.dp, BrassMid.copy(alpha = 0.85f)),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable(onClick = onToggleExpandSceneInPortrait)
+                                .testTag("portrait_expand_scene_button")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (expandSceneInPortrait) {
+                                        Icons.Rounded.FullscreenExit
+                                    } else {
+                                        Icons.Rounded.Fullscreen
+                                    },
+                                    contentDescription = if (expandSceneInPortrait) "Show Story Bar" else "Expand Scene",
+                                    tint = BrassLight,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = if (expandSceneInPortrait) "Story" else "Big View",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                    color = ChampagneText,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                    Surface(
+                        shape = CircleShape,
+                        color = Color(0xFF14110E),
+                        border = BorderStroke(1.2.dp, BrassMid.copy(alpha = 0.85f))
                     ) {
-                        Icon(
-                            imageVector = if (isAtFit) Icons.Rounded.Fullscreen else Icons.Rounded.FullscreenExit,
-                            contentDescription = if (isAtFit) "Fill scene" else "Fit entire scene",
-                            tint = BrassLight,
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Text(
-                            text = if (isAtFit) "Fill" else "Fit",
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = ChampagneText
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .clickable {
+                                        val next = (zoomScale / 1.2f).coerceIn(minScale, maxScale)
+                                        zoomScale = next
+                                        panOffset = clampPanFor(panOffset, next, lastViewportW, lastViewportH, lastFitW, lastFitH)
+                                    }
+                                    .testTag("scene_zoom_out_button"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Remove,
+                                    contentDescription = "Zoom out",
+                                    tint = ChampagneText,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .clickable {
+                                        val target = if (isAtFit) wideScale else fitScale
+                                        zoomScale = target
+                                        panOffset = clampPanFor(Offset.Zero, target, lastViewportW, lastViewportH, lastFitW, lastFitH)
+                                    }
+                                    .padding(horizontal = 7.dp, vertical = 6.dp)
+                                    .testTag("scene_zoom_fit_button"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (isAtFit) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                                        contentDescription = if (isAtFit) "Zoom out slightly" else "Fit entire scene",
+                                        tint = BrassLight,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    Text(
+                                        text = if (isAtFit) "Wide" else "Fit ${(zoomScale * 100).roundToInt()}%",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = ChampagneText
+                                    )
+                                }
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(CircleShape)
+                                    .clickable {
+                                        val next = min(zoomScale * 1.25f, maxScale)
+                                        zoomScale = next
+                                        panOffset = clampPanFor(panOffset, next, lastViewportW, lastViewportH, lastFitW, lastFitH)
+                                    }
+                                    .testTag("scene_zoom_in_button"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Add,
+                                    contentDescription = "Zoom in",
+                                    tint = ChampagneText,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
                     }
                 }
-
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .clickable {
-                            val next = min(zoomScale * 1.35f, maxScale)
-                            zoomScale = next
-                            panOffset = clampPan(panOffset, next)
-                        }
-                        .testTag("scene_zoom_in_button"),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = "Zoom in",
-                        tint = ChampagneText,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
             }
         }
+    }
+}
 
-        // Developer Debug Inspector Bar (hidden by default; shown only when debugHotspots is toggled ON)
-        if (state.debugHotspots) {
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = Color(0xDD0B1220),
-                border = BorderStroke(
-                    1.2.dp,
-                    if (auditIssues.isEmpty()) Color(0xFF00E5FF) else Color(0xFFFF1744)
+private data class SceneEdgePanTarget(
+    val label: String,
+    val onPan: () -> Unit
+)
+
+@Composable
+private fun EdgePanTabButton(
+    label: String,
+    isLeft: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isHovered by interactionSource.collectIsHoveredAsState()
+    val shape = RoundedCornerShape(
+        topStart = if (isLeft) 6.dp else 18.dp,
+        bottomStart = if (isLeft) 6.dp else 18.dp,
+        topEnd = if (isLeft) 18.dp else 6.dp,
+        bottomEnd = if (isLeft) 18.dp else 6.dp
+    )
+    Surface(
+        shape = shape,
+        color = Color.Black.copy(alpha = if (isHovered) 0.88f else 0.72f),
+        border = BorderStroke(
+            width = if (isHovered) 1.6.dp else 1.2.dp,
+            color = if (isHovered) FestivePalette.WarmLanternGlow else BrassLight.copy(alpha = 0.82f)
+        ),
+        shadowElevation = 6.dp,
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .clip(shape)
+            .hoverable(interactionSource = interactionSource)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick
+            )
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Icon(
+                imageVector = if (isLeft) Icons.Rounded.ChevronLeft else Icons.Rounded.ChevronRight,
+                contentDescription = if (isLeft) "Pan left to $label" else "Pan right to $label",
+                tint = FestivePalette.WarmLanternGlow,
+                modifier = Modifier.size(22.dp)
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold
                 ),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 8.dp, start = 60.dp, end = 120.dp)
-                    .testTag("debug_hotspot_inspector_bar")
-            ) {
-                Text(
-                    text = "DEBUG • ${activeImageSize.widthPx}×${activeImageSize.heightPx} • Zoom ${(zoomScale * 100).roundToInt()}% • ${activeHotspots.size} spots • ${auditIssues.size} issues",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (auditIssues.isEmpty()) Color(0xFF7DD3FC) else Color(0xFFFF8A80),
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                )
-            }
+                color = ChampagneText,
+                maxLines = 1
+            )
         }
-
-        // Non-blocking in-scene Floating Dialogue Overlay positioned dynamically away from active targets!
-        val protectedHotspots = remember(activeHotspots, state.hintTargetHotspotId) {
-            val hinted = state.hintTargetHotspotId?.let { id -> activeHotspots.filter { it.id == id } }.orEmpty()
-            if (hinted.isNotEmpty()) {
-                hinted
-            } else {
-                val required = activeHotspots.filter { spot ->
-                    val kind = spot.kind
-                    (kind is HotspotKind.ChapterOneAction && (kind.isRequired || kind.isDoorLike)) ||
-                        kind is HotspotKind.EnterBuildingInterior ||
-                        kind is HotspotKind.SceneTransition ||
-                        !isHotspotDone(spot, state)
-                }
-                if (required.isNotEmpty()) required else activeHotspots
-            }
-        }
-        val dialogueDockZone = SceneGeometry.computeDialogueDockZone(
-            protectedHotspots = protectedHotspots,
-            viewportWidth = viewportW,
-            viewportHeight = viewportH,
-            baseWidth = fitW,
-            baseHeight = fitH,
-            scale = zoomScale,
-            offsetX = clampedPan.x,
-            offsetY = clampedPan.y
-        )
-        FloatingDialogueOverlay(
-            overlay = state.activeOverlay,
-            dockZone = dialogueDockZone,
-            minimized = state.dialogueMinimized,
-            isPreFluffChapter = isPreFluffChapter,
-            onToggleMinimized = onToggleDialogueMinimized,
-            onDismiss = onDismissOverlay,
-            onAdvanceBeat = onAdvanceDialogueBeat,
-            onRunCta = onRunDialogueCta,
-            onQuickUseItem = onQuickUseItem,
-            modifier = Modifier.fillMaxSize()
-        )
     }
 }
 

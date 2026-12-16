@@ -423,18 +423,18 @@ fun FaradayWorldScreen(
                                         layout(placeable.width, placeable.height) {
                                             placeable.placeRelative(x, y)
                                         }
-                                    }
-                                    .clickable {
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Surface(
+                                    onClick = {
                                         focusedPin = null
                                         focusedDiscovery = spot
                                         onUpdatePlayerPosition(spot.normX, spot.normY, true)
                                         onUpdateWorldZoom(animZoom.value)
                                         onDiscoverWorldSpot(spot)
-                                    }
-                                    .testTag("world_discovery_${spot.id}"),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Surface(
+                                    },
+                                    modifier = Modifier.testTag("world_discovery_${spot.id}"),
                                     shape = RoundedCornerShape(14.dp),
                                     color = if (isDiscovered) EvergreenPine.copy(alpha = 0.90f) else SlateDeep.copy(alpha = 0.92f),
                                     border = BorderStroke(
@@ -485,18 +485,18 @@ fun FaradayWorldScreen(
                                         layout(placeable.width, placeable.height) {
                                             placeable.placeRelative(x, y)
                                         }
-                                    }
-                                    .clickable {
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Surface(
+                                    onClick = {
                                         focusedDiscovery = null
                                         focusedPin = pin
                                         onUpdatePlayerPosition(pin.normX, pin.normY, true)
                                         onUpdateWorldZoom(animZoom.value)
                                         onEnterRoomFromWorld(pin.roomId)
-                                    }
-                                    .testTag("world_pin_${pin.roomId.name.lowercase()}"),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Surface(
+                                    },
+                                    modifier = Modifier.testTag("world_pin_${pin.roomId.name.lowercase()}"),
                                     shape = RoundedCornerShape(14.dp),
                                     color = if (isFocused) EvergreenPine.copy(alpha = 0.95f) else WoodDark.copy(alpha = 0.90f),
                                     border = BorderStroke(

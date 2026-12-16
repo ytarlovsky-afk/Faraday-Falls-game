@@ -545,48 +545,48 @@ enum class MudroomItemId(
         displayName = "Fallen Parka",
         shortName = "Parka",
         targetZone = MudroomDropZone.COAT_HOOKS,
-        spotHint = "dropped near the open front door & umbrella stand on the left",
-        normX = 0.28f,
-        normY = 0.72f
+        spotHint = "draped beside the left counter edge near the front corner",
+        normX = 0.19f,
+        normY = 0.68f
     ),
     PUFFER_COAT(
         displayName = "Striped Puffer",
         shortName = "Puffer",
         targetZone = MudroomDropZone.COAT_HOOKS,
-        spotHint = "slipped off onto the right edge of the oak bench",
-        normX = 0.66f,
-        normY = 0.75f
+        spotHint = "slipped onto the right side of the oak bench cushion",
+        normX = 0.67f,
+        normY = 0.66f
     ),
     KNIT_MITTENS(
         displayName = "Knit Mittens",
         shortName = "Mittens",
         targetZone = MudroomDropZone.CUBBY_BASKETS,
-        spotHint = "tossed on the left side of the wooden bench",
-        normX = 0.46f,
-        normY = 0.69f
+        spotHint = "tossed on the left side of the wooden bench cushion",
+        normX = 0.36f,
+        normY = 0.66f
     ),
     PLAID_SCARF(
         displayName = "Beanie & Scarf",
         shortName = "Scarf",
         targetZone = MudroomDropZone.CUBBY_BASKETS,
-        spotHint = "draped across the middle-right of the wooden bench",
-        normX = 0.57f,
-        normY = 0.70f
+        spotHint = "draped across the middle of the wooden bench cushion",
+        normX = 0.51f,
+        normY = 0.66f
     ),
     SNOW_BOOTS(
         displayName = "Snow Boots",
         shortName = "Boots",
         targetZone = MudroomDropZone.FLOOR_TILES,
-        spotHint = "tipped sideways near the left stainless floor grate",
-        normX = 0.40f,
-        normY = 0.87f
+        spotHint = "tipped sideways on the left tiled floor beside the glowing sensor",
+        normX = 0.36f,
+        normY = 0.88f
     ),
     WET_SNEAKERS(
         displayName = "Muddy Sneakers",
         shortName = "Shoes",
         targetZone = MudroomDropZone.FLOOR_TILES,
-        spotHint = "kicked crooked on the right tiled floor beside the bench",
-        normX = 0.60f,
+        spotHint = "kicked crooked on the right tiled floor beside the glowing sensor",
+        normX = 0.65f,
         normY = 0.89f
     )
 }

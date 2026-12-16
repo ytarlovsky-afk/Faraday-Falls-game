@@ -80,27 +80,35 @@ fun FloatingDialogueOverlay(
     onAdvanceBeat: () -> Unit,
     onRunCta: (String) -> Unit,
     onQuickUseItem: (ItemId, String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    dockedInBottomConsole: Boolean = false
 ) {
     val isSupported = overlay is ActiveOverlay.DialogueSequenceModal ||
         overlay is ActiveOverlay.MessageCard ||
         overlay is ActiveOverlay.FluffHintModal
     if (!isSupported) return
 
-    val effectivelyMinimized = minimized || dockZone == DialogueDockZone.COLLAPSED_CORNER
+    val effectivelyMinimized = minimized || (!dockedInBottomConsole && dockZone == DialogueDockZone.COLLAPSED_CORNER)
     val alignment = when {
+        dockedInBottomConsole -> Alignment.Center
         effectivelyMinimized -> Alignment.BottomStart
         dockZone == DialogueDockZone.TOP -> Alignment.TopCenter
         else -> Alignment.BottomCenter
     }
-    val topPad = if (!effectivelyMinimized && dockZone == DialogueDockZone.TOP) 56.dp else 8.dp
-    val bottomPad = if (effectivelyMinimized) 54.dp else 10.dp
-
-    // Outer Box has ZERO clickable modifier so non-card space passes touches straight through to the scene!
-    Box(
-        modifier = modifier
+    val containerModifier = if (dockedInBottomConsole) {
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 6.dp)
+    } else {
+        val topPad = if (!effectivelyMinimized && dockZone == DialogueDockZone.TOP) 56.dp else 8.dp
+        val bottomPad = if (effectivelyMinimized) 54.dp else 10.dp
+        modifier
             .fillMaxSize()
-            .padding(start = 10.dp, end = 10.dp, top = topPad, bottom = bottomPad),
+            .padding(start = 10.dp, end = 10.dp, top = topPad, bottom = bottomPad)
+    }
+
+    Box(
+        modifier = containerModifier,
         contentAlignment = alignment
     ) {
         AnimatedContent(

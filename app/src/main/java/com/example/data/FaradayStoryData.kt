@@ -342,16 +342,16 @@ object FaradayStoryData {
                     id = "mudroom_zone_hooks",
                     label = "Brass Coat Hooks",
                     normX = 0.50f,
-                    normY = 0.46f,
+                    normY = 0.45f,
                     normWidth = 0.44f,
-                    normHeight = 0.24f,
+                    normHeight = 0.22f,
                     kind = HotspotKind.MudroomDropTarget(MudroomDropZone.COAT_HOOKS)
                 ),
                 Hotspot(
                     id = "mudroom_zone_floor",
                     label = "Tiled Floor Sensor Zone",
-                    normX = 0.52f,
-                    normY = 0.87f,
+                    normX = 0.51f,
+                    normY = 0.89f,
                     normWidth = 0.42f,
                     normHeight = 0.18f,
                     kind = HotspotKind.MudroomDropTarget(MudroomDropZone.FLOOR_TILES)
@@ -363,7 +363,7 @@ object FaradayStoryData {
                     normX = MudroomItemId.FALLEN_PARKA.normX,
                     normY = MudroomItemId.FALLEN_PARKA.normY,
                     normWidth = 0.11f,
-                    normHeight = 0.15f,
+                    normHeight = 0.14f,
                     kind = HotspotKind.MudroomPickup(MudroomItemId.FALLEN_PARKA)
                 ),
                 Hotspot(
@@ -372,7 +372,7 @@ object FaradayStoryData {
                     normX = MudroomItemId.PUFFER_COAT.normX,
                     normY = MudroomItemId.PUFFER_COAT.normY,
                     normWidth = 0.10f,
-                    normHeight = 0.14f,
+                    normHeight = 0.13f,
                     kind = HotspotKind.MudroomPickup(MudroomItemId.PUFFER_COAT)
                 ),
                 Hotspot(
@@ -398,8 +398,8 @@ object FaradayStoryData {
                     label = "Snow Boots",
                     normX = MudroomItemId.SNOW_BOOTS.normX,
                     normY = MudroomItemId.SNOW_BOOTS.normY,
-                    normWidth = 0.12f,
-                    normHeight = 0.13f,
+                    normWidth = 0.11f,
+                    normHeight = 0.12f,
                     kind = HotspotKind.MudroomPickup(MudroomItemId.SNOW_BOOTS)
                 ),
                 Hotspot(
@@ -407,8 +407,8 @@ object FaradayStoryData {
                     label = "Muddy Sneakers",
                     normX = MudroomItemId.WET_SNEAKERS.normX,
                     normY = MudroomItemId.WET_SNEAKERS.normY,
-                    normWidth = 0.12f,
-                    normHeight = 0.13f,
+                    normWidth = 0.11f,
+                    normHeight = 0.12f,
                     kind = HotspotKind.MudroomPickup(MudroomItemId.WET_SNEAKERS)
                 ),
                 // System Start Button & Hallway Doorway
@@ -1190,10 +1190,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "mercantile_produce_island",
                     label = "Central Timber Produce Island",
-                    normX = 0.30f,
-                    normY = 0.72f,
-                    normWidth = 0.34f,
-                    normHeight = 0.36f,
+                    normX = 0.31f,
+                    normY = 0.74f,
+                    normWidth = 0.32f,
+                    normHeight = 0.34f,
                     kind = HotspotKind.InspectLore(
                         title = "Mabel's Winter Harvest Island",
                         story = "Heaped crates of russet potatoes, crisp carrots, golden onions, and sunflowers anchor the heart of the mercantile. Mabel insists that even in a town full of brass gears and smart houses, dinner still starts with honest roots and good butter!"
@@ -1203,9 +1203,9 @@ object FaradayStoryData {
                     id = "mercantile_dry_goods",
                     label = "Groceries, Hardware & Wool Sweaters",
                     normX = 0.14f,
-                    normY = 0.44f,
+                    normY = 0.40f,
                     normWidth = 0.24f,
-                    normHeight = 0.44f,
+                    normHeight = 0.36f,
                     kind = HotspotKind.InspectLore(
                         title = "Provisions, Hardware & Knitwear",
                         story = "Cozy Fair Isle sweaters, iron lanterns, hand tools, cold cases, and mason jars fill the oak wall. Fluff sniffs eagerly at a cereal box spinning past on the rotating carousel!"

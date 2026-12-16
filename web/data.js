@@ -150,12 +150,12 @@
   };
 
   const MUDROOM_ITEMS = [
-    { id: 'FALLEN_PARKA', name: 'Fallen Parka', shortName: 'Parka', targetZone: 'COAT_HOOKS', image: imgPath('img_item_fallen_parka.png'), normX: 0.28, normY: 0.72, w: 0.11, h: 0.16 },
-    { id: 'PUFFER_COAT', name: 'Striped Puffer', shortName: 'Puffer', targetZone: 'COAT_HOOKS', image: imgPath('img_item_puffer_coat.png'), normX: 0.66, normY: 0.75, w: 0.10, h: 0.15 },
-    { id: 'KNIT_MITTENS', name: 'Knit Mittens', shortName: 'Mittens', targetZone: 'CUBBY_BASKETS', image: imgPath('img_item_knit_mittens.png'), normX: 0.46, normY: 0.69, w: 0.10, h: 0.12 },
-    { id: 'PLAID_SCARF', name: 'Beanie & Scarf', shortName: 'Scarf', targetZone: 'CUBBY_BASKETS', image: imgPath('img_item_plaid_scarf.png'), normX: 0.57, normY: 0.70, w: 0.11, h: 0.12 },
-    { id: 'SNOW_BOOTS', name: 'Snow Boots', shortName: 'Boots', targetZone: 'FLOOR_TILES', image: imgPath('img_item_snow_boots.png'), normX: 0.40, normY: 0.87, w: 0.12, h: 0.13 },
-    { id: 'WET_SNEAKERS', name: 'Muddy Sneakers', shortName: 'Shoes', targetZone: 'FLOOR_TILES', image: imgPath('img_item_wet_sneakers.png'), normX: 0.60, normY: 0.89, w: 0.12, h: 0.13 },
+    { id: 'FALLEN_PARKA', name: 'Fallen Parka', shortName: 'Parka', targetZone: 'COAT_HOOKS', image: imgPath('img_item_fallen_parka.png'), normX: 0.19, normY: 0.68, w: 0.11, h: 0.14 },
+    { id: 'PUFFER_COAT', name: 'Striped Puffer', shortName: 'Puffer', targetZone: 'COAT_HOOKS', image: imgPath('img_item_puffer_coat.png'), normX: 0.67, normY: 0.66, w: 0.10, h: 0.13 },
+    { id: 'KNIT_MITTENS', name: 'Knit Mittens', shortName: 'Mittens', targetZone: 'CUBBY_BASKETS', image: imgPath('img_item_knit_mittens.png'), normX: 0.36, normY: 0.66, w: 0.10, h: 0.11 },
+    { id: 'PLAID_SCARF', name: 'Beanie & Scarf', shortName: 'Scarf', targetZone: 'CUBBY_BASKETS', image: imgPath('img_item_plaid_scarf.png'), normX: 0.51, normY: 0.66, w: 0.11, h: 0.11 },
+    { id: 'SNOW_BOOTS', name: 'Snow Boots', shortName: 'Boots', targetZone: 'FLOOR_TILES', image: imgPath('img_item_snow_boots.png'), normX: 0.36, normY: 0.88, w: 0.11, h: 0.12 },
+    { id: 'WET_SNEAKERS', name: 'Muddy Sneakers', shortName: 'Shoes', targetZone: 'FLOOR_TILES', image: imgPath('img_item_wet_sneakers.png'), normX: 0.65, normY: 0.89, w: 0.11, h: 0.12 },
   ];
 
   const GROCERY_AISLES = [
@@ -283,8 +283,8 @@
       nextRoomId: 'SMART_HOUSE', exitLabel: 'Enter Smart House',
       hotspots: [
         { id: 'mudroom_zone_cubbies', label: 'Cubbies (Mittens/Scarf)', x: 0.50, y: 0.23, w: 0.44, h: 0.14, kind: 'MUDROOM_DROP', zone: 'CUBBY_BASKETS' },
-        { id: 'mudroom_zone_hooks', label: 'Brass Coat Hooks', x: 0.50, y: 0.46, w: 0.44, h: 0.24, kind: 'MUDROOM_DROP', zone: 'COAT_HOOKS' },
-        { id: 'mudroom_zone_floor', label: 'Tiled Floor Sensors', x: 0.52, y: 0.87, w: 0.42, h: 0.18, kind: 'MUDROOM_DROP', zone: 'FLOOR_TILES' },
+        { id: 'mudroom_zone_hooks', label: 'Brass Coat Hooks', x: 0.50, y: 0.45, w: 0.44, h: 0.22, kind: 'MUDROOM_DROP', zone: 'COAT_HOOKS' },
+        { id: 'mudroom_zone_floor', label: 'Tiled Floor Sensors', x: 0.51, y: 0.89, w: 0.42, h: 0.18, kind: 'MUDROOM_DROP', zone: 'FLOOR_TILES' },
         { id: 'mudroom_system_button', label: 'SYSTEM START Panel', x: 0.10, y: 0.44, w: 0.12, h: 0.20, kind: 'MUDROOM_SYSTEM' },
         { id: 'mudroom_interior_door', label: 'Door to Living Room', x: 0.93, y: 0.55, w: 0.14, h: 0.72, kind: 'MUDROOM_EXIT' },
       ],
@@ -404,7 +404,7 @@
         { id: 'train_diorama', label: 'Ireland Castle & Cottage Diorama', x: 0.635, y: 0.78, w: 0.18, h: 0.22, kind: 'FIND_ITEM', itemId: 'TRAIN_SCHEDULE', title: "Found: Sylvie's Route Schedule!", story: "Nestled beside the miniature stone castle and thatched Irish cottage is Sylvie's route card listing the 4-chime dispatch sequence: Tuscan Red, Dessert Gold, Irish Pine, then Frost Blue!" },
         { id: 'train_walt_zoey', label: 'Central Open Kitchen', x: 0.505, y: 0.37, w: 0.18, h: 0.22, kind: 'CHOICE', choiceId: 'GRAVY_TRAIN_TEST' },
         { id: 'train_dessert_world', label: 'Dessert World Fountain', x: 0.81, y: 0.39, w: 0.16, h: 0.16, kind: 'LORE', title: 'Dessert World & Carousel', story: 'A cascading chocolate fountain and carousel of mini tarts glow beneath the brick Dessert World arch!' },
-        { id: 'train_drinks_bar', label: 'Drinks Self-Serve', x: 0.95, y: 0.43, w: 0.09, h: 0.18, kind: 'LORE', title: 'Drinks Self-Serve Station', story: 'Three glowing beverage dispensers pour chilled citrus punch, spiced apple cider, and cranberry fizz!' },
+        { id: 'train_drinks_bar', label: 'Drinks Self-Serve', x: 0.95, y: 0.41, w: 0.09, h: 0.15, kind: 'LORE', title: 'Drinks Self-Serve Station', story: 'Three glowing beverage dispensers pour chilled citrus punch, spiced apple cider, and cranberry fizz!' },
         { id: 'train_chime_box', label: 'Track Chime Switchboard', x: 0.86, y: 0.78, w: 0.18, h: 0.22, kind: 'PUZZLE', puzzleType: 'TRAIN_CHIMES', requiredItems: ['CONDUCTOR_KEY'], missingPrompt: "Four gleaming railway signal bells sit along the China loop rail, locked tight! Check the México brass locomotive on the bottom-left for Walt's Conductor Key.", solvedMessage: "DING-DING! Every locomotive glides smoothly past Dessert World's chocolate fountain! Walt hands you a Copper Coupling Lead for Finn's Secret Rock Lab!", rewardItemId: 'COPPER_LEAD' },
       ],
     },
@@ -446,8 +446,8 @@
       introStory: "Welcome to Mabel & Jasper's General Grocery! Click any category button above or on the brass Aisle Control register to spin the rotating cylindrical shelves, then inspect items on each shelf!",
       nextRoomId: 'MAIN_STREET', exitLabel: 'Step Out to Downtown',
       hotspots: [
-        { id: 'merc_produce', label: 'Timber Produce Island', x: 0.30, y: 0.72, w: 0.34, h: 0.36, kind: 'LORE', title: "Mabel's Harvest Island", story: 'Heaped crates of russet potatoes, crisp carrots, golden onions, and sunflowers anchor the heart of the mercantile.' },
-        { id: 'merc_dry', label: 'Hardware & Wool Sweaters', x: 0.14, y: 0.44, w: 0.24, h: 0.44, kind: 'LORE', title: 'Provisions & Knitwear', story: 'Cozy Fair Isle sweaters, iron lanterns, hand tools, and mason jars line the warm oak wall.' },
+        { id: 'merc_produce', label: 'Timber Produce Island', x: 0.31, y: 0.74, w: 0.32, h: 0.34, kind: 'LORE', title: "Mabel's Harvest Island", story: 'Heaped crates of russet potatoes, crisp carrots, golden onions, and sunflowers anchor the heart of the mercantile.' },
+        { id: 'merc_dry', label: 'Hardware & Wool Sweaters', x: 0.14, y: 0.40, w: 0.24, h: 0.36, kind: 'LORE', title: 'Provisions & Knitwear', story: 'Cozy Fair Isle sweaters, iron lanterns, hand tools, and mason jars line the warm oak wall.' },
         { id: 'merc_exit_door', label: 'Exit to Storefront', x: 0.94, y: 0.52, w: 0.12, h: 0.54, kind: 'EXIT_TO_EXTERIOR' },
       ],
     },

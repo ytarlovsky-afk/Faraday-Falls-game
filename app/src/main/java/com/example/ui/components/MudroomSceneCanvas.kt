@@ -157,13 +157,13 @@ fun MudroomSceneCanvas(
                 )
                 drawDropZoneFrame(
                     topLeft = Offset(w * 0.28f, h * 0.34f),
-                    zoneSize = Size(w * 0.44f, h * 0.24f),
+                    zoneSize = Size(w * 0.44f, h * 0.22f),
                     isHovered = hoveredDropZone == MudroomDropZone.COAT_HOOKS,
                     isComplete = mudroomState.coatsHung,
                     pulse = pulse
                 )
                 drawDropZoneFrame(
-                    topLeft = Offset(w * 0.31f, h * 0.78f),
+                    topLeft = Offset(w * 0.30f, h * 0.80f),
                     zoneSize = Size(w * 0.42f, h * 0.18f),
                     isHovered = hoveredDropZone == MudroomDropZone.FLOOR_TILES,
                     isComplete = mudroomState.bootsLinedUp,
@@ -174,13 +174,13 @@ fun MudroomSceneCanvas(
             // 3. Subtle emerald-gold completion badges for fully finished zones
             if (!mudroomState.allTasksComplete) {
                 if (mudroomState.coatsHung) {
-                    drawCompletionCheckGlow(center = Offset(w * 0.50f, h * 0.46f), radius = w * 0.026f)
+                    drawCompletionCheckGlow(center = Offset(w * 0.50f, h * 0.45f), radius = w * 0.026f)
                 }
                 if (mudroomState.accessoriesStored) {
                     drawCompletionCheckGlow(center = Offset(w * 0.50f, h * 0.23f), radius = w * 0.026f)
                 }
                 if (mudroomState.bootsLinedUp) {
-                    drawCompletionCheckGlow(center = Offset(w * 0.52f, h * 0.87f), radius = w * 0.026f)
+                    drawCompletionCheckGlow(center = Offset(w * 0.51f, h * 0.89f), radius = w * 0.026f)
                 }
             }
 
