@@ -3688,6 +3688,395 @@ button:not(.hotspot-btn):not(.world-pin):not(.world-spot-btn):not(.merc-shelf-pr
   border: 1px dashed rgba(125, 211, 252, 0.35);
 }
 
+/* ==================== STERLING HOUSE COZY MINI-GAMES ==================== */
+.sub-chip.is-minigame {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(251, 191, 36, 0.16));
+  border-color: rgba(251, 191, 36, 0.72);
+  color: #fff3c4;
+  font-weight: 800;
+  box-shadow: 0 2px 12px rgba(245, 158, 11, 0.24);
+}
+.sub-chip.is-minigame:hover {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.42), rgba(251, 191, 36, 0.26));
+  border-color: #ffd54f;
+}
 
+.modal-sheet.house-game-sheet {
+  width: min(680px, 96vw);
+  max-height: 92vh;
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, rgba(16, 26, 46, 0.98), rgba(10, 18, 34, 0.99));
+  border: 1.5px solid rgba(251, 191, 36, 0.38);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 28px rgba(245, 158, 11, 0.14);
+}
 
+.house-game-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.house-game-title-wrap {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.house-game-title-wrap .modal-title {
+  margin: 0 0 2px;
+  font-size: clamp(16px, 2.3vw, 20px);
+}
+.house-game-title-wrap .modal-subtitle {
+  margin: 0;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.house-game-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
 
+.house-score-pill {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  line-height: 1.1;
+}
+.house-score-pill span {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+.house-score-pill strong {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fff;
+}
+.house-score-pill.is-gold {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(120, 53, 15, 0.32);
+}
+.house-score-pill.is-gold strong {
+  color: #ffd54f;
+}
+.house-score-pill.is-green {
+  border-color: rgba(74, 222, 128, 0.55);
+  background: rgba(20, 83, 45, 0.34);
+}
+.house-score-pill.is-green strong {
+  color: #86efac;
+}
+
+.house-game-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Pantry Dash */
+.pantry-recipe-card {
+  background: linear-gradient(135deg, rgba(67, 40, 24, 0.72), rgba(36, 22, 14, 0.82));
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pantry-recipe-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pantry-recipe-step {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fcd34d;
+}
+.pantry-recipe-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff7ed;
+}
+.pantry-recipe-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: #e2e8f0;
+}
+.pantry-ing-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pantry-ing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fef3c7;
+}
+.pantry-ing-chip.is-done {
+  background: rgba(20, 83, 45, 0.65);
+  border-color: rgba(74, 222, 128, 0.72);
+  color: #bbf7d0;
+  text-decoration: line-through;
+}
+
+.pantry-carousel-box {
+  background: rgba(15, 23, 42, 0.76);
+  border: 1.5px solid rgba(251, 191, 36, 0.32);
+  border-radius: 16px;
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pantry-carousel-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pantry-shelf-title {
+  text-align: center;
+  flex: 1;
+}
+.pantry-shelf-title strong {
+  display: block;
+  font-size: 15px;
+  color: #fde68a;
+}
+.pantry-shelf-title span {
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+.pantry-spin-btn {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: linear-gradient(180deg, rgba(146, 64, 14, 0.62), rgba(92, 38, 10, 0.8));
+  color: #fef3c7;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pantry-spin-btn:hover {
+  filter: brightness(1.12);
+}
+.pantry-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.pantry-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+  transition: all 0.2s ease;
+}
+.pantry-dot.is-active {
+  width: 22px;
+  background: #fbbf24;
+}
+
+.pantry-jar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pantry-jar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 92px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(148, 163, 184, 0.32);
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.94));
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.pantry-jar-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(251, 191, 36, 0.7);
+}
+.pantry-jar-card.is-needed {
+  border-color: rgba(251, 191, 36, 0.88);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.26);
+}
+.pantry-jar-card.is-picked {
+  border-color: rgba(74, 222, 128, 0.65);
+  background: rgba(20, 83, 45, 0.45);
+  opacity: 0.72;
+}
+.pantry-jar-emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+.pantry-jar-name {
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* Canvas Mini-Games (Sledding, Bubble Pop, Constellations) */
+.house-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: clamp(260px, 46vh, 360px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid rgba(125, 211, 252, 0.34);
+  background: #081226;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.55);
+  touch-action: none;
+}
+.house-game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.sled-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #bae6fd;
+}
+.sled-progress-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.24);
+  overflow: hidden;
+}
+.sled-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #fbbf24);
+  transition: width 0.12s linear;
+}
+
+.house-steer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.house-steer-row .btn-secondary,
+.house-steer-row .btn-primary {
+  flex: 1 1 120px;
+  min-height: 44px;
+}
+
+.house-status-note {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #e2e8f0;
+  text-align: center;
+}
+
+/* Summary Card */
+.house-summary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 20px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.94));
+  border: 1.5px solid rgba(251, 191, 36, 0.48);
+}
+.house-summary-trophy {
+  font-size: 40px;
+  line-height: 1;
+}
+.house-summary-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fef3c7;
+}
+.house-summary-detail {
+  margin: 0;
+  font-size: 13.5px;
+  color: #cbd5e1;
+  max-width: 460px;
+  line-height: 1.45;
+}
+.house-summary-scores {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.house-summary-best-banner {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.house-summary-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  margin-top: 4px;
+}
+
+@media (max-width: 520px) {
+  .pantry-jar-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .pantry-jar-card {
+    min-height: 82px;
+    padding: 8px 4px;
+  }
+  .house-game-sheet {
+    padding: 14px 12px 16px;
+  }
+}

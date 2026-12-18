@@ -108,6 +108,7 @@ import com.example.model.GravyTrainActionType
 import com.example.model.GravyTrainDishId
 import com.example.model.Hotspot
 import com.example.model.HotspotKind
+import com.example.model.HouseMiniGameType
 import com.example.model.ItemId
 import com.example.model.KidsWingActionType
 import com.example.model.KidsWingSubRoom
@@ -137,6 +138,7 @@ import com.example.ui.components.DominiSlateBottomHud
 import com.example.ui.components.DragPayload
 import com.example.ui.components.EndlessPantryDialog
 import com.example.ui.components.FloatingDialogueOverlay
+import com.example.ui.components.HouseMiniGameDialogHost
 import com.example.ui.components.GravyTrainFinnFoodDialog
 import com.example.ui.components.GravyTrainKidsFoodDialog
 import com.example.ui.components.ItemInspectDialog
@@ -234,7 +236,9 @@ fun EscapeRoomScreen(
     onOpenLabNotebook: () -> Unit = {},
     onSelectLabNotebookPage: (Int) -> Unit = {},
     onPantryAction: (String) -> Unit = {},
-    onResumeStory: () -> Unit = {}
+    onResumeStory: () -> Unit = {},
+    onOpenHouseMiniGame: (HouseMiniGameType) -> Unit = {},
+    onRecordHouseMiniGameScore: (HouseMiniGameType, Int) -> Unit = { _, _ -> }
 ) {
     BackHandler {
         when {
@@ -393,7 +397,8 @@ fun EscapeRoomScreen(
                             onDismissOverlay = onDismissOverlay,
                             onAdvanceDialogueBeat = onAdvanceDialogueBeat,
                             onRunDialogueCta = onRunDialogueCta,
-                            onQuickUseItem = onQuickUseItem
+                            onQuickUseItem = onQuickUseItem,
+                            onOpenHouseMiniGame = onOpenHouseMiniGame
                         )
                     }
                 }
@@ -477,6 +482,7 @@ fun EscapeRoomScreen(
                             onAdvanceDialogueBeat = onAdvanceDialogueBeat,
                             onRunDialogueCta = onRunDialogueCta,
                             onQuickUseItem = onQuickUseItem,
+                            onOpenHouseMiniGame = onOpenHouseMiniGame,
                             expandSceneInPortrait = expandSceneInPortrait,
                             onToggleExpandSceneInPortrait = { expandSceneInPortrait = !expandSceneInPortrait }
                         )
@@ -611,6 +617,13 @@ fun EscapeRoomScreen(
                 onResetRings = onResetRings
             )
 
+            is ActiveOverlay.HouseMiniGameModal -> HouseMiniGameDialogHost(
+                gameType = overlay.gameType,
+                bestScore = state.houseMiniGameBestScores[overlay.gameType] ?: 0,
+                onRecordScore = onRecordHouseMiniGameScore,
+                onDismiss = onDismissOverlay
+            )
+
             is ActiveOverlay.ItemInspectModal -> ItemInspectDialog(
                 item = overlay.item,
                 onDismiss = onDismissOverlay
@@ -711,6 +724,7 @@ private fun ZoomableDominiSceneViewport(
     onAdvanceDialogueBeat: () -> Unit,
     onRunDialogueCta: (String) -> Unit,
     onQuickUseItem: (ItemId, String) -> Unit,
+    onOpenHouseMiniGame: (HouseMiniGameType) -> Unit = {},
     modifier: Modifier = Modifier,
     expandSceneInPortrait: Boolean = false,
     onToggleExpandSceneInPortrait: (() -> Unit)? = null
@@ -1377,6 +1391,7 @@ private fun ZoomableDominiSceneViewport(
                 onSelectKidsWingSubRoom = onSelectKidsWingSubRoom,
                 onNavigateSterlingRoom = onNavigateSterlingRoom,
                 onTravelToRoom = onTravelToRoom,
+                onOpenHouseMiniGame = onOpenHouseMiniGame,
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(top = 56.dp, start = 8.dp, end = 8.dp)
@@ -1508,6 +1523,7 @@ private fun ZoomableDominiSceneViewport(
                 onAdvanceBeat = onAdvanceDialogueBeat,
                 onRunCta = onRunDialogueCta,
                 onQuickUseItem = onQuickUseItem,
+                onLaunchHouseMiniGame = onOpenHouseMiniGame,
                 dockedInBottomConsole = true
             )
 
@@ -1768,13 +1784,45 @@ private fun SterlingHouseInteriorNavRow(
     onSelectKidsWingSubRoom: (KidsWingSubRoom) -> Unit,
     onNavigateSterlingRoom: (RoomId, SmartHouseView?, KidsWingSubRoom?) -> Unit,
     onTravelToRoom: (RoomId) -> Unit,
+    onOpenHouseMiniGame: (HouseMiniGameType) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val activeRoomMiniGame = when {
+        roomId == RoomId.SMART_HOUSE && state.smartHouseState.activeView == SmartHouseView.KITCHEN_PANTRY ->
+            HouseMiniGameType.PANTRY_DASH
+        roomId == RoomId.SLEDDING_HILL ->
+            HouseMiniGameType.SLEDDING_RUN
+        roomId == RoomId.KIDS_WING && state.kidsWingSubRoom == KidsWingSubRoom.OCEAN_BATHROOM ->
+            HouseMiniGameType.BUBBLE_POP
+        roomId == RoomId.KIDS_WING && state.kidsWingSubRoom == KidsWingSubRoom.STARRY_NEST ->
+            HouseMiniGameType.CONSTELLATION_CONNECT
+        else -> null
+    }
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (activeRoomMiniGame != null) {
+            Surface(
+                onClick = { onOpenHouseMiniGame(activeRoomMiniGame) },
+                shape = RoundedCornerShape(12.dp),
+                color = BrassMid,
+                border = BorderStroke(1.3.dp, BrassLight),
+                modifier = Modifier.testTag("room_play_minigame_${activeRoomMiniGame.name.lowercase()}")
+            ) {
+                Text(
+                    text = "★ ${activeRoomMiniGame.shortCta}",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 10.sp
+                    ),
+                    color = Color(0xFF1A120B),
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
+        }
         when (roomId) {
             RoomId.SMART_HOUSE -> {
                 if (state.gameMode == GameMode.STORY) {

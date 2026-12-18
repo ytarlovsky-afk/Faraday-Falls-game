@@ -7,6 +7,7 @@ import com.example.model.DialogueBeat
 import com.example.model.DialogueLogEntry
 import com.example.model.GameMode
 import com.example.model.GameUiState
+import com.example.model.HouseMiniGameType
 import com.example.model.ItemId
 import com.example.model.JournalEntry
 import com.example.model.ManualEntryCategory
@@ -49,6 +50,7 @@ data class SavedGameProgress(
     val apothecarySalveMixed: Boolean,
     val expressHighScore: Int,
     val expressRewardClaimed: Boolean,
+    val houseMiniGameBestScores: Map<HouseMiniGameType, Int> = emptyMap(),
     val journal: List<JournalEntry>,
     val dialogueHistory: List<DialogueLogEntry> = emptyList()
 ) {
@@ -82,6 +84,11 @@ data class SavedGameProgress(
         root.put("apothecarySalveMixed", apothecarySalveMixed)
         root.put("expressHighScore", expressHighScore)
         root.put("expressRewardClaimed", expressRewardClaimed)
+        val houseScoresObj = JSONObject()
+        houseMiniGameBestScores.forEach { (gameType, score) ->
+            houseScoresObj.put(gameType.name, score)
+        }
+        root.put("houseMiniGameBestScores", houseScoresObj)
 
         val ch1Obj = JSONObject().apply {
             val c = chapterOneState
@@ -212,6 +219,12 @@ data class SavedGameProgress(
                 highScore = maxOf(base.whistleStopExpress.highScore, expressHighScore),
                 rewardClaimed = expressRewardClaimed
             ),
+            houseMiniGameBestScores = buildMap {
+                putAll(base.houseMiniGameBestScores)
+                houseMiniGameBestScores.forEach { (k, v) ->
+                    put(k, maxOf(this[k] ?: 0, v))
+                }
+            },
             journal = journal,
             dialogueHistory = dialogueHistory,
             storyBannerText = banner,
@@ -244,6 +257,7 @@ data class SavedGameProgress(
             apothecarySalveMixed = state.apothecarySalveMixed,
             expressHighScore = state.whistleStopExpress.highScore,
             expressRewardClaimed = state.whistleStopExpress.rewardClaimed,
+            houseMiniGameBestScores = state.houseMiniGameBestScores,
             journal = state.journal.take(40),
             dialogueHistory = state.dialogueHistory.take(30)
         )
@@ -411,6 +425,16 @@ data class SavedGameProgress(
                 apothecarySalveMixed = obj.optBoolean("apothecarySalveMixed", false),
                 expressHighScore = obj.optInt("expressHighScore", 0).coerceAtLeast(0),
                 expressRewardClaimed = obj.optBoolean("expressRewardClaimed", false),
+                houseMiniGameBestScores = buildMap {
+                    val hsObj = obj.optJSONObject("houseMiniGameBestScores") ?: return@buildMap
+                    val keys = hsObj.keys()
+                    while (keys.hasNext()) {
+                        val key = keys.next()
+                        enumValueOrNull<HouseMiniGameType>(key)?.let { type ->
+                            put(type, hsObj.optInt(key, 0).coerceAtLeast(0))
+                        }
+                    }
+                },
                 journal = journalEntries,
                 dialogueHistory = dialogueEntries
             )

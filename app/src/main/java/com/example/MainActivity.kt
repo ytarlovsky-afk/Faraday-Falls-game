@@ -139,11 +139,13 @@ fun FaradayFallsApp(
                 solvedPuzzlesCount = uiState.solvedPuzzles.size,
                 solvedPuzzles = uiState.solvedPuzzles,
                 expressHighScore = uiState.whistleStopExpress.highScore,
+                houseMiniGameBestScores = uiState.houseMiniGameBestScores,
                 onExploreWorld = { viewModel.startFreeExploration() },
                 onStartNew = { viewModel.startNewAdventure() },
                 onContinue = { viewModel.resumeAdventure() },
                 onJumpToRoom = { roomId -> viewModel.travelToRoom(roomId, startAtExterior = false) },
                 onOpenPuzzle = { roomId, puzzleType -> viewModel.openPuzzleFromTitle(roomId, puzzleType) },
+                onOpenHouseMiniGame = { gameType -> viewModel.openHouseMiniGame(gameType) },
                 onQuickPlayExpress = {
                     viewModel.travelToRoom(com.example.model.RoomId.GRAVY_TRAIN, startAtExterior = false)
                     viewModel.openWhistleStopExpress(resetOrder = false)
@@ -223,7 +225,9 @@ fun FaradayFallsApp(
                 onOpenLabNotebook = viewModel::openLabNotebook,
                 onSelectLabNotebookPage = viewModel::selectLabNotebookPage,
                 onPantryAction = viewModel::handlePantryAction,
-                onResumeStory = viewModel::resumeStoryMode
+                onResumeStory = viewModel::resumeStoryMode,
+                onOpenHouseMiniGame = viewModel::openHouseMiniGame,
+                onRecordHouseMiniGameScore = viewModel::recordHouseMiniGameScore
             )
 
             ScreenMode.FINALE -> FinaleScreen(

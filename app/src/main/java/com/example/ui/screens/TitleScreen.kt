@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.model.HouseMiniGameType
 import com.example.model.PuzzleType
 import com.example.model.RoomId
 import com.example.ui.components.SnowfallOverlay
@@ -165,11 +166,13 @@ fun TitleScreen(
     solvedPuzzlesCount: Int = 0,
     solvedPuzzles: Set<PuzzleType> = emptySet(),
     expressHighScore: Int = 0,
+    houseMiniGameBestScores: Map<HouseMiniGameType, Int> = emptyMap(),
     onExploreWorld: () -> Unit = {},
     onStartNew: () -> Unit,
     onContinue: () -> Unit,
     onJumpToRoom: (RoomId) -> Unit = {},
     onOpenPuzzle: (RoomId, PuzzleType?) -> Unit = { roomId, _ -> onJumpToRoom(roomId) },
+    onOpenHouseMiniGame: (HouseMiniGameType) -> Unit = {},
     onQuickPlayExpress: () -> Unit = {},
     onToggleOrientation: () -> Unit = {}
 ) {
@@ -345,12 +348,14 @@ fun TitleScreen(
         TitleModalState.PUZZLE_HUB -> CozyPuzzleSelectorDialog(
             solvedPuzzles = solvedPuzzles,
             expressHighScore = expressHighScore,
+            houseMiniGameBestScores = houseMiniGameBestScores,
             onDismiss = { activeModal = TitleModalState.NONE },
             onLaunchPuzzle = { entry ->
                 when (entry.mode) {
                     CozyPuzzleMode.EXPRESS -> onQuickPlayExpress()
                     CozyPuzzleMode.PUZZLE -> onOpenPuzzle(entry.roomId, entry.puzzleType)
                     CozyPuzzleMode.ROOM -> onJumpToRoom(entry.roomId)
+                    CozyPuzzleMode.HOUSE_MINIGAME -> entry.houseMiniGameType?.let(onOpenHouseMiniGame)
                 }
             }
         )

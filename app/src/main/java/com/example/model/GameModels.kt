@@ -20,6 +20,43 @@ enum class RoomId {
     MAIN_STREET
 }
 
+enum class HouseMiniGameType(
+    val title: String,
+    val shortCta: String,
+    val locationLabel: String,
+    val roomId: RoomId,
+    val smartHouseView: SmartHouseView? = null,
+    val kidsWingSubRoom: KidsWingSubRoom? = null
+) {
+    PANTRY_DASH(
+        title = "Rotating Pantry Ingredient Dash",
+        shortCta = "Play Pantry Dash",
+        locationLabel = "Sterling Kitchen & Pantry",
+        roomId = RoomId.SMART_HOUSE,
+        smartHouseView = SmartHouseView.KITCHEN_PANTRY
+    ),
+    SLEDDING_RUN(
+        title = "Sledding Hill Downhill Run",
+        shortCta = "Ride Sledding Hill",
+        locationLabel = "Sterling Sledding Hill",
+        roomId = RoomId.SLEDDING_HILL
+    ),
+    BUBBLE_POP(
+        title = "Ocean Bath Rainbow Bubble Pop",
+        shortCta = "Play Bubble Pop",
+        locationLabel = "Kids' Ocean Bathroom",
+        roomId = RoomId.KIDS_WING,
+        kidsWingSubRoom = KidsWingSubRoom.OCEAN_BATHROOM
+    ),
+    CONSTELLATION_CONNECT(
+        title = "Starry Nest Constellation Connect",
+        shortCta = "Trace Constellations",
+        locationLabel = "Kids' Starry Nest",
+        roomId = RoomId.KIDS_WING,
+        kidsWingSubRoom = KidsWingSubRoom.STARRY_NEST
+    )
+}
+
 enum class GameMode {
     STORY,
     FREE_EXPLORE
@@ -810,11 +847,14 @@ sealed interface ActiveOverlay {
         val badge: String? = null,
         val itemUnlocked: InventoryItem? = null,
         val quickUseItemId: ItemId? = null,
-        val quickUseHotspotId: String? = null
+        val quickUseHotspotId: String? = null,
+        val launchMiniGame: HouseMiniGameType? = null,
+        val launchMiniGameLabel: String? = null
     ) : ActiveOverlay
 
     data class StoryChoiceModal(val event: StoryChoiceEvent) : ActiveOverlay
     data class PuzzleModal(val puzzleType: PuzzleType) : ActiveOverlay
+    data class HouseMiniGameModal(val gameType: HouseMiniGameType) : ActiveOverlay
     data class FluffHintModal(val hint: String, val fluffMood: String, val fluffRescued: Boolean) : ActiveOverlay
     data class ItemInspectModal(val item: InventoryItem) : ActiveOverlay
     data object GravyTrainKidsModal : ActiveOverlay
@@ -973,6 +1013,7 @@ data class GameUiState(
     val quarkEnergy: Int = 60,
     val dessertWorldClueUnlocked: Boolean = false,
     val whistleStopExpress: WhistleStopExpressState = WhistleStopExpressState(),
+    val houseMiniGameBestScores: Map<HouseMiniGameType, Int> = emptyMap(),
     val hasSavedProgress: Boolean = false,
     val quarkEnergyPreviewOverride: Boolean? = null,
     val gateOpenPreviewOverride: Boolean? = null

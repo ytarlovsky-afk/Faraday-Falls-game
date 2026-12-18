@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
+import com.example.model.HouseMiniGameType
 import com.example.model.PuzzleType
 import com.example.model.RoomId
 import com.example.ui.theme.WinterLandingPalette
@@ -72,7 +73,7 @@ data class BookChapterEntry(
     val excerpt: String
 )
 
-enum class CozyPuzzleMode { PUZZLE, EXPRESS, ROOM }
+enum class CozyPuzzleMode { PUZZLE, EXPRESS, ROOM, HOUSE_MINIGAME }
 
 data class CozyPuzzleEntry(
     val id: String,
@@ -81,7 +82,8 @@ data class CozyPuzzleEntry(
     val description: String,
     val roomId: RoomId,
     val mode: CozyPuzzleMode,
-    val puzzleType: PuzzleType? = null
+    val puzzleType: PuzzleType? = null,
+    val houseMiniGameType: HouseMiniGameType? = null
 )
 
 object TitleCatalog {
@@ -286,6 +288,42 @@ object TitleCatalog {
             roomId = RoomId.MAIN_STREET,
             mode = CozyPuzzleMode.PUZZLE,
             puzzleType = PuzzleType.RESONANT_RINGS
+        ),
+        CozyPuzzleEntry(
+            id = "HOUSE_PANTRY_DASH",
+            title = "Rotating Pantry Ingredient Dash",
+            location = "Sterling Kitchen & Pantry",
+            description = "Spin the motorized pantry carousel to plate cozy family recipes before the table eats dinner.",
+            roomId = RoomId.SMART_HOUSE,
+            mode = CozyPuzzleMode.HOUSE_MINIGAME,
+            houseMiniGameType = HouseMiniGameType.PANTRY_DASH
+        ),
+        CozyPuzzleEntry(
+            id = "HOUSE_SLEDDING_RUN",
+            title = "Sledding Hill Downhill Run",
+            location = "Sterling Sledding Hill",
+            description = "Steer the vintage wooden runner sled down to the frozen lake while collecting snowflakes and hot cocoa.",
+            roomId = RoomId.SLEDDING_HILL,
+            mode = CozyPuzzleMode.HOUSE_MINIGAME,
+            houseMiniGameType = HouseMiniGameType.SLEDDING_RUN
+        ),
+        CozyPuzzleEntry(
+            id = "HOUSE_BUBBLE_POP",
+            title = "Ocean Bath Rainbow Bubble Pop",
+            location = "Kids' Ocean Bathroom",
+            description = "Pop glowing coral, aqua, seafoam, and rainbow pearl bubble clusters rising from the coral tub.",
+            roomId = RoomId.KIDS_WING,
+            mode = CozyPuzzleMode.HOUSE_MINIGAME,
+            houseMiniGameType = HouseMiniGameType.BUBBLE_POP
+        ),
+        CozyPuzzleEntry(
+            id = "HOUSE_CONSTELLATION_CONNECT",
+            title = "Starry Nest Constellation Connect",
+            location = "Kids' Starry Nest",
+            description = "Trace five glowing constellations across Ayla's fiber-optic planetarium dome at your own pace.",
+            roomId = RoomId.KIDS_WING,
+            mode = CozyPuzzleMode.HOUSE_MINIGAME,
+            houseMiniGameType = HouseMiniGameType.CONSTELLATION_CONNECT
         )
     )
 }
@@ -528,6 +566,7 @@ fun BookScenesReaderDialog(
 fun CozyPuzzleSelectorDialog(
     solvedPuzzles: Set<PuzzleType>,
     expressHighScore: Int,
+    houseMiniGameBestScores: Map<HouseMiniGameType, Int> = emptyMap(),
     onDismiss: () -> Unit,
     onLaunchPuzzle: (CozyPuzzleEntry) -> Unit
 ) {
@@ -608,8 +647,11 @@ fun CozyPuzzleSelectorDialog(
 
                 TitleCatalog.puzzles.forEach { entry ->
                     val isSolved = entry.puzzleType != null && entry.puzzleType in solvedPuzzles
+                    val houseBest = entry.houseMiniGameType?.let { houseMiniGameBestScores[it] ?: 0 } ?: 0
                     val badgeLabel = when {
                         isSolved -> "Solved"
+                        entry.mode == CozyPuzzleMode.HOUSE_MINIGAME && houseBest > 0 -> "Best $houseBest"
+                        entry.mode == CozyPuzzleMode.HOUSE_MINIGAME -> "Cozy Game"
                         entry.mode == CozyPuzzleMode.EXPRESS && expressHighScore > 0 -> "Best $expressHighScore"
                         entry.mode == CozyPuzzleMode.EXPRESS -> "Arcade"
                         entry.mode == CozyPuzzleMode.ROOM -> "Explore"

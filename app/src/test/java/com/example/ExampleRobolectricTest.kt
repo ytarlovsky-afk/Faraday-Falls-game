@@ -16,6 +16,7 @@ import com.example.model.ExpressSpeed
 import com.example.model.GameMode
 import com.example.model.GeneralGroceryAisle
 import com.example.model.GravyTrainDishId
+import com.example.model.HouseMiniGameType
 import com.example.model.ItemId
 import com.example.model.KidsWingSubRoom
 import com.example.model.MudroomDropZone
@@ -927,5 +928,68 @@ class ExampleRobolectricTest {
         assertEquals(ChapterOneStage.COMPLETE, restoredVm.uiState.value.chapterOneState.stage)
         assertTrue(restoredVm.uiState.value.chapterOneState.clinicUnlocked)
         assertEquals(vm.uiState.value.chapterOneState.organizedManual.size, restoredVm.uiState.value.chapterOneState.organizedManual.size)
+    }
+
+    @Test
+    fun `Sterling Smart House cozy mini-games launch from rooms and Cozy Puzzles and persist personal best scores`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val store = SharedPrefsGameProgressStore(context)
+
+        val vm = FaradayGameViewModel()
+        vm.attachProgressStore(store)
+
+        // 1. Kitchen Rotating Pantry Ingredient Dash routes to SMART_HOUSE -> KITCHEN_PANTRY
+        vm.openHouseMiniGame(HouseMiniGameType.PANTRY_DASH)
+        assertEquals(ScreenMode.PLAYING, vm.uiState.value.screenMode)
+        assertEquals(RoomId.SMART_HOUSE, vm.uiState.value.currentRoomId)
+        assertEquals(SmartHouseView.KITCHEN_PANTRY, vm.uiState.value.smartHouseState.activeView)
+        assertEquals(ActiveOverlay.HouseMiniGameModal(HouseMiniGameType.PANTRY_DASH), vm.uiState.value.activeOverlay)
+        vm.recordHouseMiniGameScore(HouseMiniGameType.PANTRY_DASH, 420)
+        // Lower score never overwrites personal best
+        vm.recordHouseMiniGameScore(HouseMiniGameType.PANTRY_DASH, 250)
+        assertEquals(420, vm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.PANTRY_DASH])
+        vm.dismissOverlay()
+        assertEquals(ActiveOverlay.None, vm.uiState.value.activeOverlay)
+
+        // 2. Sledding Hill Downhill Run routes to SLEDDING_HILL and triggers from sled hotspot CTA
+        vm.openHouseMiniGame(HouseMiniGameType.SLEDDING_RUN)
+        assertEquals(RoomId.SLEDDING_HILL, vm.uiState.value.currentRoomId)
+        assertEquals(ActiveOverlay.HouseMiniGameModal(HouseMiniGameType.SLEDDING_RUN), vm.uiState.value.activeOverlay)
+        vm.recordHouseMiniGameScore(HouseMiniGameType.SLEDDING_RUN, 680)
+        vm.dismissOverlay()
+        val sledSpot = FaradayStoryData.roomFor(RoomId.SLEDDING_HILL).hotspots.first { it.id == "sledding_runner_sled" }
+        vm.onHotspotTapped(sledSpot)
+        val sledCard = vm.uiState.value.activeOverlay as? ActiveOverlay.MessageCard
+        assertNotNull("Expected message card with launch CTA on vintage sled hotspot", sledCard)
+        assertEquals(HouseMiniGameType.SLEDDING_RUN, sledCard?.launchMiniGame)
+
+        // 3. Ocean Bathroom Rainbow Bubble Pop routes to KIDS_WING -> OCEAN_BATHROOM
+        vm.openHouseMiniGame(HouseMiniGameType.BUBBLE_POP)
+        assertEquals(RoomId.KIDS_WING, vm.uiState.value.currentRoomId)
+        assertEquals(KidsWingSubRoom.OCEAN_BATHROOM, vm.uiState.value.kidsWingSubRoom)
+        assertEquals(ActiveOverlay.HouseMiniGameModal(HouseMiniGameType.BUBBLE_POP), vm.uiState.value.activeOverlay)
+        vm.recordHouseMiniGameScore(HouseMiniGameType.BUBBLE_POP, 515)
+        vm.dismissOverlay()
+
+        // 4. Starry Nest Constellation Connect routes to KIDS_WING -> STARRY_NEST and triggers from dome hotspot CTA
+        vm.openHouseMiniGame(HouseMiniGameType.CONSTELLATION_CONNECT)
+        assertEquals(RoomId.KIDS_WING, vm.uiState.value.currentRoomId)
+        assertEquals(KidsWingSubRoom.STARRY_NEST, vm.uiState.value.kidsWingSubRoom)
+        assertEquals(ActiveOverlay.HouseMiniGameModal(HouseMiniGameType.CONSTELLATION_CONNECT), vm.uiState.value.activeOverlay)
+        vm.recordHouseMiniGameScore(HouseMiniGameType.CONSTELLATION_CONNECT, 750)
+        vm.dismissOverlay()
+        val domeSpot = FaradayStoryData.roomFor(RoomId.KIDS_WING).hotspots.first { it.id == "kids_starry_dome" }
+        vm.onHotspotTapped(domeSpot)
+        val domeCard = vm.uiState.value.activeOverlay as? ActiveOverlay.MessageCard
+        assertNotNull("Expected message card with launch CTA on starry dome hotspot", domeCard)
+        assertEquals(HouseMiniGameType.CONSTELLATION_CONNECT, domeCard?.launchMiniGame)
+
+        // Verify persistence across sessions restores all 4 personal best scores
+        val restoredVm = FaradayGameViewModel()
+        restoredVm.attachProgressStore(SharedPrefsGameProgressStore(context))
+        assertEquals(420, restoredVm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.PANTRY_DASH])
+        assertEquals(680, restoredVm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.SLEDDING_RUN])
+        assertEquals(515, restoredVm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.BUBBLE_POP])
+        assertEquals(750, restoredVm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.CONSTELLATION_CONNECT])
     }
 }

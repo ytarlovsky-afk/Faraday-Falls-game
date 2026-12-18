@@ -58,6 +58,7 @@ import com.example.R
 import com.example.data.FaradayStoryData
 import com.example.model.ActiveOverlay
 import com.example.model.DialogueDockZone
+import com.example.model.HouseMiniGameType
 import com.example.model.ItemId
 import com.example.ui.theme.DominiGlassPalette
 import com.example.ui.theme.FestivePalette
@@ -80,6 +81,7 @@ fun FloatingDialogueOverlay(
     onAdvanceBeat: () -> Unit,
     onRunCta: (String) -> Unit,
     onQuickUseItem: (ItemId, String) -> Unit,
+    onLaunchHouseMiniGame: (HouseMiniGameType) -> Unit = {},
     modifier: Modifier = Modifier,
     dockedInBottomConsole: Boolean = false
 ) {
@@ -136,7 +138,8 @@ fun FloatingDialogueOverlay(
                         overlay = overlay,
                         onMinimize = onToggleMinimized,
                         onDismiss = onDismiss,
-                        onQuickUseItem = onQuickUseItem
+                        onQuickUseItem = onQuickUseItem,
+                        onLaunchHouseMiniGame = onLaunchHouseMiniGame
                     )
                     is ActiveOverlay.FluffHintModal -> FloatingHintCard(
                         overlay = overlay,
@@ -448,7 +451,8 @@ private fun FloatingMessageCard(
     overlay: ActiveOverlay.MessageCard,
     onMinimize: () -> Unit,
     onDismiss: () -> Unit,
-    onQuickUseItem: (ItemId, String) -> Unit
+    onQuickUseItem: (ItemId, String) -> Unit,
+    onLaunchHouseMiniGame: (HouseMiniGameType) -> Unit
 ) {
     val isFloodWarning = overlay.body.contains("Oops! Now everything is wet", ignoreCase = true)
     FloatingDialogueCardShell(
@@ -545,7 +549,47 @@ private fun FloatingMessageCard(
                     onClick = onDismiss,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier
-                        .heightIn(min = 44.dp)
+                        .heightIn(min = 48.dp)
+                        .testTag("message_close_button"),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DominiGlassPalette.IvoryBody)
+                ) {
+                    Text(text = stringResource(R.string.action_close), style = MaterialTheme.typography.labelMedium)
+                }
+            } else if (overlay.launchMiniGame != null) {
+                Button(
+                    onClick = { onLaunchHouseMiniGame(overlay.launchMiniGame) },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("launch_house_minigame_cta"),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = DominiGlassPalette.GoldFiligree,
+                        contentColor = Color(0xFF1A120B)
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = overlay.launchMiniGameLabel ?: overlay.launchMiniGame.shortCta,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                OutlinedButton(
+                    onClick = onDismiss,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
                         .testTag("message_close_button"),
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, DominiGlassPalette.GoldFiligreeSoft),

@@ -31,6 +31,7 @@ import com.example.model.GravyTrainDishId
 import com.example.model.GravyTrainFoodSource
 import com.example.model.Hotspot
 import com.example.model.HotspotKind
+import com.example.model.HouseMiniGameType
 import com.example.model.ManualEntryCategory
 import com.example.model.OrganizedManualEntry
 import com.example.model.ItemId
@@ -1186,6 +1187,11 @@ class FaradayGameViewModel : ViewModel() {
             }
 
             is HotspotKind.InspectLore -> {
+                val houseGame = when (hotspot.id) {
+                    "sledding_runner_sled" -> HouseMiniGameType.SLEDDING_RUN
+                    "kids_starry_dome" -> HouseMiniGameType.CONSTELLATION_CONNECT
+                    else -> null
+                }
                 _uiState.update {
                     it.copy(
                         inspectedHotspots = it.inspectedHotspots + hotspot.id,
@@ -1193,7 +1199,9 @@ class FaradayGameViewModel : ViewModel() {
                         activeOverlay = ActiveOverlay.MessageCard(
                             title = kind.title,
                             body = kind.story,
-                            badge = "Faraday Falls Field Note"
+                            badge = if (houseGame != null) "Cozy House Mini-Game" else "Faraday Falls Field Note",
+                            launchMiniGame = houseGame,
+                            launchMiniGameLabel = houseGame?.shortCta
                         )
                     )
                 }
@@ -1806,7 +1814,10 @@ class FaradayGameViewModel : ViewModel() {
                             storyBannerText = "Either the previous owner mastered spatial folding, or he borrowed half the neighbor's garage for these rotating shelves!",
                             activeOverlay = ActiveOverlay.MessageCard(
                                 title = "Endless Rotating Pantry",
-                                body = "The glowing rotating spice carousel hums merrily behind rows of holiday treats. You already grabbed the Brass Override Key for the dining table!"
+                                body = "The glowing rotating spice carousel hums merrily behind rows of holiday treats. You already grabbed the Brass Override Key—want to play Rotating Pantry Ingredient Dash?",
+                                badge = "Cozy House Mini-Game",
+                                launchMiniGame = HouseMiniGameType.PANTRY_DASH,
+                                launchMiniGameLabel = HouseMiniGameType.PANTRY_DASH.shortCta
                             )
                         )
                     }
@@ -1907,7 +1918,9 @@ class FaradayGameViewModel : ViewModel() {
                         activeOverlay = ActiveOverlay.MessageCard(
                             title = if (nextBubbles) "Dry-Touch Rainbow Bubbles!" else "Bubbles Paused",
                             body = bubbleStory,
-                            badge = "Chapter 4 • Bubble Switch"
+                            badge = "Chapter 4 • Bubble Switch",
+                            launchMiniGame = HouseMiniGameType.BUBBLE_POP,
+                            launchMiniGameLabel = HouseMiniGameType.BUBBLE_POP.shortCta
                         )
                     )
                 }
@@ -2535,6 +2548,44 @@ class FaradayGameViewModel : ViewModel() {
                 )
             }
         }
+    }
+
+    fun openHouseMiniGame(gameType: HouseMiniGameType) {
+        val destination = FaradayStoryData.roomFor(gameType.roomId)
+        _uiState.update { cur ->
+            val updatedSmart = if (gameType.smartHouseView != null) {
+                cur.smartHouseState.copy(activeView = gameType.smartHouseView)
+            } else cur.smartHouseState
+            val updatedKids = gameType.kidsWingSubRoom ?: cur.kidsWingSubRoom
+            cur.copy(
+                screenMode = ScreenMode.PLAYING,
+                gameMode = if (cur.screenMode == ScreenMode.TITLE) GameMode.FREE_EXPLORE else cur.gameMode,
+                currentRoomId = gameType.roomId,
+                visitedRooms = cur.visitedRooms + gameType.roomId,
+                viewingBuildingExterior = false,
+                smartHouseState = updatedSmart,
+                kidsWingSubRoom = updatedKids,
+                storyBannerText = destination.introStory,
+                dialogueMinimized = false,
+                activeOverlay = ActiveOverlay.HouseMiniGameModal(gameType),
+                lastSoundEvent = nextSound(SoundEffectType.CHIME)
+            )
+        }
+        persistProgress()
+    }
+
+    fun recordHouseMiniGameScore(gameType: HouseMiniGameType, score: Int) {
+        if (score <= 0) return
+        val currentBest = _uiState.value.houseMiniGameBestScores[gameType] ?: 0
+        val isNewBest = score > currentBest
+        if (!isNewBest) return
+        _uiState.update { cur ->
+            cur.copy(
+                houseMiniGameBestScores = cur.houseMiniGameBestScores + (gameType to score),
+                lastSoundEvent = nextSound(SoundEffectType.VICTORY)
+            )
+        }
+        persistProgress()
     }
 
     fun advanceToNextRoomOrFinale() {

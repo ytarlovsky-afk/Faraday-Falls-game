@@ -44,6 +44,7 @@
     tapExpressCar,
   } = FW.whistlestop;
   const { handlePuzzleAction, renderPuzzleModalHtml } = FW.puzzles;
+  const { HOUSE_MINI_GAMES, mountHouseMiniGame, unmountHouseMiniGame } = FW.houseGames || {};
   const ch1Mod = FW.chapter1 || {};
   const {
     createInitialCh1State,
@@ -112,9 +113,10 @@
       dialogueHistory: [],
       dialogueMinimized: false,
       journalTab: 'manual', // 'manual' | 'story' | 'dialogues'
-      modal: null, // { type: 'PUZZLE'|'CHOICE'|'JOURNAL'|'CLUE'|'ROOMS'|'LAB_NOTEBOOK'|'ENDLESS_PANTRY'|'CH1_COMPLETE', payload }
+      modal: null, // { type: 'PUZZLE'|'CHOICE'|'JOURNAL'|'CLUE'|'ROOMS'|'LAB_NOTEBOOK'|'ENDLESS_PANTRY'|'CH1_COMPLETE'|'HOUSE_MINIGAME', payload }
       toast: null,
       express: createInitialExpressState(),
+      houseMiniGameBestScores: {},
     };
   }
 
@@ -155,6 +157,12 @@
         },
         mudroom: { ...base.mudroom, ...(parsed.mudroom || {}) },
         puzzles: { ...base.puzzles, ...(parsed.puzzles || {}) },
+        houseMiniGameBestScores: {
+          ...base.houseMiniGameBestScores,
+          ...(parsed.houseMiniGameBestScores && typeof parsed.houseMiniGameBestScores === 'object'
+            ? parsed.houseMiniGameBestScores
+            : {}),
+        },
       };
     } catch (_) {
       return null;
@@ -204,6 +212,7 @@
           highScore: mergedHigh,
           rewardClaimed: state.express.rewardClaimed,
         },
+        houseMiniGameBestScores: { ...(state.houseMiniGameBestScores || {}) },
         savedAt: Date.now(),
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
@@ -211,11 +220,44 @@
     } catch (_) {}
   }
 
+  function recordHouseMiniGameScore(gameType, score) {
+    if (!gameType || !Number.isFinite(score) || score <= 0) return;
+    if (!state.houseMiniGameBestScores || typeof state.houseMiniGameBestScores !== 'object') {
+      state.houseMiniGameBestScores = {};
+    }
+    const prev = state.houseMiniGameBestScores[gameType] || 0;
+    const rounded = Math.round(score);
+    if (rounded > prev) {
+      state.houseMiniGameBestScores[gameType] = rounded;
+      persistState();
+    }
+  }
+
+  function openHouseMiniGame(gameType) {
+    const meta = HOUSE_MINI_GAMES?.[gameType];
+    if (!meta) return;
+    titleModal = null;
+    state.dialogue = null;
+    state.dialogueQueue = [];
+    state.dialogueMinimized = false;
+    if (meta.smartHouseView) state.smartHouseView = meta.smartHouseView;
+    if (meta.kidsWingView) state.kidsWingView = meta.kidsWingView;
+    if (state.screen !== 'PLAYING' || state.roomId !== meta.roomId || state.viewingExterior) {
+      goToRoom(meta.roomId, { showExterior: false });
+    }
+    houseGameModalSeq += 1;
+    state.modal = { type: 'HOUSE_MINIGAME', payload: { gameType, seq: houseGameModalSeq } };
+    soundFx.playChime();
+    render();
+  }
+
   // ==================== PERSISTENT STAGE & REALTIME ANIMATION ====================
   let mountedScreenMode = null; // 'TITLE' | 'FINALE' | 'STAGE'
   let lastSceneImageSrc = '';
   let lastExpressCarKey = '';
   let lastMercantileKey = '';
+  let mountedHouseGameKey = null;
+  let houseGameModalSeq = 0;
   let titleModal = null; // null | { type: 'BOOK_READER', chapterIndex: 0 } | { type: 'PUZZLE_HUB' }
 
   const anim = {
@@ -2082,7 +2124,14 @@
         } else {
           showDialogue(
             'Rotating Wooden Pantry',
-            'Rows of gleaming spice jars and preserves spin lazily inside the impossibly deep pantry.'
+            'Rows of gleaming spice jars and preserves spin lazily inside the impossibly deep pantry—want to play Rotating Pantry Ingredient Dash?',
+            HOUSE_MINI_GAMES?.PANTRY_DASH
+              ? {
+                  actionLabel: '🍯 Play Pantry Dash',
+                  actionType: 'OPEN_HOUSE_GAME',
+                  actionPayload: 'PANTRY_DASH',
+                }
+              : {}
           );
         }
         render();
@@ -2121,7 +2170,14 @@
           'Bubble Bathroom! 🫧',
           state.bubblesActive
             ? 'BLOOP-BLOOP! Dry-touch vanilla rainbow bubbles drift everywhere beneath glowing jellyfish chandeliers!'
-            : 'Click! The rainbow bubble dispenser pauses with a cheerful pop.'
+            : 'Click! The rainbow bubble dispenser pauses with a cheerful pop.',
+          HOUSE_MINI_GAMES?.BUBBLE_POP
+            ? {
+                actionLabel: '🫧 Play Rainbow Bubble Pop',
+                actionType: 'OPEN_HOUSE_GAME',
+                actionPayload: 'BUBBLE_POP',
+              }
+            : {}
         );
         persistState();
         render();
@@ -2149,11 +2205,26 @@
         openWhistleStopMiniGame();
         return;
 
-      case 'LORE':
+      case 'LORE': {
         soundFx.playChime();
-        showDialogue(h.title, h.story);
+        let loreExtra = {};
+        if (h.id === 'sled_runner' && HOUSE_MINI_GAMES?.SLEDDING_RUN) {
+          loreExtra = {
+            actionLabel: '🛷 Ride the Sledding Hill',
+            actionType: 'OPEN_HOUSE_GAME',
+            actionPayload: 'SLEDDING_RUN',
+          };
+        } else if (h.id === 'kids_starry_dome' && HOUSE_MINI_GAMES?.CONSTELLATION_CONNECT) {
+          loreExtra = {
+            actionLabel: '✨ Trace Constellations',
+            actionType: 'OPEN_HOUSE_GAME',
+            actionPayload: 'CONSTELLATION_CONNECT',
+          };
+        }
+        showDialogue(h.title, h.story, loreExtra);
         render();
         return;
+      }
 
       case 'RESCUE_FLUFF':
         if (state.fluffRescued) {
@@ -2432,10 +2503,18 @@
   // ==================== RENDERING (ZERO-FLICKER PERSISTENT STAGE) ====================
   function render() {
     if (state.screen === 'TITLE') {
+      if (mountedHouseGameKey && typeof unmountHouseMiniGame === 'function') {
+        unmountHouseMiniGame();
+        mountedHouseGameKey = null;
+      }
       renderTitleScreen();
       return;
     }
     if (state.screen === 'FINALE') {
+      if (mountedHouseGameKey && typeof unmountHouseMiniGame === 'function') {
+        unmountHouseMiniGame();
+        mountedHouseGameKey = null;
+      }
       renderFinaleScreen();
       return;
     }
@@ -2503,10 +2582,13 @@
             <div class="puzzle-hub-grid">
               ${puzzles
                 .map((p) => {
-                  const isSolved = !p.isMiniGame && !p.isInteractive && state.solvedPuzzles.includes(p.id);
+                  const isSolved = !p.isMiniGame && !p.isInteractive && !p.houseMiniGame && state.solvedPuzzles.includes(p.id);
                   let badge = isSolved ? '✓ Solved' : 'Play ▸';
                   if (p.isMiniGame) {
                     badge = state.express.highScore > 0 ? `🏆 Best ${state.express.highScore}` : 'Arcade ▸';
+                  } else if (p.houseMiniGame) {
+                    const best = state.houseMiniGameBestScores?.[p.houseMiniGame] || 0;
+                    badge = best > 0 ? `🏆 Best ${best}` : 'Cozy Play ▸';
                   } else if (p.isInteractive) {
                     badge = 'Explore ▸';
                   }
@@ -3169,6 +3251,26 @@
           `<button class="sub-chip active" data-action="launch-express">🚂 Play Whistle-Stop Express (Best: ${state.express.highScore})</button>`
         );
       }
+      if (HOUSE_MINI_GAMES && !state.viewingExterior) {
+        let activeHouseGameId = null;
+        if (state.roomId === 'SMART_HOUSE' && state.smartHouseView === 'KITCHEN_PANTRY') {
+          activeHouseGameId = 'PANTRY_DASH';
+        } else if (state.roomId === 'SLEDDING_HILL') {
+          activeHouseGameId = 'SLEDDING_RUN';
+        } else if (state.roomId === 'KIDS_WING' && state.kidsWingView === 'OCEAN_BATHROOM') {
+          activeHouseGameId = 'BUBBLE_POP';
+        } else if (state.roomId === 'KIDS_WING' && state.kidsWingView === 'STARRY_NEST') {
+          activeHouseGameId = 'CONSTELLATION_CONNECT';
+        }
+        if (activeHouseGameId && HOUSE_MINI_GAMES[activeHouseGameId]) {
+          const hg = HOUSE_MINI_GAMES[activeHouseGameId];
+          const best = state.houseMiniGameBestScores?.[activeHouseGameId] || 0;
+          const bestTag = best > 0 ? ` • Best ${best}` : '';
+          chips.push(
+            `<button class="sub-chip is-minigame" data-open-house-game="${activeHouseGameId}">${hg.icon} ${hg.shortCta}${bestTag}</button>`
+          );
+        }
+      }
       if (chips.length) {
         subNavHtml = `<div class="sub-nav-strip">${chips.join('')}</div>`;
       }
@@ -3474,10 +3576,43 @@
           }
         `;
       }
-      modalHtml = `<div class="modal-backdrop" data-backdrop="true"><div class="modal-sheet">${inner}</div></div>`;
+      if (state.modal.type === 'HOUSE_MINIGAME') {
+        modalHtml = `<div class="modal-backdrop" data-backdrop="true"><div class="modal-sheet house-game-sheet" id="house-game-mount"></div></div>`;
+      } else {
+        modalHtml = `<div class="modal-backdrop" data-backdrop="true"><div class="modal-sheet">${inner}</div></div>`;
+      }
     }
     const modalSlot = document.getElementById('modal-slot');
-    if (modalSlot) modalSlot.innerHTML = modalHtml;
+    if (state.modal?.type === 'HOUSE_MINIGAME' && mountHouseMiniGame) {
+      const gameType = state.modal.payload?.gameType;
+      const desiredKey = `${gameType}:${state.modal.payload?.seq || 0}`;
+      const existingMount = document.getElementById('house-game-mount');
+      if (mountedHouseGameKey !== desiredKey || !existingMount) {
+        if (modalSlot) modalSlot.innerHTML = modalHtml;
+        const mountEl = document.getElementById('house-game-mount');
+        if (mountEl) {
+          mountedHouseGameKey = desiredKey;
+          const initialBest = state.houseMiniGameBestScores?.[gameType] || 0;
+          mountHouseMiniGame(mountEl, gameType, initialBest, {
+            soundFx,
+            onRecordScore: (gType, score) => {
+              recordHouseMiniGameScore(gType, score);
+            },
+            onClose: () => {
+              mountedHouseGameKey = null;
+              state.modal = null;
+              render();
+            },
+          });
+        }
+      }
+    } else {
+      if (mountedHouseGameKey && typeof unmountHouseMiniGame === 'function') {
+        unmountHouseMiniGame();
+        mountedHouseGameKey = null;
+      }
+      if (modalSlot) modalSlot.innerHTML = modalHtml;
+    }
 
     renderToastSlot();
     computeSceneDimensions(cam.activeAspect || meta.aspect);
@@ -3793,6 +3928,10 @@
         titleModal = null;
         state.gameMode = 'FREE_EXPLORE';
         soundFx.playChime();
+        if (entry.houseMiniGame) {
+          openHouseMiniGame(entry.houseMiniGame);
+          return;
+        }
         goToRoom(entry.roomId, { showExterior: false });
         if (entry.isMiniGame) {
           openWhistleStopMiniGame();
@@ -3809,9 +3948,11 @@
       if (target.dataset.title === 'new') {
         titleModal = null;
         const best = state.express.highScore;
+        const houseBest = { ...(state.houseMiniGameBestScores || {}) };
         state = createFreshState();
         state.gameMode = 'STORY';
         state.express.highScore = best;
+        state.houseMiniGameBestScores = houseBest;
         goToRoom('EXTERIOR');
       } else if (target.dataset.title === 'continue') {
         titleModal = null;
@@ -3958,6 +4099,10 @@
       soundFx.playChime();
       render();
       resetCamera(getActiveSceneMeta().aspect);
+      return;
+    }
+    if (target.dataset.openHouseGame) {
+      openHouseMiniGame(target.dataset.openHouseGame);
       return;
     }
     if (target.dataset.mercProp) {
@@ -4121,12 +4266,23 @@
       } else if (actionType === 'USE_ITEM') {
         const h = getActiveSceneMeta().hotspots.find((x) => x.id === actionPayload.hotspotId);
         if (h) placeItemOnHotspot(h, actionPayload.itemId);
+      } else if (actionType === 'OPEN_HOUSE_GAME') {
+        openHouseMiniGame(actionPayload);
       }
       return;
     }
 
     if (target.dataset.backdrop) {
       if (e.target === target) {
+        if (state.modal?.type === 'HOUSE_MINIGAME') {
+          const closeBtn = document.querySelector('#house-game-mount [data-hg="close"]');
+          if (closeBtn) {
+            closeBtn.click();
+            return;
+          }
+          if (typeof unmountHouseMiniGame === 'function') unmountHouseMiniGame();
+          mountedHouseGameKey = null;
+        }
         state.modal = null;
         render();
       }
