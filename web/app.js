@@ -2707,7 +2707,7 @@
     const chosenSnippets = Object.values(state.choicesMade).map((c) => `• ${c.finaleSnippet}`);
     appEl.innerHTML = `
       <div class="title-screen" style="justify-content:center;overflow-y:auto">
-        <img class="title-bg" src="${imgPath('img_room_main_street_faraday.jpg')}" alt="Faraday Falls Holiday Square" />
+        <img class="title-bg" src="${imgPath('img_room_main_street_faraday.jpg')}?v=20261217a" alt="Downtown Faraday Falls Holiday Square" />
         <div class="title-scrim"></div>
         <div class="modal-sheet" style="position:relative;z-index:3;max-height:88dvh">
           <div class="modal-header">
@@ -2836,6 +2836,7 @@
       'APOTHECARY',
       'CLOCKWORK_MERCANTILE',
       'LITTLE_SPROUTS_DEPOT',
+      'FARADAY_ACADEMY',
       'SLEDDING_HILL',
       'SECRET_LAB',
       'MAIN_STREET',

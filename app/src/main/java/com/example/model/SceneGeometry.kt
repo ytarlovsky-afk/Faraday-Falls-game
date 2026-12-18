@@ -84,8 +84,9 @@ object SceneGeometry {
     val MASTER_SUITE_SIZE = SceneImageSize(1671, 941)
     val BUILDING_EXTERIOR_SIZE = SceneImageSize(1376, 768)
     val APOTHECARY_SIZE = SceneImageSize(1448, 1086)
+    val FARADAY_ACADEMY_SIZE = SceneImageSize(1448, 1086)
     val STANDARD_WIDE_ROOM_SIZE = SceneImageSize(1672, 941)
-    val MAIN_STREET_SIZE = SceneImageSize(1200, 896)
+    val MAIN_STREET_SIZE = SceneImageSize(1672, 941)
     val WORLD_MAP_SIZE = SceneImageSize(1920, 1080)
 
     fun activeImageSize(
@@ -121,6 +122,7 @@ object SceneGeometry {
             RoomId.MASTER_SUITE -> MASTER_SUITE_SIZE
             RoomId.MAIN_STREET -> MAIN_STREET_SIZE
             RoomId.APOTHECARY -> APOTHECARY_SIZE
+            RoomId.FARADAY_ACADEMY -> FARADAY_ACADEMY_SIZE
             RoomId.RISING_SPOON,
             RoomId.GRAVY_TRAIN,
             RoomId.CLOCKWORK_MERCANTILE,

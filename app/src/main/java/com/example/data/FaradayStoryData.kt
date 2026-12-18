@@ -1344,6 +1344,91 @@ object FaradayStoryData {
             )
         ),
         RoomDefinition(
+            id = RoomId.FARADAY_ACADEMY,
+            number = 12,
+            title = "Faraday Academy",
+            subtitle = "Timber Main Hall, Moon Lab & Planetarium Dome",
+            imageRes = R.drawable.img_room_faraday_academy,
+            imageAspectRatio = 1448f / 1086f,
+            introStory = "Golden twilight illuminates Faraday Academy beneath the roaring cliffs of Faraday Falls! A gleaming brass orrery hangs inside the timber Main Hall, the Moon Lab's glass planetarium dome and radio dish crown the science wing, and wildflower beds frame the flagstone courtyard!",
+            exitLabel = "Step Out to Downtown",
+            puzzleType = null,
+            hotspots = listOf(
+                Hotspot(
+                    id = "academy_main_hall",
+                    label = "Faraday Academy Main Hall",
+                    normX = 0.425f,
+                    normY = 0.46f,
+                    normWidth = 0.26f,
+                    normHeight = 0.36f,
+                    kind = HotspotKind.InspectLore(
+                        title = "Faraday Academy Main Hall & Orrery",
+                        story = "Behind the carved timber archway and glass atrium rise towering library shelves and a suspended brass solar-system orrery—the warm hub where Zoey, Rose, and Lily trade lab notes between classes!"
+                    )
+                ),
+                Hotspot(
+                    id = "academy_moon_lab",
+                    label = "Moon Lab & Planetarium Dome",
+                    normX = 0.74f,
+                    normY = 0.45f,
+                    normWidth = 0.25f,
+                    normHeight = 0.32f,
+                    kind = HotspotKind.InspectLore(
+                        title = "The Moon Lab & Geodesic Dome",
+                        story = "Beneath the starry glass planetarium dome sits Faraday Academy's famous Moon Lab! Through the glowing ground-floor windows you can spot a student-built lunar rover, brass refractor telescope, and illuminated crater maps."
+                    )
+                ),
+                Hotspot(
+                    id = "academy_water_tower",
+                    label = "Faraday Falls Water Tower & Dish",
+                    normX = 0.915f,
+                    normY = 0.25f,
+                    normWidth = 0.16f,
+                    normHeight = 0.26f,
+                    kind = HotspotKind.InspectLore(
+                        title = "Campus Radio Dish & Water Tower",
+                        story = "Beside the timber Faraday Falls water tower, the Academy's rooftop radio dish listens for deep-space murmurs—and occasionally picks up the harmonic hum of the valley's Battery Bedrock!"
+                    )
+                ),
+                Hotspot(
+                    id = "academy_waterfall_ridge",
+                    label = "Faraday Falls Cliff & Waterfall",
+                    normX = 0.65f,
+                    normY = 0.19f,
+                    normWidth = 0.19f,
+                    normHeight = 0.14f,
+                    kind = HotspotKind.InspectLore(
+                        title = "Sunlit Faraday Falls Cataract",
+                        story = "High above the evergreen ridge, Faraday Falls plunges down sun-gilded basalt cliffs into the mist-veiled gorge that powers the town's legends and mineral springs."
+                    )
+                ),
+                Hotspot(
+                    id = "academy_flag_bikes",
+                    label = "Academy Banner & Student Bike Rack",
+                    normX = 0.18f,
+                    normY = 0.52f,
+                    normWidth = 0.17f,
+                    normHeight = 0.36f,
+                    kind = HotspotKind.InspectLore(
+                        title = "Purple 'FA' Banner & Mountain Mural",
+                        story = "Beneath the fluttering purple-and-gold Faraday Academy flag and painted mountain peak mural, student bicycles line the iron rack beside glowing timber path lanterns."
+                    )
+                ),
+                Hotspot(
+                    id = "academy_courtyard_garden",
+                    label = "Wildflower Courtyard & Benches",
+                    normX = 0.80f,
+                    normY = 0.74f,
+                    normWidth = 0.32f,
+                    normHeight = 0.22f,
+                    kind = HotspotKind.InspectLore(
+                        title = "Lantern-Lit Wildflower Courtyard",
+                        story = "Stone-edged garden beds overflowing with purple lupines, pink blossoms, and blue hydrangeas border the winding flagstone plaza—just a short stroll from Little Sprouts Depot next door!"
+                    )
+                )
+            )
+        ),
+        RoomDefinition(
             id = RoomId.SLEDDING_HILL,
             number = 12,
             title = "Sterling Sledding Hill",
@@ -1484,22 +1569,22 @@ object FaradayStoryData {
         ),
         RoomDefinition(
             id = RoomId.MAIN_STREET,
-            number = 11,
-            title = "Faraday Falls Main Street",
-            subtitle = "Main Street Shops & Grand Holiday Tree",
+            number = 15,
+            title = "Downtown Faraday Falls",
+            subtitle = "Main Street Plaza & Grand Holiday Tree",
             imageRes = R.drawable.img_room_main_street_faraday,
-            imageAspectRatio = 1200f / 896f,
-            introStory = "Snowflakes drift over Faraday Falls' crooked hand-painted storefronts—The Pebble & Pestle and The Clockwork Mercantile glow on the left, The Rising Spoon and The Whistle-Stop World Kitchen beckon nearby, and the whole town gathers around the Grand Holiday Tree!",
+            imageAspectRatio = 1672f / 941f,
+            introStory = "Snowflakes drift across Downtown Faraday Falls' lantern-lit brick plaza! Warm storefronts glow beneath red-striped awnings on the left, the carved Downtown Faraday Falls stone sign welcomes neighbors on the right, and the Grand Holiday Tree towers before the snowy waterfall ridge!",
             exitLabel = "Read Your Faraday Falls Finale!",
             puzzleType = PuzzleType.RESONANT_RINGS,
             hotspots = listOf(
                 Hotspot(
                     id = "square_valley_ridge",
                     label = "Faraday Falls Ridge & Waterfall",
-                    normX = 0.62f,
-                    normY = 0.19f,
-                    normWidth = 0.26f,
-                    normHeight = 0.16f,
+                    normX = 0.81f,
+                    normY = 0.23f,
+                    normWidth = 0.18f,
+                    normHeight = 0.19f,
                     kind = HotspotKind.InspectLore(
                         title = "The Glowing Valley Ridge",
                         story = "High above the snow-blanketed roofs, the waterfall and upper ridge where Tom found his glowing mineral rock ten years ago shimmer under the winter stars—a town where science and wonder walk hand in hand!"
@@ -1508,10 +1593,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "square_apothecary_store",
                     label = "Tom's Apothecary & General Store",
-                    normX = 0.22f,
-                    normY = 0.56f,
-                    normWidth = 0.32f,
-                    normHeight = 0.36f,
+                    normX = 0.175f,
+                    normY = 0.51f,
+                    normWidth = 0.28f,
+                    normHeight = 0.30f,
                     kind = HotspotKind.FindItem(
                         itemId = ItemId.MINERAL_CHARM,
                         discoveryTitle = "Found: Tom's Two-Rock Charm!",
@@ -1521,23 +1606,23 @@ object FaradayStoryData {
                 ),
                 Hotspot(
                     id = "square_neighbors",
-                    label = "Faraday Falls Friends",
-                    normX = 0.66f,
-                    normY = 0.80f,
-                    normWidth = 0.34f,
-                    normHeight = 0.24f,
+                    label = "Downtown Plaza & Friends",
+                    normX = 0.865f,
+                    normY = 0.75f,
+                    normWidth = 0.24f,
+                    normHeight = 0.28f,
                     kind = HotspotKind.StoryCharacter(
                         choiceId = ChoiceId.MAIN_STREET_TOAST,
-                        afterChoiceMessage = "Rose and Lily cheer beside Zoey while Miss Winnie lifts giggling Ayla up to see the sparkling tree!"
+                        afterChoiceMessage = "Rose and Lily cheer beside Zoey by the Downtown Faraday Falls stone sign while Miss Winnie lifts giggling Ayla up to see the sparkling tree!"
                     )
                 ),
                 Hotspot(
                     id = "square_grand_tree",
                     label = "Grand Holiday Tree",
-                    normX = 0.595f,
-                    normY = 0.47f,
-                    normWidth = 0.18f,
-                    normHeight = 0.34f,
+                    normX = 0.635f,
+                    normY = 0.39f,
+                    normWidth = 0.21f,
+                    normHeight = 0.48f,
                     kind = HotspotKind.UseItemOrPuzzle(
                         requiredItems = listOf(ItemId.RIDGE_CRYSTAL, ItemId.MINERAL_CHARM),
                         missingItemPrompt = "To crown Faraday Falls' Grand Holiday Tree, you need both the Battery Bedrock Crystal (from the Secret Basement Lab) and Tom's Two-Rock Charm (from Tom's Apothecary & General Store on the left)!",
@@ -1549,10 +1634,10 @@ object FaradayStoryData {
                 Hotspot(
                     id = "square_bakery_door",
                     label = "The Rising Spoon Bakery",
-                    normX = 0.91f,
-                    normY = 0.60f,
-                    normWidth = 0.16f,
-                    normHeight = 0.34f,
+                    normX = 0.93f,
+                    normY = 0.46f,
+                    normWidth = 0.13f,
+                    normHeight = 0.22f,
                     kind = HotspotKind.SceneTransition(
                         targetRoomId = RoomId.RISING_SPOON,
                         transitionHint = "Step back inside Tilly's warm bakery!"

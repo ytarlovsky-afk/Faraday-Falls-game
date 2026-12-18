@@ -271,7 +271,7 @@ object StyleConfig {
         return when (roomId) {
             RoomId.GRAVY_TRAIN -> byAssetId.getValue("17601.png")
             RoomId.SECRET_LAB -> byAssetId.getValue("17602.png")
-            RoomId.LITTLE_SPROUTS_DEPOT -> byAssetId.getValue("17599.png")
+            RoomId.LITTLE_SPROUTS_DEPOT, RoomId.FARADAY_ACADEMY -> byAssetId.getValue("17599.png")
             RoomId.CLOCKWORK_MERCANTILE -> byAssetId.getValue("17598.png")
             RoomId.APOTHECARY -> byAssetId.getValue("17597.png")
             RoomId.RISING_SPOON -> byAssetId.getValue("17596.png")

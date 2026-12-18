@@ -102,6 +102,16 @@ object FaradayWorldData {
             accentHex = 0xFF9CCC65
         ),
         WorldLocationPin(
+            id = "pin_faraday_academy",
+            title = "Faraday Academy",
+            subtitle = "Main Hall, Moon Lab & Planetarium Dome",
+            chapterBadge = "Civic Campus",
+            roomId = RoomId.FARADAY_ACADEMY,
+            normX = 0.145f,
+            normY = 0.42f,
+            accentHex = 0xFFB388FF
+        ),
+        WorldLocationPin(
             id = "pin_sledding_hill",
             title = "Sterling Sledding Hill",
             subtitle = "Back Porch, Vintage Runner Sled & Snowman",
@@ -124,14 +134,6 @@ object FaradayWorldData {
     )
 
     val discoverySpots: List<WorldDiscoverySpot> = listOf(
-        WorldDiscoverySpot(
-            id = "disc_academy_sprouts",
-            title = "Faraday Falls Academy",
-            chapterBadge = "Civic Campus Edge",
-            description = "Nestled along the snowy civic campus edge right behind downtown stand the red-brick bell tower of Faraday Falls Academy and its sunlit glass science commons where Zoey and Rose swap lab notes—just steps from The Little Sprouts Depot next door!",
-            normX = 0.145f,
-            normY = 0.42f
-        ),
         WorldDiscoverySpot(
             id = "disc_waterfall_lake",
             title = "Faraday Falls & Skating Pond",

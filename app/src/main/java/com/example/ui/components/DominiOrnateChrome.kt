@@ -766,6 +766,7 @@ private fun rememberPromptText(state: GameUiState): String {
         RoomId.APOTHECARY -> "Inspect the glowing mineral shelf or mix Tom's two-rock salve!"
         RoomId.CLOCKWORK_MERCANTILE -> "Press Jasper's brass gear console to spin the rotating carousel shelves!"
         RoomId.LITTLE_SPROUTS_DEPOT -> "Explore the Sensory Garden, Music Wall, Mountain Train Table, and Nap Loft!"
+        RoomId.FARADAY_ACADEMY -> "Explore Faraday Academy's Main Hall, Moon Lab dome, radio dish, and wildflower courtyard!"
         RoomId.SLEDDING_HILL -> "Check out the vintage runner sled, porch snowman, and snowy valley view!"
         else -> "Drag items onto spots or tap details to explore"
     }

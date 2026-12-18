@@ -407,7 +407,6 @@ fun FaradayWorldScreen(
                             val isDiscovered = spot.id in state.worldMapState.discoveredSpots
                             val isFocused = focusedDiscovery?.id == spot.id
                             val shortBadgeTitle = when (spot.id) {
-                                "disc_academy_sprouts" -> "Faraday Falls Academy"
                                 "disc_think_tank" -> "Think Tank & Observatory"
                                 "disc_waterfall_lake" -> "Falls & Skating Pond"
                                 else -> spot.title

@@ -2633,6 +2633,9 @@ class FaradayGameViewModel : ViewModel() {
             RoomId.LITTLE_SPROUTS_DEPOT ->
                 "Explore the Sensory Garden waterfall, Mountain Train Table, Rainbow Music Wall, Storybook Cottages, and Starry Nap Loft!"
 
+            RoomId.FARADAY_ACADEMY ->
+                "Explore Faraday Academy's timber Main Hall, the Moon Lab planetarium dome, rooftop radio dish, water tower, and wildflower courtyard!"
+
             RoomId.SLEDDING_HILL ->
                 "Inspect the vintage wooden runner sled, wave to the knitted-hat snowman, or gaze out over the sled tracks and frozen alpine lake!"
 
@@ -2770,6 +2773,13 @@ class FaradayGameViewModel : ViewModel() {
                 "sprouts_train_table" !in state.inspectedHotspots -> "sprouts_train_table"
                 "sprouts_music_wall" !in state.inspectedHotspots -> "sprouts_music_wall"
                 else -> "sprouts_nap_loft"
+            }
+
+            RoomId.FARADAY_ACADEMY -> when {
+                "academy_main_hall" !in state.inspectedHotspots -> "academy_main_hall"
+                "academy_moon_lab" !in state.inspectedHotspots -> "academy_moon_lab"
+                "academy_water_tower" !in state.inspectedHotspots -> "academy_water_tower"
+                else -> "academy_courtyard_garden"
             }
 
             RoomId.SLEDDING_HILL -> when {

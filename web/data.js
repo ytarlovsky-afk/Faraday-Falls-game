@@ -250,12 +250,12 @@
     { id: 'pin_kids_wing', title: "Upstairs Kids' Wing", subtitle: 'Aurora, Stars & Bath', roomId: 'KIDS_WING', normX: 0.865, normY: 0.34, accent: '#5AE4A7' },
     { id: 'pin_master_suite', title: 'Master Suite', subtitle: 'Canopy Bed & Copper Tub', roomId: 'MASTER_SUITE', normX: 0.725, normY: 0.43, accent: '#E6A756' },
     { id: 'pin_little_sprouts', title: 'Little Sprouts Depot', subtitle: 'Tree-Canopy Daycare', roomId: 'LITTLE_SPROUTS_DEPOT', normX: 0.24, normY: 0.44, accent: '#9CCC65' },
+    { id: 'pin_faraday_academy', title: 'Faraday Academy', subtitle: 'Main Hall & Moon Lab', roomId: 'FARADAY_ACADEMY', normX: 0.145, normY: 0.42, accent: '#B388FF' },
     { id: 'pin_sledding_hill', title: 'Sledding Hill', subtitle: 'Vintage Sled & Snowman', roomId: 'SLEDDING_HILL', normX: 0.88, normY: 0.55, accent: '#81D4FA' },
     { id: 'pin_secret_lab', title: 'Sterling Rock Lab', subtitle: 'Battery Bedrock Vein', roomId: 'SECRET_LAB', normX: 0.715, normY: 0.62, accent: '#42C5FF' },
   ];
 
   const WORLD_DISCOVERIES = [
-    { id: 'disc_academy', title: 'Faraday Falls Academy', badge: 'Civic Campus', description: 'Along the snowy campus edge stand the red-brick bell tower of Faraday Falls Academy and its glass science commons!', normX: 0.145, normY: 0.42 },
     { id: 'disc_waterfall', title: 'Faraday Falls & Skating Pond', badge: 'Upper Bend', description: 'Glistening winter water plunges down icy basalt cliffs into the frozen Skating Pond—while deep below hums the Battery Bedrock vein!', normX: 0.51, normY: 0.47 },
     { id: 'disc_think_tank', title: 'The Think Tank & Observatory', badge: 'Mountain Crest', description: "Crowning the snowy mountain crest stands the glowing Think Tank & Observatory where Finn lands his mysterious 'thinking' job!", normX: 0.785, normY: 0.175 },
     { id: 'disc_clinic', title: "Dr. Arthur's Clinic Cottage", badge: 'Riverside Road', description: "Smelling of gingerbread cookies and winter pine, here Dr. Arthur patched up Zoey's forehead after she met the rogue ceiling ladder!", normX: 0.855, normY: 0.74 },
@@ -464,6 +464,20 @@
         { id: 'sprouts_nap_loft', label: 'Starry Cloud Nap Loft', x: 0.88, y: 0.22, w: 0.22, h: 0.20, kind: 'LORE', title: 'Glowing Cloud Canopy Nap Loft', story: 'Up a sturdy timber rail floats a peaceful twilight balcony painted with golden stars and soft glowing clouds!' },
       ],
     },
+    FARADAY_ACADEMY: {
+      id: 'FARADAY_ACADEMY', title: 'Faraday Academy', subtitle: 'Timber Main Hall, Moon Lab & Planetarium Dome',
+      image: `${imgPath('img_room_faraday_academy.jpg')}?v=20261217a`, aspect: 1448 / 1086, naturalW: 1448, naturalH: 1086, effectId: 'NONE',
+      introStory: "Golden twilight illuminates Faraday Academy beneath the roaring cliffs of Faraday Falls! A gleaming brass orrery hangs inside the timber Main Hall, the Moon Lab's glass planetarium dome and radio dish crown the science wing, and wildflower beds frame the flagstone courtyard!",
+      nextRoomId: 'MAIN_STREET', exitLabel: 'Step Out to Downtown',
+      hotspots: [
+        { id: 'academy_main_hall', label: 'Faraday Academy Main Hall', x: 0.425, y: 0.46, w: 0.26, h: 0.36, kind: 'LORE', title: 'Faraday Academy Main Hall & Orrery', story: 'Behind the carved timber archway and glass atrium rise towering library shelves and a suspended brass solar-system orrery—the warm hub where Zoey, Rose, and Lily trade lab notes between classes!' },
+        { id: 'academy_moon_lab', label: 'Moon Lab & Planetarium Dome', x: 0.74, y: 0.45, w: 0.25, h: 0.32, kind: 'LORE', title: 'The Moon Lab & Geodesic Dome', story: "Beneath the starry glass planetarium dome sits Faraday Academy's famous Moon Lab! Through the glowing ground-floor windows you can spot a student-built lunar rover, brass refractor telescope, and illuminated crater maps." },
+        { id: 'academy_water_tower', label: 'Faraday Falls Water Tower & Dish', x: 0.915, y: 0.25, w: 0.16, h: 0.26, kind: 'LORE', title: 'Campus Radio Dish & Water Tower', story: "Beside the timber Faraday Falls water tower, the Academy's rooftop radio dish listens for deep-space murmurs—and occasionally picks up the harmonic hum of the valley's Battery Bedrock!" },
+        { id: 'academy_waterfall_ridge', label: 'Faraday Falls Cliff & Waterfall', x: 0.65, y: 0.19, w: 0.19, h: 0.14, kind: 'LORE', title: 'Sunlit Faraday Falls Cataract', story: "High above the evergreen ridge, Faraday Falls plunges down sun-gilded basalt cliffs into the mist-veiled gorge that powers the town's legends and mineral springs." },
+        { id: 'academy_flag_bikes', label: 'Academy Banner & Student Bike Rack', x: 0.18, y: 0.52, w: 0.17, h: 0.36, kind: 'LORE', title: "Purple 'FA' Banner & Mountain Mural", story: 'Beneath the fluttering purple-and-gold Faraday Academy flag and painted mountain peak mural, student bicycles line the iron rack beside glowing timber path lanterns.' },
+        { id: 'academy_courtyard_garden', label: 'Wildflower Courtyard & Benches', x: 0.80, y: 0.74, w: 0.32, h: 0.22, kind: 'LORE', title: 'Lantern-Lit Wildflower Courtyard', story: 'Stone-edged garden beds overflowing with purple lupines, pink blossoms, and blue hydrangeas border the winding flagstone plaza—just a short stroll from Little Sprouts Depot next door!' },
+      ],
+    },
     SLEDDING_HILL: {
       id: 'SLEDDING_HILL', title: 'Sterling Sledding Hill', subtitle: 'Back Porch, Vintage Runner Sled & Frozen Lake',
       image: imgPath('img_room_sledding_hill.jpg'), aspect: 1672 / 941, naturalW: 1672, naturalH: 941, effectId: 'OUTDOOR_SNOW',
@@ -490,16 +504,16 @@
       ],
     },
     MAIN_STREET: {
-      id: 'MAIN_STREET', title: 'Faraday Falls Main Street', subtitle: 'Holiday Tree Plaza & Downtown Shops',
-      image: imgPath('img_room_main_street_faraday.jpg'), aspect: 1200 / 896, naturalW: 1200, naturalH: 896, effectId: 'OUTDOOR_SNOW', puzzleType: 'RESONANT_RINGS',
-      introStory: "Snowflakes drift over Faraday Falls' lantern-lit shops and the Grand Holiday Tree! Pick up Tom's Two-Rock Charm on the left, share a holiday toast with your neighbors, and align the starlight rings on the Grand Tree!",
+      id: 'MAIN_STREET', title: 'Downtown Faraday Falls', subtitle: 'Holiday Tree Plaza & Downtown Shops',
+      image: `${imgPath('img_room_main_street_faraday.jpg')}?v=20261217a`, aspect: 1672 / 941, naturalW: 1672, naturalH: 941, effectId: 'OUTDOOR_SNOW', puzzleType: 'RESONANT_RINGS',
+      introStory: "Snowflakes drift across Downtown Faraday Falls' lantern-lit brick plaza! Pick up Tom's Two-Rock Charm by the glowing storefronts on the left, share a holiday toast by the Downtown Faraday Falls stone sign on the right, and align the starlight rings on the Grand Holiday Tree!",
       nextRoomId: 'FINALE', exitLabel: 'Read Faraday Falls Finale!',
       hotspots: [
-        { id: 'square_ridge', label: 'Faraday Valley Ridge', x: 0.62, y: 0.19, w: 0.26, h: 0.16, kind: 'LORE', title: 'The Glowing Valley Ridge', story: 'High above the snow-blanketed roofs, the waterfall and upper ridge shimmer under the winter stars.' },
-        { id: 'square_apothecary_store', label: "Tom's Apothecary & General Store", x: 0.22, y: 0.56, w: 0.32, h: 0.36, kind: 'FIND_ITEM', itemId: 'MINERAL_CHARM', title: "Found: Tom's Two-Rock Charm!", story: "Tom steps out laughing about 'Fly Me to the Moon,' while Mabel & Jasper hand you hot cocoa plus Tom's crimson-ribboned Two-Rock Charm for the Grand Tree!" },
-        { id: 'square_neighbors', label: 'Faraday Falls Neighbors', x: 0.66, y: 0.80, w: 0.34, h: 0.24, kind: 'CHOICE', choiceId: 'MAIN_STREET_TOAST' },
-        { id: 'square_grand_tree', label: 'Grand Holiday Tree', x: 0.595, y: 0.47, w: 0.18, h: 0.34, kind: 'PUZZLE', puzzleType: 'RESONANT_RINGS', requiredItems: ['RIDGE_CRYSTAL', 'MINERAL_CHARM'], missingPrompt: "To crown Faraday Falls' Grand Holiday Tree, you need both the Battery Bedrock Crystal (from Sterling Rock Lab) and Tom's Two-Rock Charm (from the shops on the left)!", solvedMessage: 'MAGNIFICENT! A warm halo of Christmas starlight sweeps across every cottage, bakery oven, apothecary greenhouse, and toy-train track in Faraday Falls!' },
-        { id: 'square_bakery_door', label: 'Step Into Rising Spoon', x: 0.91, y: 0.60, w: 0.16, h: 0.34, kind: 'TRANSITION', target: 'RISING_SPOON' },
+        { id: 'square_ridge', label: 'Faraday Falls Ridge & Waterfall', x: 0.81, y: 0.23, w: 0.18, h: 0.19, kind: 'LORE', title: 'The Glowing Valley Ridge', story: 'High above the snow-blanketed roofs, the waterfall and upper ridge shimmer under the winter stars.' },
+        { id: 'square_apothecary_store', label: "Tom's Apothecary & General Store", x: 0.175, y: 0.51, w: 0.28, h: 0.30, kind: 'FIND_ITEM', itemId: 'MINERAL_CHARM', title: "Found: Tom's Two-Rock Charm!", story: "Tom steps out laughing about 'Fly Me to the Moon,' while Mabel & Jasper hand you hot cocoa plus Tom's crimson-ribboned Two-Rock Charm for the Grand Tree!" },
+        { id: 'square_neighbors', label: 'Downtown Plaza & Friends', x: 0.865, y: 0.75, w: 0.24, h: 0.28, kind: 'CHOICE', choiceId: 'MAIN_STREET_TOAST' },
+        { id: 'square_grand_tree', label: 'Grand Holiday Tree', x: 0.635, y: 0.39, w: 0.21, h: 0.48, kind: 'PUZZLE', puzzleType: 'RESONANT_RINGS', requiredItems: ['RIDGE_CRYSTAL', 'MINERAL_CHARM'], missingPrompt: "To crown Faraday Falls' Grand Holiday Tree, you need both the Battery Bedrock Crystal (from Sterling Rock Lab) and Tom's Two-Rock Charm (from the shops on the left)!", solvedMessage: 'MAGNIFICENT! A warm halo of Christmas starlight sweeps across every cottage, bakery oven, apothecary greenhouse, and toy-train track in Faraday Falls!' },
+        { id: 'square_bakery_door', label: 'Step Into Rising Spoon', x: 0.93, y: 0.46, w: 0.13, h: 0.22, kind: 'TRANSITION', target: 'RISING_SPOON' },
       ],
     },
   };
@@ -615,6 +629,15 @@
     },
     {
       num: 13,
+      title: 'Moon Lab at Faraday Academy',
+      roomId: 'FARADAY_ACADEMY',
+      tag: 'Faraday Academy',
+      image: `${imgPath('img_room_faraday_academy.jpg')}?v=20261217a`,
+      excerpt:
+        'Beneath a glass geodesic planetarium dome and roaring canyon waterfall, students steer a lunar rover inside the Moon Lab while the rooftop radio dish listens to the valley\'s harmonic hum.',
+    },
+    {
+      num: 14,
       title: 'Twilight on Sledding Hill',
       roomId: 'SLEDDING_HILL',
       tag: 'Sterling Sledding Hill',
@@ -623,7 +646,7 @@
         'Twin wooden runner tracks curved past the fairy-lit back porch down toward the frozen alpine lake. Zoey launched first with a triumphant laugh while Finn sketched trajectory angles in the snow.',
     },
     {
-      num: 14,
+      num: 15,
       title: 'The Battery Bedrock Vein',
       roomId: 'SECRET_LAB',
       tag: 'Secret Basement Lab',
@@ -632,13 +655,13 @@
         'Down behind the workbench pulsed a subterranean crystal vein humming at the exact harmonic frequency of Fluff\'s purr. Wiring Finn\'s copper lead into the bedrock switchboard steadied the whole valley\'s quirky power grid.',
     },
     {
-      num: 15,
-      title: 'Faraday Falls Aglow',
+      num: 16,
+      title: 'Downtown Faraday Falls Aglow',
       roomId: 'MAIN_STREET',
-      tag: 'Main Street Finale',
-      image: imgPath('img_room_main_street_faraday.jpg'),
+      tag: 'Downtown Finale',
+      image: `${imgPath('img_room_main_street_faraday.jpg')}?v=20261217a`,
       excerpt:
-        'Snowflakes danced around the Grand Holiday Tree as neighbors gathered from every shop on Main Street. Turning the three brass resonant rings lit the entire town in steady golden radiance—home at last in Faraday Falls.',
+        'Snowflakes danced around the Grand Holiday Tree as neighbors gathered across Downtown Faraday Falls. Turning the three brass resonant rings lit the entire town in steady golden radiance—home at last in Faraday Falls.',
     },
   ];
 

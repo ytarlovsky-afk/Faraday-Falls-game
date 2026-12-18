@@ -184,6 +184,14 @@ object TitleCatalog {
         ),
         BookChapterEntry(
             number = 13,
+            title = "Moon Lab at Faraday Academy",
+            tag = "Civic Campus",
+            roomId = RoomId.FARADAY_ACADEMY,
+            imageRes = R.drawable.img_room_faraday_academy,
+            excerpt = "Beneath a glass geodesic planetarium dome and roaring canyon waterfall, students steer a lunar rover and tune the rooftop radio dish."
+        ),
+        BookChapterEntry(
+            number = 14,
             title = "Lantern Run on Sledding Hill",
             tag = "Snowy Ridge",
             roomId = RoomId.SLEDDING_HILL,
@@ -191,7 +199,7 @@ object TitleCatalog {
             excerpt = "Starlight glints off a half-buried ridge crystal perched beside the winding toboggan trail overlooking the entire town."
         ),
         BookChapterEntry(
-            number = 14,
+            number = 15,
             title = "The Secret Bedrock Laboratory",
             tag = "Underground Lab",
             roomId = RoomId.SECRET_LAB,
@@ -199,12 +207,12 @@ object TitleCatalog {
             excerpt = "Beneath the Sterling foundation, brass coils hum around a six-breaker switchboard powering Faraday Falls' festive grid."
         ),
         BookChapterEntry(
-            number = 15,
-            title = "Lighting Faraday Falls Square",
+            number = 16,
+            title = "Lighting Downtown Faraday Falls",
             tag = "Holiday Finale",
             roomId = RoomId.MAIN_STREET,
             imageRes = R.drawable.img_room_main_street_faraday,
-            excerpt = "With three resonant brass rings aligned beneath the Grand Holiday Tree, every lantern in Faraday Falls blazes bright against the winter sky."
+            excerpt = "With three resonant brass rings aligned beneath the Grand Holiday Tree, every lantern in Downtown Faraday Falls blazes bright against the winter sky."
         )
     )
 

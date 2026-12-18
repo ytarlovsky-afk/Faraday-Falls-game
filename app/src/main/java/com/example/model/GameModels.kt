@@ -14,6 +14,7 @@ enum class RoomId {
     APOTHECARY,
     CLOCKWORK_MERCANTILE,
     LITTLE_SPROUTS_DEPOT,
+    FARADAY_ACADEMY,
     SLEDDING_HILL,
     SECRET_LAB,
     MAIN_STREET
@@ -1075,6 +1076,7 @@ data class GameUiState(
             RoomId.APOTHECARY -> RoomId.MAIN_STREET
             RoomId.CLOCKWORK_MERCANTILE -> RoomId.MAIN_STREET
             RoomId.LITTLE_SPROUTS_DEPOT -> RoomId.MAIN_STREET
+            RoomId.FARADAY_ACADEMY -> RoomId.MAIN_STREET
             RoomId.SLEDDING_HILL -> RoomId.SMART_HOUSE
             RoomId.SECRET_LAB -> RoomId.MAIN_STREET
             RoomId.MAIN_STREET -> null
