@@ -21,6 +21,8 @@ import com.example.model.ItemId
 import com.example.model.KidsWingSubRoom
 import com.example.model.MudroomDropZone
 import com.example.model.MudroomItemId
+import com.example.model.PassportBadgeId
+import com.example.model.PassportStampId
 import com.example.model.PuzzleType
 import com.example.model.RoomId
 import com.example.model.ScreenMode
@@ -35,6 +37,7 @@ import com.example.viewmodel.FaradayGameViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -335,6 +338,9 @@ class ExampleRobolectricTest {
             add(R.drawable.img_room_master_suite)
             add(R.drawable.img_room_little_sprouts_depot)
             add(R.drawable.img_room_sledding_hill)
+            add(R.drawable.img_pantry_bay_cocoa_spices)
+            add(R.drawable.img_pantry_bay_honey_coffee)
+            add(R.drawable.img_pantry_bay_alpine_baking)
             FaradayStoryData.rooms.forEach { room ->
                 add(room.imageRes)
                 room.exteriorView?.let { add(it.imageRes) }
@@ -991,5 +997,100 @@ class ExampleRobolectricTest {
         assertEquals(680, restoredVm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.SLEDDING_RUN])
         assertEquals(515, restoredVm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.BUBBLE_POP])
         assertEquals(750, restoredVm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.CONSTELLATION_CONNECT])
+    }
+
+    @Test
+    fun `Faraday Falls town mini-games and Explorer Stamp Passport unlock stamps, badges, persist, and survive new story`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val progressStore = SharedPrefsGameProgressStore(context)
+        val expressStore = SharedPrefsExpressHighScoreStore(context)
+
+        val vm = FaradayGameViewModel()
+        vm.attachProgressStore(progressStore)
+        vm.attachHighScoreStore(expressStore)
+
+        // 1. Apothecary Brew launches into Tom's Apothecary and unlocks stamp + Master Apothecary badge
+        vm.openHouseMiniGame(HouseMiniGameType.APOTHECARY_BREW)
+        assertEquals(ScreenMode.PLAYING, vm.uiState.value.screenMode)
+        assertEquals(RoomId.APOTHECARY, vm.uiState.value.currentRoomId)
+        assertFalse(vm.uiState.value.viewingBuildingExterior)
+        assertEquals(ActiveOverlay.HouseMiniGameModal(HouseMiniGameType.APOTHECARY_BREW), vm.uiState.value.activeOverlay)
+        vm.recordHouseMiniGameScore(HouseMiniGameType.APOTHECARY_BREW, 410)
+        assertTrue(PassportStampId.APOTHECARY_BREW in vm.uiState.value.unlockedPassportStamps)
+        assertTrue(PassportBadgeId.MASTER_APOTHECARY in vm.uiState.value.unlockedPassportBadges)
+        assertNotNull(vm.uiState.value.passportUnlockBanner)
+        assertEquals(1, PassportStampId.APOTHECARY_BREW.starCountFor(410, stamped = true))
+        assertEquals(2, PassportStampId.APOTHECARY_BREW.starCountFor(480, stamped = true))
+        assertEquals(3, PassportStampId.APOTHECARY_BREW.starCountFor(700, stamped = true))
+        vm.dismissOverlay()
+
+        // 2. Quantum Bakery Orders launches into Tilly's Rising Spoon and unlocks stamp + Quantum Pastry Chef badge
+        vm.openHouseMiniGame(HouseMiniGameType.QUANTUM_BAKERY)
+        assertEquals(RoomId.RISING_SPOON, vm.uiState.value.currentRoomId)
+        assertFalse(vm.uiState.value.viewingBuildingExterior)
+        assertEquals(ActiveOverlay.HouseMiniGameModal(HouseMiniGameType.QUANTUM_BAKERY), vm.uiState.value.activeOverlay)
+        vm.recordHouseMiniGameScore(HouseMiniGameType.QUANTUM_BAKERY, 465)
+        assertTrue(PassportStampId.QUANTUM_BAKERY in vm.uiState.value.unlockedPassportStamps)
+        assertTrue(PassportBadgeId.QUANTUM_PASTRY_CHEF in vm.uiState.value.unlockedPassportBadges)
+        vm.dismissOverlay()
+
+        // 3. Moon Lab Contraptions launches into Faraday Academy and unlocks stamp + Moon Lab Scholar badge
+        vm.openHouseMiniGame(HouseMiniGameType.MOON_LAB_CONTRAPTIONS)
+        assertEquals(RoomId.FARADAY_ACADEMY, vm.uiState.value.currentRoomId)
+        assertFalse(vm.uiState.value.viewingBuildingExterior)
+        assertEquals(ActiveOverlay.HouseMiniGameModal(HouseMiniGameType.MOON_LAB_CONTRAPTIONS), vm.uiState.value.activeOverlay)
+        vm.recordHouseMiniGameScore(HouseMiniGameType.MOON_LAB_CONTRAPTIONS, 450)
+        assertTrue(PassportStampId.MOON_LAB_CONTRAPTIONS in vm.uiState.value.unlockedPassportStamps)
+        assertTrue(PassportBadgeId.MOON_LAB_SCHOLAR in vm.uiState.value.unlockedPassportBadges)
+        vm.dismissOverlay()
+
+        // 4. All 4 Smart House mini-games unlock Smart House Explorer badge
+        vm.recordHouseMiniGameScore(HouseMiniGameType.PANTRY_DASH, 420)
+        vm.recordHouseMiniGameScore(HouseMiniGameType.SLEDDING_RUN, 540)
+        vm.recordHouseMiniGameScore(HouseMiniGameType.BUBBLE_POP, 520)
+        assertFalse(PassportBadgeId.SMART_HOUSE_EXPLORER in vm.uiState.value.unlockedPassportBadges)
+        vm.recordHouseMiniGameScore(HouseMiniGameType.CONSTELLATION_CONNECT, 480)
+        assertTrue(PassportBadgeId.SMART_HOUSE_EXPLORER in vm.uiState.value.unlockedPassportBadges)
+
+        // 5. Completing a Whistle-Stop Express order unlocks the 8th stamp, Express Conductor, and Grand Faraday Collector
+        vm.enterRoomFromWorld(RoomId.GRAVY_TRAIN)
+        vm.enterBuildingInterior()
+        val trackSpot = FaradayStoryData.roomFor(RoomId.GRAVY_TRAIN).hotspots.first { it.id == "track_mexico" }
+        vm.onHotspotTapped(trackSpot)
+        val matchingCars = vm.uiState.value.whistleStopExpress.cars.filter { car ->
+            !car.isOutboundFlatcar && car.dish in vm.uiState.value.whistleStopExpress.targetDishes
+        }
+        matchingCars.forEach { car -> vm.tapExpressTrainCar(car.id, 0.40f, 0.60f) }
+        val outboundCars = vm.uiState.value.whistleStopExpress.cars.filter { it.isOutboundFlatcar }
+        vm.loadEmptyPlateOntoFlatcar(outboundCars[0].id)
+        vm.loadEmptyPlateOntoFlatcar(outboundCars[1].id)
+        vm.loadEmptyPlateOntoFlatcar(outboundCars[2].id)
+        assertTrue(vm.uiState.value.whistleStopExpress.isOrderComplete)
+        assertTrue(PassportStampId.WHISTLE_STOP_EXPRESS in vm.uiState.value.unlockedPassportStamps)
+        assertTrue(PassportBadgeId.EXPRESS_CONDUCTOR in vm.uiState.value.unlockedPassportBadges)
+        assertEquals(PassportStampId.entries.size, vm.uiState.value.unlockedPassportStamps.size)
+        assertTrue(PassportBadgeId.GRAND_FARADAY_COLLECTOR in vm.uiState.value.unlockedPassportBadges)
+        assertEquals(PassportBadgeId.entries.size, vm.uiState.value.unlockedPassportBadges.size)
+
+        // 6. Opening Explorer's Passport modal displays overlay and clears banner
+        vm.openPassportModal()
+        assertEquals(ActiveOverlay.PassportModal, vm.uiState.value.activeOverlay)
+        assertNull(vm.uiState.value.passportUnlockBanner)
+        vm.dismissOverlay()
+
+        // 7. Persistence round-trip restores all 8 stamps, 6 badges, and town best scores
+        val restoredVm = FaradayGameViewModel()
+        restoredVm.attachProgressStore(SharedPrefsGameProgressStore(context))
+        assertEquals(PassportStampId.entries.toSet(), restoredVm.uiState.value.unlockedPassportStamps)
+        assertEquals(PassportBadgeId.entries.toSet(), restoredVm.uiState.value.unlockedPassportBadges)
+        assertEquals(410, restoredVm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.APOTHECARY_BREW])
+        assertEquals(465, restoredVm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.QUANTUM_BAKERY])
+        assertEquals(450, restoredVm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.MOON_LAB_CONTRAPTIONS])
+
+        // 8. Starting a New Story preserves Explorer's Stamp Passport & personal bests
+        restoredVm.startNewAdventure()
+        assertEquals(PassportStampId.entries.toSet(), restoredVm.uiState.value.unlockedPassportStamps)
+        assertEquals(PassportBadgeId.entries.toSet(), restoredVm.uiState.value.unlockedPassportBadges)
+        assertEquals(410, restoredVm.uiState.value.houseMiniGameBestScores[HouseMiniGameType.APOTHECARY_BREW])
     }
 }

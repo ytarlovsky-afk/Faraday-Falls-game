@@ -14,6 +14,8 @@ import com.example.model.ManualEntryCategory
 import com.example.model.MudroomItemId
 import com.example.model.MudroomState
 import com.example.model.OrganizedManualEntry
+import com.example.model.PassportBadgeId
+import com.example.model.PassportStampId
 import com.example.model.PuzzleType
 import com.example.model.RoomId
 import com.example.model.SmartHousePuzzleState
@@ -51,6 +53,8 @@ data class SavedGameProgress(
     val expressHighScore: Int,
     val expressRewardClaimed: Boolean,
     val houseMiniGameBestScores: Map<HouseMiniGameType, Int> = emptyMap(),
+    val unlockedPassportStamps: Set<PassportStampId> = emptySet(),
+    val unlockedPassportBadges: Set<PassportBadgeId> = emptySet(),
     val journal: List<JournalEntry>,
     val dialogueHistory: List<DialogueLogEntry> = emptyList()
 ) {
@@ -89,6 +93,8 @@ data class SavedGameProgress(
             houseScoresObj.put(gameType.name, score)
         }
         root.put("houseMiniGameBestScores", houseScoresObj)
+        root.put("unlockedPassportStamps", JSONArray(unlockedPassportStamps.map { it.name }))
+        root.put("unlockedPassportBadges", JSONArray(unlockedPassportBadges.map { it.name }))
 
         val ch1Obj = JSONObject().apply {
             val c = chapterOneState
@@ -225,6 +231,20 @@ data class SavedGameProgress(
                     put(k, maxOf(this[k] ?: 0, v))
                 }
             },
+            unlockedPassportStamps = buildSet {
+                addAll(base.unlockedPassportStamps)
+                addAll(unlockedPassportStamps)
+                houseMiniGameBestScores.forEach { (k, v) ->
+                    if (v > 0) add(PassportStampId.forMiniGame(k))
+                }
+                if (maxOf(base.whistleStopExpress.highScore, expressHighScore) > 0) {
+                    add(PassportStampId.WHISTLE_STOP_EXPRESS)
+                }
+            },
+            unlockedPassportBadges = buildSet {
+                addAll(base.unlockedPassportBadges)
+                addAll(unlockedPassportBadges)
+            },
             journal = journal,
             dialogueHistory = dialogueHistory,
             storyBannerText = banner,
@@ -258,6 +278,8 @@ data class SavedGameProgress(
             expressHighScore = state.whistleStopExpress.highScore,
             expressRewardClaimed = state.whistleStopExpress.rewardClaimed,
             houseMiniGameBestScores = state.houseMiniGameBestScores,
+            unlockedPassportStamps = state.unlockedPassportStamps,
+            unlockedPassportBadges = state.unlockedPassportBadges,
             journal = state.journal.take(40),
             dialogueHistory = state.dialogueHistory.take(30)
         )
@@ -435,6 +457,8 @@ data class SavedGameProgress(
                         }
                     }
                 },
+                unlockedPassportStamps = readEnumList("unlockedPassportStamps") { enumValueOrNull<PassportStampId>(it) }.toSet(),
+                unlockedPassportBadges = readEnumList("unlockedPassportBadges") { enumValueOrNull<PassportBadgeId>(it) }.toSet(),
                 journal = journalEntries,
                 dialogueHistory = dialogueEntries
             )

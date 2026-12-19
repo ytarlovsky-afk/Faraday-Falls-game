@@ -140,6 +140,8 @@ fun FaradayFallsApp(
                 solvedPuzzles = uiState.solvedPuzzles,
                 expressHighScore = uiState.whistleStopExpress.highScore,
                 houseMiniGameBestScores = uiState.houseMiniGameBestScores,
+                unlockedPassportStamps = uiState.unlockedPassportStamps,
+                unlockedPassportBadges = uiState.unlockedPassportBadges,
                 onExploreWorld = { viewModel.startFreeExploration() },
                 onStartNew = { viewModel.startNewAdventure() },
                 onContinue = { viewModel.resumeAdventure() },
@@ -161,6 +163,12 @@ fun FaradayFallsApp(
                 onDiscoverWorldSpot = viewModel::discoverWorldSpot,
                 onDismissDiscovery = viewModel::dismissWorldDiscovery,
                 onOpenJournal = viewModel::openJournal,
+                onOpenPassport = viewModel::openPassportModal,
+                onOpenHouseMiniGame = viewModel::openHouseMiniGame,
+                onQuickPlayExpress = {
+                    viewModel.travelToRoom(com.example.model.RoomId.GRAVY_TRAIN, startAtExterior = false)
+                    viewModel.openWhistleStopExpress(resetOrder = false)
+                },
                 onReopenDialogue = viewModel::reopenDialogueFromHistory,
                 onDismissOverlay = viewModel::dismissOverlay,
                 onToggleOrientation = toggleOrientation,
@@ -227,7 +235,13 @@ fun FaradayFallsApp(
                 onPantryAction = viewModel::handlePantryAction,
                 onResumeStory = viewModel::resumeStoryMode,
                 onOpenHouseMiniGame = viewModel::openHouseMiniGame,
-                onRecordHouseMiniGameScore = viewModel::recordHouseMiniGameScore
+                onRecordHouseMiniGameScore = viewModel::recordHouseMiniGameScore,
+                onOpenPassport = viewModel::openPassportModal,
+                onDismissPassportBanner = viewModel::dismissPassportBanner,
+                onQuickPlayExpressFromPassport = {
+                    viewModel.travelToRoom(com.example.model.RoomId.GRAVY_TRAIN, startAtExterior = false)
+                    viewModel.openWhistleStopExpress(resetOrder = false)
+                }
             )
 
             ScreenMode.FINALE -> FinaleScreen(

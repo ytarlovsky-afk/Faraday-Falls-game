@@ -38,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.ScreenRotation
@@ -203,6 +204,7 @@ fun DominiOrnateWoodHeader(
     onOpenWorld: () -> Unit = {},
     onOpenMap: () -> Unit,
     onOpenJournal: () -> Unit,
+    onOpenPassport: () -> Unit = {},
     onToggleOrientation: () -> Unit,
     onToggleDebugHotspots: () -> Unit
 ) {
@@ -354,6 +356,17 @@ fun DominiOrnateWoodHeader(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.MenuBook,
                         contentDescription = stringResource(R.string.cd_journal),
+                        tint = BrassLight,
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+                IconButton(
+                    onClick = onOpenPassport,
+                    modifier = Modifier.testTag("hud_passport_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.EmojiEvents,
+                        contentDescription = "Open Explorer's Stamp Passport",
                         tint = BrassLight,
                         modifier = Modifier.size(21.dp)
                     )

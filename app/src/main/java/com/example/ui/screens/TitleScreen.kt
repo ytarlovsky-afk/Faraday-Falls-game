@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material3.Icon
@@ -73,15 +74,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.model.HouseMiniGameType
+import com.example.model.PassportBadgeId
+import com.example.model.PassportStampId
 import com.example.model.PuzzleType
 import com.example.model.RoomId
+import com.example.ui.components.ExplorerPassportDialog
 import com.example.ui.components.SnowfallOverlay
 import com.example.ui.theme.FrauncesFontFamily
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private enum class TitleModalState { NONE, BOOK_READER, PUZZLE_HUB }
+private enum class TitleModalState { NONE, BOOK_READER, PUZZLE_HUB, PASSPORT }
 
 private enum class PlaqueTheme {
     CONTINUE_TWILIGHT,
@@ -167,6 +171,8 @@ fun TitleScreen(
     solvedPuzzles: Set<PuzzleType> = emptySet(),
     expressHighScore: Int = 0,
     houseMiniGameBestScores: Map<HouseMiniGameType, Int> = emptyMap(),
+    unlockedPassportStamps: Set<PassportStampId> = emptySet(),
+    unlockedPassportBadges: Set<PassportBadgeId> = emptySet(),
     onExploreWorld: () -> Unit = {},
     onStartNew: () -> Unit,
     onContinue: () -> Unit,
@@ -269,6 +275,12 @@ fun TitleScreen(
                             tag = "feature_card_cozy_puzzles",
                             onClick = { activeModal = TitleModalState.PUZZLE_HUB }
                         )
+                        SubtleCornerIconButton(
+                            icon = Icons.Rounded.EmojiEvents,
+                            contentDescription = "Open Explorer's Stamp Passport (${unlockedPassportStamps.size}/${PassportStampId.entries.size})",
+                            tag = "title_passport_button",
+                            onClick = { activeModal = TitleModalState.PASSPORT }
+                        )
                     }
 
                     SubtleCornerIconButton(
@@ -358,6 +370,16 @@ fun TitleScreen(
                     CozyPuzzleMode.HOUSE_MINIGAME -> entry.houseMiniGameType?.let(onOpenHouseMiniGame)
                 }
             }
+        )
+
+        TitleModalState.PASSPORT -> ExplorerPassportDialog(
+            unlockedStamps = unlockedPassportStamps,
+            unlockedBadges = unlockedPassportBadges,
+            houseBestScores = houseMiniGameBestScores,
+            expressHighScore = expressHighScore,
+            onLaunchMiniGame = onOpenHouseMiniGame,
+            onLaunchExpress = onQuickPlayExpress,
+            onDismiss = { activeModal = TitleModalState.NONE }
         )
 
         TitleModalState.NONE -> Unit

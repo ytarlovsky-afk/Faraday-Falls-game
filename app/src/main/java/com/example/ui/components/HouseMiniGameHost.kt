@@ -1,12 +1,18 @@
 package com.example.ui.components
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +23,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,6 +47,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -52,6 +60,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +72,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.R
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -235,6 +247,33 @@ fun HouseMiniGameDialogHost(
                                 onDismiss()
                             }
                         )
+
+                        HouseMiniGameType.APOTHECARY_BREW -> ApothecaryBrewGameContent(
+                            bestScore = sessionBest,
+                            onScoreChanged = { score, finished -> reportScore(score, finished) },
+                            onExit = {
+                                if (liveScore > 0) onRecordScore(gameType, liveScore)
+                                onDismiss()
+                            }
+                        )
+
+                        HouseMiniGameType.QUANTUM_BAKERY -> QuantumBakeryGameContent(
+                            bestScore = sessionBest,
+                            onScoreChanged = { score, finished -> reportScore(score, finished) },
+                            onExit = {
+                                if (liveScore > 0) onRecordScore(gameType, liveScore)
+                                onDismiss()
+                            }
+                        )
+
+                        HouseMiniGameType.MOON_LAB_CONTRAPTIONS -> MoonLabContraptionsGameContent(
+                            bestScore = sessionBest,
+                            onScoreChanged = { score, finished -> reportScore(score, finished) },
+                            onExit = {
+                                if (liveScore > 0) onRecordScore(gameType, liveScore)
+                                onDismiss()
+                            }
+                        )
                     }
                 }
             }
@@ -275,14 +314,32 @@ internal fun ScorePillBadge(
 }
 
 // =========================================================================
-// 1. KITCHEN ROTATING PANTRY INGREDIENT DASH (Cozy & Untimed)
+// 1. KITCHEN ROTATING PANTRY HIDDEN-OBJECT SEARCH (Cozy & Untimed)
 // =========================================================================
 
-private data class PantryShelf(
+private data class PantryHiddenItem(
+    val name: String,
+    val clue: String,
+    val cx: Float, // normalized 0..1 on 1200x896 pantry artwork
+    val cy: Float,
+    val w: Float,
+    val h: Float
+) {
+    fun contains(nx: Float, ny: Float, pad: Float = 0.025f): Boolean {
+        val halfW = w * 0.5f + pad
+        val halfH = h * 0.5f + pad
+        return kotlin.math.abs(nx - cx) <= halfW && kotlin.math.abs(ny - cy) <= halfH
+    }
+}
+
+private data class PantryBay(
+    val id: Int,
+    val shortTab: String,
     val title: String,
     val subtitle: String,
     val accent: Color,
-    val items: List<Pair<String, String>> // emoji to name
+    val imageRes: Int,
+    val items: List<PantryHiddenItem>
 )
 
 private data class CozyRecipe(
@@ -291,62 +348,155 @@ private data class CozyRecipe(
     val ingredients: List<String>
 )
 
-private val pantryShelves = listOf(
-    PantryShelf(
-        title = "Warm Drinks & Spices",
-        subtitle = "Shelf 1 of 6 • Brass Rack A",
+private data class PantryTapEffect(
+    val nx: Float,
+    val ny: Float,
+    val isHit: Boolean,
+    val label: String,
+    val createdMs: Long
+)
+
+private val pantryBays = listOf(
+    PantryBay(
+        id = 0,
+        shortTab = "Bay 1",
+        title = "Cocoa, Spices & Winter Treats",
+        subtitle = "Bay 1 of 3 • Brass Carousel Rack A",
         accent = Color(0xFFFFB74D),
-        items = listOf("🍫" to "Cocoa Powder", "🌿" to "Cinnamon Stick", "🌰" to "Nutmeg")
+        imageRes = R.drawable.img_pantry_bay_cocoa_spices,
+        items = listOf(
+            PantryHiddenItem(
+                name = "Cocoa Powder",
+                clue = "Burgundy & brass cocoa tin with dark chocolate chunks on the upper-left shelf",
+                cx = 0.24f, cy = 0.26f, w = 0.20f, h = 0.20f
+            ),
+            PantryHiddenItem(
+                name = "Marshmallows",
+                clue = "Clear glass jar packed with fluffy white marshmallows on the upper-right shelf",
+                cx = 0.79f, cy = 0.25f, w = 0.14f, h = 0.19f
+            ),
+            PantryHiddenItem(
+                name = "Cinnamon Stick",
+                clue = "Twine-tied bundle of cinnamon sticks in a small dish on the middle shelf",
+                cx = 0.50f, cy = 0.50f, w = 0.16f, h = 0.14f
+            ),
+            PantryHiddenItem(
+                name = "Peppermint Tea",
+                clue = "Green-tinted apothecary jar with mint leaves on the lower-left shelf",
+                cx = 0.22f, cy = 0.73f, w = 0.14f, h = 0.22f
+            ),
+            PantryHiddenItem(
+                name = "Ginger Snaps",
+                clue = "Holly cookie jar & star-shaped gingerbread cookies on the lower-right shelf",
+                cx = 0.84f, cy = 0.76f, w = 0.17f, h = 0.24f
+            )
+        )
     ),
-    PantryShelf(
-        title = "Sweet Syrups & Honey",
-        subtitle = "Shelf 2 of 6 • Brass Rack B",
+    PantryBay(
+        id = 1,
+        shortTab = "Bay 2",
+        title = "Honey, Syrups & Coffee Vault",
+        subtitle = "Bay 2 of 3 • Brass Carousel Rack B",
         accent = Color(0xFFFFD54F),
-        items = listOf("🍯" to "Crystallized Honey", "🍁" to "Maple Syrup", "🌼" to "Vanilla Bean")
+        imageRes = R.drawable.img_pantry_bay_honey_coffee,
+        items = listOf(
+            PantryHiddenItem(
+                name = "Crystallized Honey",
+                clue = "Glowing golden beehive honey pot with a wooden dipper on the upper-left shelf",
+                cx = 0.31f, cy = 0.35f, w = 0.15f, h = 0.18f
+            ),
+            PantryHiddenItem(
+                name = "Coffee Beans",
+                clue = "Burlap pouch & copper canister spilling roasted coffee beans on the upper-right shelf",
+                cx = 0.785f, cy = 0.345f, w = 0.22f, h = 0.19f
+            ),
+            PantryHiddenItem(
+                name = "Maple Syrup",
+                clue = "Amber glass jug with a golden maple leaf tag on the middle-left shelf",
+                cx = 0.295f, cy = 0.635f, w = 0.14f, h = 0.25f
+            ),
+            PantryHiddenItem(
+                name = "Mountain Cream",
+                clue = "White-and-blue floral alpine ceramic pitcher on the lower-center shelf",
+                cx = 0.55f, cy = 0.77f, w = 0.14f, h = 0.17f
+            ),
+            PantryHiddenItem(
+                name = "Vanilla Bean",
+                clue = "Tall glass vial holding dark vanilla bean pods & star anise on the lower-right shelf",
+                cx = 0.82f, cy = 0.69f, w = 0.13f, h = 0.31f
+            )
+        )
     ),
-    PantryShelf(
-        title = "Baking & Pancakes",
-        subtitle = "Shelf 3 of 6 • Brass Rack C",
-        accent = Color(0xFFE6A756),
-        items = listOf("🥞" to "Pancake Flour", "🧁" to "Brown Sugar", "🌾" to "Rolled Oats")
-    ),
-    PantryShelf(
-        title = "Finn's Coffee & Tea Vault",
-        subtitle = "Shelf 4 of 6 • Brass Rack D",
-        accent = Color(0xFFBC8F6A),
-        items = listOf("☕" to "Coffee Beans", "🍵" to "Peppermint Tea", "✨" to "Cardamom")
-    ),
-    PantryShelf(
-        title = "Cozy Toppings",
-        subtitle = "Shelf 5 of 6 • Brass Rack E",
-        accent = Color(0xFFF48FB1),
-        items = listOf("☁️" to "Marshmallows", "🍦" to "Whipped Cream", "🍪" to "Ginger Snaps")
-    ),
-    PantryShelf(
-        title = "Chilled Dairy & Fruit",
-        subtitle = "Shelf 6 of 6 • Brass Rack F",
+    PantryBay(
+        id = 2,
+        shortTab = "Bay 3",
+        title = "Alpine Baking & Chilled Fruit",
+        subtitle = "Bay 3 of 3 • Brass Carousel Rack C",
         accent = Color(0xFF81D4FA),
-        items = listOf("🫐" to "Wild Blueberries", "🧈" to "Sweet Butter", "🥛" to "Mountain Cream")
+        imageRes = R.drawable.img_pantry_bay_alpine_baking,
+        items = listOf(
+            PantryHiddenItem(
+                name = "Wild Blueberries",
+                clue = "Woven wicker basket brimming with deep indigo blueberries on the upper-left shelf",
+                cx = 0.24f, cy = 0.31f, w = 0.22f, h = 0.30f
+            ),
+            PantryHiddenItem(
+                name = "Rolled Oats",
+                clue = "Tall glass canister packed with golden rolled oats on the upper-right shelf",
+                cx = 0.785f, cy = 0.335f, w = 0.15f, h = 0.26f
+            ),
+            PantryHiddenItem(
+                name = "Pancake Flour",
+                clue = "Open canvas flour sack with a wooden scoop on the middle-center shelf",
+                cx = 0.495f, cy = 0.58f, w = 0.19f, h = 0.24f
+            ),
+            PantryHiddenItem(
+                name = "Sweet Butter",
+                clue = "Blue-and-white alpine ceramic butter dish on the lower-left shelf",
+                cx = 0.24f, cy = 0.76f, w = 0.22f, h = 0.21f
+            ),
+            PantryHiddenItem(
+                name = "Brown Sugar",
+                clue = "Dark glazed earthenware jar of brown sugar with a wooden spoon on the lower-right shelf",
+                cx = 0.79f, cy = 0.74f, w = 0.17f, h = 0.28f
+            )
+        )
     )
 )
 
 private val sterlingRecipes = listOf(
     CozyRecipe(
         title = "Snow-Day Cinnamon Cocoa",
-        storyNote = "Warm mugs for Zoey & Ayla after sledding!",
-        ingredients = listOf("Cocoa Powder", "Marshmallows", "Cinnamon Stick")
+        storyNote = "Scan the warm pantry shelves for Zoey & Ayla's after-sledding cocoa!",
+        ingredients = listOf("Cocoa Powder", "Cinnamon Stick", "Marshmallows")
     ),
     CozyRecipe(
         title = "Finn's Fractional Coffee",
-        storyNote = "Distilled to scientific perfection—no pudding required.",
+        storyNote = "Rotate the wooden carousel to track down Finn's scientific morning brew.",
         ingredients = listOf("Coffee Beans", "Crystallized Honey", "Mountain Cream")
     ),
     CozyRecipe(
         title = "Starlight Blueberry Pancakes",
-        storyNote = "Plate them fast before the dining table gets hungry!",
+        storyNote = "Search across the baking & syrup bays before the dining table gets hungry!",
         ingredients = listOf("Pancake Flour", "Wild Blueberries", "Maple Syrup")
+    ),
+    CozyRecipe(
+        title = "Fireside Vanilla Tea & Cookies",
+        storyNote = "Spot these three cozy nightcap treats hidden across the rotating bays.",
+        ingredients = listOf("Peppermint Tea", "Vanilla Bean", "Ginger Snaps")
     )
 )
+
+private val pantryDistractorNotes = listOf(
+    "Just pickled mountain pears on the cedar shelf—keep scanning!",
+    "A jar of alpine dried orange slices—not on this recipe card!",
+    "Ooh, spiced apple butter! Tasty, though not what we need right now.",
+    "Brass measuring cups and cedar preserves—keep looking closely!",
+    "The Benevolent Overlord hums warmly as you peek behind the jars."
+)
+
+private fun findBayForIngredient(name: String): PantryBay? =
+    pantryBays.firstOrNull { bay -> bay.items.any { it.name == name } }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -356,41 +506,149 @@ private fun PantryDashGameContent(
     onExit: () -> Unit
 ) {
     var recipeIndex by remember { mutableIntStateOf(0) }
-    var shelfIndex by remember { mutableIntStateOf(0) }
+    var bayIndex by remember { mutableIntStateOf(0) }
+    var spinDirection by remember { mutableIntStateOf(1) }
     var score by remember { mutableIntStateOf(0) }
     var streak by remember { mutableIntStateOf(0) }
     var spinsThisRecipe by remember { mutableIntStateOf(0) }
+    var distractorTapCount by remember { mutableIntStateOf(0) }
     var roundFinished by remember { mutableStateOf(false) }
+    var hintTargetName by remember { mutableStateOf<String?>(null) }
     var statusNote by remember {
-        mutableStateOf("Spin the brass carousel and tap ingredients matching the recipe card!")
+        mutableStateOf("Search the wooden shelves and tap each ingredient directly inside the pantry!")
     }
+    var tapEffect by remember { mutableStateOf<PantryTapEffect?>(null) }
+    var animClock by remember { mutableFloatStateOf(0f) }
     val collected = remember { mutableStateListOf<String>() }
 
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(40L)
+            animClock += 0.04f
+            val eff = tapEffect
+            if (eff != null && System.currentTimeMillis() - eff.createdMs > 1100L) {
+                tapEffect = null
+            }
+        }
+    }
+
     val currentRecipe = sterlingRecipes[recipeIndex.coerceIn(0, sterlingRecipes.lastIndex)]
-    val currentShelf = pantryShelves[shelfIndex]
+    val currentBay = pantryBays[bayIndex]
+
+    fun spinBay(delta: Int) {
+        if (roundFinished) return
+        spinDirection = if (delta >= 0) 1 else -1
+        bayIndex = (bayIndex + delta + pantryBays.size) % pantryBays.size
+        spinsThisRecipe++
+        tapEffect = null
+    }
+
+    fun selectBay(targetIdx: Int) {
+        if (roundFinished || targetIdx == bayIndex) return
+        spinDirection = if (targetIdx > bayIndex) 1 else -1
+        bayIndex = targetIdx.coerceIn(0, pantryBays.lastIndex)
+        spinsThisRecipe++
+        tapEffect = null
+    }
+
+    fun triggerFluffHint() {
+        val nextMissing = currentRecipe.ingredients.firstOrNull { it !in collected } ?: return
+        val bay = findBayForIngredient(nextMissing) ?: return
+        val item = bay.items.first { it.name == nextMissing }
+        hintTargetName = nextMissing
+        statusNote = if (bay.id == bayIndex) {
+            "Fluff's Hint: Look for $nextMissing — ${item.clue}!"
+        } else {
+            "Fluff's Hint: Spin to ${bay.shortTab} (${bay.title}) to spot $nextMissing!"
+        }
+    }
 
     fun resetRound() {
         recipeIndex = 0
-        shelfIndex = 0
+        bayIndex = 0
+        spinDirection = 1
         score = 0
         streak = 0
         spinsThisRecipe = 0
+        distractorTapCount = 0
         roundFinished = false
+        hintTargetName = null
+        tapEffect = null
         collected.clear()
-        statusNote = "Spin the brass carousel and tap ingredients matching the recipe card!"
+        statusNote = "Search the wooden shelves and tap each ingredient directly inside the pantry!"
         onScoreChanged(0, false)
+    }
+
+    fun handleShelfTap(nx: Float, ny: Float) {
+        if (roundFinished) return
+        val tappedItem = currentBay.items
+            .filter { it.contains(nx, ny) }
+            .minByOrNull { item ->
+                val dx = nx - item.cx
+                val dy = ny - item.cy
+                dx * dx + dy * dy
+            }
+
+        if (tappedItem == null) {
+            val note = pantryDistractorNotes[distractorTapCount % pantryDistractorNotes.size]
+            distractorTapCount++
+            tapEffect = PantryTapEffect(nx, ny, isHit = false, label = "", createdMs = System.currentTimeMillis())
+            statusNote = note
+            return
+        }
+
+        val name = tappedItem.name
+        if (name in collected) {
+            tapEffect = PantryTapEffect(tappedItem.cx, tappedItem.cy, isHit = true, label = "✓", createdMs = System.currentTimeMillis())
+            statusNote = "You already found $name for ${currentRecipe.title}!"
+        } else if (name in currentRecipe.ingredients) {
+            collected.add(name)
+            if (hintTargetName == name) hintTargetName = null
+            streak += 1
+            val gained = 50 + (streak - 1) * 15
+            score += gained
+            tapEffect = PantryTapEffect(
+                nx = tappedItem.cx,
+                ny = tappedItem.cy,
+                isHit = true,
+                label = "+$gained",
+                createdMs = System.currentTimeMillis()
+            )
+            if (collected.size >= currentRecipe.ingredients.size) {
+                val efficiencyBonus = (80 - spinsThisRecipe * 8).coerceAtLeast(25)
+                score += efficiencyBonus
+                if (recipeIndex + 1 < sterlingRecipes.size) {
+                    statusNote = "Plated ${currentRecipe.title}! +$efficiencyBonus cozy bonus — next recipe ready!"
+                    recipeIndex += 1
+                    collected.clear()
+                    spinsThisRecipe = 0
+                    hintTargetName = null
+                    onScoreChanged(score, false)
+                } else {
+                    roundFinished = true
+                    onScoreChanged(score, true)
+                }
+            } else {
+                statusNote = "Found $name on the shelf! (+$gained pts)"
+                onScoreChanged(score, false)
+            }
+        } else {
+            streak = 0
+            tapEffect = PantryTapEffect(tappedItem.cx, tappedItem.cy, isHit = false, label = "", createdMs = System.currentTimeMillis())
+            statusNote = "You spotted $name! Keep it in mind for another recipe — check your list above."
+        }
     }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (roundFinished) {
             HouseGameSummaryCard(
-                headline = "Dinner Served Before the Table Ate It!",
-                detail = "All 3 Sterling family recipes plated smoothly—even The Benevolent Overlord is humming in approval.",
+                headline = "Every Pantry Treasure Found!",
+                detail = "All ${sterlingRecipes.size} Sterling family recipes gathered straight from the rotating shelves—even The Benevolent Overlord is humming in approval.",
                 score = score,
                 bestScore = maxOf(bestScore, score),
                 onPlayAgain = ::resetRound,
@@ -399,15 +657,15 @@ private fun PantryDashGameContent(
             return@Column
         }
 
-        // Recipe Order Parchment Card
+        // Compact Recipe Search Checklist + Cozy Fluff Hint Button
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(14.dp),
             color = Color(0xFF282018),
-            border = BorderStroke(1.4.dp, BrassMid),
+            border = BorderStroke(1.3.dp, BrassMid),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
@@ -415,42 +673,73 @@ private fun PantryDashGameContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Recipe ${recipeIndex + 1}/${sterlingRecipes.size}: ${currentRecipe.title}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = BrassLight
-                    )
-                    if (streak > 1) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Streak ×$streak",
+                            text = "Recipe ${recipeIndex + 1}/${sterlingRecipes.size}: ${currentRecipe.title}",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = BrassLight
+                        )
+                        Text(
+                            text = currentRecipe.storyNote,
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF81C784)
+                            color = CreamMutedText
                         )
                     }
+                    Surface(
+                        onClick = ::triggerFluffHint,
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xFF1D3557),
+                        border = BorderStroke(1.dp, Color(0xFF81D4FA)),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("pantry_fluff_hint")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Search,
+                                contentDescription = "Fluff Pantry Hint",
+                                tint = Color(0xFF81D4FA),
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "Hint",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = ChampagneText
+                            )
+                        }
+                    }
                 }
-                Text(
-                    text = currentRecipe.storyNote,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = CreamMutedText
-                )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     currentRecipe.ingredients.forEach { ing ->
                         val gotIt = ing in collected
+                        val isHinted = hintTargetName == ing && !gotIt
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (gotIt) EvergreenPine.copy(alpha = 0.85f) else SlateCard,
+                            color = when {
+                                gotIt -> EvergreenPine.copy(alpha = 0.85f)
+                                isHinted -> Color(0xFF4A3514)
+                                else -> SlateCard
+                            },
                             border = BorderStroke(
                                 1.dp,
-                                if (gotIt) Color(0xFFA5D6A7) else BrassMid.copy(alpha = 0.5f)
+                                when {
+                                    gotIt -> Color(0xFFA5D6A7)
+                                    isHinted -> BrassLight
+                                    else -> BrassMid.copy(alpha = 0.5f)
+                                }
                             )
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
@@ -459,7 +748,7 @@ private fun PantryDashGameContent(
                                         imageVector = Icons.Rounded.CheckCircle,
                                         contentDescription = null,
                                         tint = Color(0xFFA5D6A7),
-                                        modifier = Modifier.size(14.dp)
+                                        modifier = Modifier.size(13.dp)
                                     )
                                 }
                                 Text(
@@ -471,31 +760,194 @@ private fun PantryDashGameContent(
                             }
                         }
                     }
+                    if (streak > 1) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color(0xFF1B3B2B),
+                            border = BorderStroke(1.dp, Color(0xFF81C784))
+                        ) {
+                            Text(
+                                text = "Streak ×$streak",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color(0xFFA5D6A7),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        // Motorized Rotating Pantry Carousel Display
+        // Rotating Pantry Interior Viewport + Bay Spin Controls
         Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = Color(0xFF171E2E),
-            border = BorderStroke(1.5.dp, currentShelf.accent.copy(alpha = 0.7f)),
+            shape = RoundedCornerShape(16.dp),
+            color = Color(0xFF141B29),
+            border = BorderStroke(1.5.dp, currentBay.accent.copy(alpha = 0.72f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier.padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier.padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                // Interactive Illustrated Pantry Scene (exact 1200:896 aspect ratio for pinpoint taps!)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1200f / 896f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(1.2.dp, BrassMid.copy(alpha = 0.65f), RoundedCornerShape(12.dp))
+                        .pointerInput(bayIndex) {
+                            var accumDrag = 0f
+                            detectHorizontalDragGestures(
+                                onDragStart = { accumDrag = 0f },
+                                onHorizontalDrag = { _, dragAmount -> accumDrag += dragAmount },
+                                onDragEnd = {
+                                    if (accumDrag > 70f) spinBay(-1)
+                                    else if (accumDrag < -70f) spinBay(1)
+                                }
+                            )
+                        }
+                        .pointerInput(bayIndex, recipeIndex, collected.size, roundFinished) {
+                            detectTapGestures { offset ->
+                                val nx = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
+                                val ny = (offset.y / size.height.toFloat()).coerceIn(0f, 1f)
+                                handleShelfTap(nx, ny)
+                            }
+                        }
+                        .testTag("pantry_search_scene")
+                ) {
+                    AnimatedContent(
+                        targetState = bayIndex,
+                        transitionSpec = {
+                            if (spinDirection >= 0) {
+                                (slideInHorizontally { it / 2 } + fadeIn()) togetherWith
+                                    (slideOutHorizontally { -it / 2 } + fadeOut())
+                            } else {
+                                (slideInHorizontally { -it / 2 } + fadeIn()) togetherWith
+                                    (slideOutHorizontally { it / 2 } + fadeOut())
+                            }
+                        },
+                        label = "pantry_bay_spin"
+                    ) { targetIdx ->
+                        val bay = pantryBays[targetIdx]
+                        Image(
+                            painter = painterResource(id = bay.imageRes),
+                            contentDescription = "Inside Sterling Rotating Pantry: ${bay.title}",
+                            contentScale = ContentScale.FillBounds,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+
+                    // Overlay Canvas: Collected checkmarks, Fluff's golden pulsing hint spotlight, and tap bursts
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val pulse = (kotlin.math.sin(animClock * 4.5f) * 0.5f + 0.5f)
+
+                        // Highlight already-found items in this bay for the active recipe
+                        currentBay.items.forEach { item ->
+                            val cx = item.cx * size.width
+                            val cy = item.cy * size.height
+                            val radius = (minOf(item.w * size.width, item.h * size.height) * 0.42f)
+                                .coerceIn(20f, 52f)
+
+                            if (item.name in collected) {
+                                drawCircle(
+                                    color = Color(0xFF4CAF50).copy(alpha = 0.22f),
+                                    radius = radius,
+                                    center = Offset(cx, cy)
+                                )
+                                drawCircle(
+                                    color = Color(0xFFA5D6A7).copy(alpha = 0.9f),
+                                    radius = radius,
+                                    center = Offset(cx, cy),
+                                    style = Stroke(width = 3.5f)
+                                )
+                                // Crisp green checkmark stroke inside ring
+                                drawLine(
+                                    color = Color(0xFFE8F5E9),
+                                    start = Offset(cx - radius * 0.36f, cy + radius * 0.02f),
+                                    end = Offset(cx - radius * 0.08f, cy + radius * 0.30f),
+                                    strokeWidth = 5f,
+                                    cap = StrokeCap.Round
+                                )
+                                drawLine(
+                                    color = Color(0xFFE8F5E9),
+                                    start = Offset(cx - radius * 0.08f, cy + radius * 0.30f),
+                                    end = Offset(cx + radius * 0.38f, cy - radius * 0.26f),
+                                    strokeWidth = 5f,
+                                    cap = StrokeCap.Round
+                                )
+                            } else if (hintTargetName == item.name) {
+                                // Cozy pulsing golden Fluff hint ring
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(
+                                            Color(0xFFFFD54F).copy(alpha = 0.38f + pulse * 0.18f),
+                                            Color.Transparent
+                                        ),
+                                        center = Offset(cx, cy),
+                                        radius = radius * (1.25f + pulse * 0.35f)
+                                    ),
+                                    radius = radius * (1.25f + pulse * 0.35f),
+                                    center = Offset(cx, cy)
+                                )
+                                drawCircle(
+                                    color = Color(0xFFFFE082).copy(alpha = 0.92f),
+                                    radius = radius * (0.92f + pulse * 0.16f),
+                                    center = Offset(cx, cy),
+                                    style = Stroke(width = 4f)
+                                )
+                            }
+                        }
+
+                        // Short-lived sparkle / ripple where player just tapped
+                        val eff = tapEffect
+                        if (eff != null) {
+                            val age = ((System.currentTimeMillis() - eff.createdMs) / 1100f).coerceIn(0f, 1f)
+                            val alpha = (1f - age).coerceIn(0f, 1f)
+                            val ex = eff.nx * size.width
+                            val ey = eff.ny * size.height
+                            if (eff.isHit) {
+                                val r = 18f + age * 46f
+                                drawCircle(
+                                    color = Color(0xFFFFD54F).copy(alpha = alpha * 0.85f),
+                                    radius = r,
+                                    center = Offset(ex, ey),
+                                    style = Stroke(width = 4.5f)
+                                )
+                                for (k in 0 until 8) {
+                                    val ang = (k * Math.PI / 4.0) + age * 0.9
+                                    val sr = 12f + age * 38f
+                                    drawCircle(
+                                        color = Color(0xFFFFF59D).copy(alpha = alpha),
+                                        radius = 4.5f * (1f - age * 0.5f),
+                                        center = Offset(
+                                            ex + (kotlin.math.cos(ang) * sr).toFloat(),
+                                            ey + (kotlin.math.sin(ang) * sr).toFloat()
+                                        )
+                                    )
+                                }
+                            } else {
+                                val r = 10f + age * 28f
+                                drawCircle(
+                                    color = Color(0xFFFFE0B2).copy(alpha = alpha * 0.7f),
+                                    radius = r,
+                                    center = Offset(ex, ey),
+                                    style = Stroke(width = 3f)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Brass Carousel Spin Controls & Bay Selector Tabs
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Surface(
-                        onClick = {
-                            shelfIndex = (shelfIndex - 1 + pantryShelves.size) % pantryShelves.size
-                            spinsThisRecipe++
-                        },
+                        onClick = { spinBay(-1) },
                         shape = CircleShape,
                         color = WoodHighlight,
                         border = BorderStroke(1.2.dp, BrassLight),
@@ -514,28 +966,66 @@ private fun PantryDashGameContent(
                     }
 
                     Column(
-                        modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = currentShelf.title,
-                            style = MaterialTheme.typography.titleSmall,
+                            text = currentBay.title,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.ExtraBold,
-                            color = currentShelf.accent,
-                            textAlign = TextAlign.Center
+                            color = currentBay.accent,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1
                         )
-                        Text(
-                            text = currentShelf.subtitle,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = CreamMutedText
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            val hintedBayId = hintTargetName?.let { findBayForIngredient(it)?.id }
+                            pantryBays.forEach { bay ->
+                                val selected = bay.id == bayIndex
+                                val isHintBay = hintedBayId == bay.id && !selected
+                                Surface(
+                                    onClick = { selectBay(bay.id) },
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = when {
+                                        selected -> BrassMid
+                                        isHintBay -> Color(0xFF4A3514)
+                                        else -> SlateCard
+                                    },
+                                    border = BorderStroke(
+                                        1.dp,
+                                        when {
+                                            selected -> BrassLight
+                                            isHintBay -> Color(0xFFFFD54F)
+                                            else -> BrassMid.copy(alpha = 0.4f)
+                                        }
+                                    ),
+                                    modifier = Modifier
+                                        .heightIn(min = 48.dp)
+                                        .testTag("pantry_bay_tab_${bay.id}")
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isHintBay) "★ ${bay.shortTab}" else bay.shortTab,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = if (selected) WoodDark else ChampagneText
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     Surface(
-                        onClick = {
-                            shelfIndex = (shelfIndex + 1) % pantryShelves.size
-                            spinsThisRecipe++
-                        },
+                        onClick = { spinBay(1) },
                         shape = CircleShape,
                         color = WoodHighlight,
                         border = BorderStroke(1.2.dp, BrassLight),
@@ -550,96 +1040,6 @@ private fun PantryDashGameContent(
                                 tint = ChampagneText,
                                 modifier = Modifier.size(28.dp)
                             )
-                        }
-                    }
-                }
-
-                // Shelf position indicator dots
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    pantryShelves.indices.forEach { idx ->
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 3.dp)
-                                .size(if (idx == shelfIndex) 10.dp else 7.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (idx == shelfIndex) BrassLight else CreamMutedText.copy(alpha = 0.3f)
-                                )
-                        )
-                    }
-                }
-
-                // 3 Tappable Jar/Ingredient Cards on Active Shelf
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    currentShelf.items.forEach { (emoji, name) ->
-                        val alreadyPicked = name in collected
-                        Surface(
-                            onClick = {
-                                if (alreadyPicked) {
-                                    statusNote = "You already plated $name for ${currentRecipe.title}!"
-                                } else if (name in currentRecipe.ingredients) {
-                                    collected.add(name)
-                                    streak += 1
-                                    val gained = 50 + (streak - 1) * 15
-                                    score += gained
-                                    if (collected.size >= currentRecipe.ingredients.size) {
-                                        val efficiencyBonus = (90 - spinsThisRecipe * 8).coerceAtLeast(30)
-                                        score += efficiencyBonus
-                                        if (recipeIndex + 1 < sterlingRecipes.size) {
-                                            statusNote = "Plated ${currentRecipe.title}! +$efficiencyBonus cozy spin bonus — next recipe!"
-                                            recipeIndex += 1
-                                            collected.clear()
-                                            spinsThisRecipe = 0
-                                            onScoreChanged(score, false)
-                                        } else {
-                                            roundFinished = true
-                                            onScoreChanged(score, true)
-                                        }
-                                    } else {
-                                        statusNote = "Grabbed $name! (+$gained pts)"
-                                        onScoreChanged(score, false)
-                                    }
-                                } else {
-                                    streak = 0
-                                    statusNote = "The Overlord gently slides $name back—check your recipe card!"
-                                }
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (alreadyPicked) EvergreenPine.copy(alpha = 0.55f) else WoodDark,
-                            border = BorderStroke(
-                                1.2.dp,
-                                if (alreadyPicked) Color(0xFFA5D6A7) else BrassMid.copy(alpha = 0.7f)
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 84.dp)
-                                .testTag("pantry_item_${name.lowercase().replace(" ", "_")}")
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 6.dp, vertical = 10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(text = emoji, fontSize = 26.sp)
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = name,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = ChampagneText,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 2
-                                )
-                            }
                         }
                     }
                 }

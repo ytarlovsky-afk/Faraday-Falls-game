@@ -44,6 +44,8 @@ import com.example.model.MudroomDropZone
 import com.example.model.MudroomItemId
 import com.example.model.MudroomState
 import com.example.model.OvenDialPuzzleState
+import com.example.model.PassportBadgeId
+import com.example.model.PassportStampId
 import com.example.model.PuzzleType
 import com.example.model.ResonantRingsPuzzleState
 import com.example.model.RoomId
@@ -141,7 +143,11 @@ class FaradayGameViewModel : ViewModel() {
 
     fun startNewAdventure() {
         val firstRoom = FaradayStoryData.roomFor(RoomId.EXTERIOR)
-        val savedHigh = maxOf(_uiState.value.whistleStopExpress.highScore, highScoreStore.getHighScore())
+        val prev = _uiState.value
+        val savedHigh = maxOf(prev.whistleStopExpress.highScore, highScoreStore.getHighScore())
+        val preservedHouseScores = prev.houseMiniGameBestScores
+        val preservedStamps = prev.unlockedPassportStamps
+        val preservedBadges = prev.unlockedPassportBadges
         progressStore.clearProgress()
         _uiState.value = GameUiState(
             screenMode = ScreenMode.PLAYING,
@@ -155,8 +161,11 @@ class FaradayGameViewModel : ViewModel() {
             hasSavedProgress = true,
             smartHouseState = SmartHousePuzzleState(activeView = SmartHouseView.LIVING_HEARTH),
             storyBannerText = "Chapter 1: The House That Ate Dinner — Admire the heated driveway and greet the Realtor!",
-            debugHotspots = _uiState.value.debugHotspots,
+            debugHotspots = prev.debugHotspots,
             whistleStopExpress = WhistleStopExpressState(highScore = savedHigh),
+            houseMiniGameBestScores = preservedHouseScores,
+            unlockedPassportStamps = preservedStamps,
+            unlockedPassportBadges = preservedBadges,
             lastSoundEvent = nextSound(SoundEffectType.CHIME),
             journal = listOf(
                 JournalEntry(
@@ -972,10 +981,22 @@ class FaradayGameViewModel : ViewModel() {
                 } else {
                     state.journal
                 }
+                val updatedStamps = state.unlockedPassportStamps + PassportStampId.WHISTLE_STOP_EXPRESS
+                val updatedBadges = evaluatePassportBadges(updatedStamps, state.unlockedPassportBadges)
+                val newStamp = PassportStampId.WHISTLE_STOP_EXPRESS !in state.unlockedPassportStamps
+                val newBadge = (updatedBadges - state.unlockedPassportBadges).firstOrNull()
+                val unlockToast = when {
+                    newBadge != null -> "Passport Badge Unlocked: ${newBadge.iconEmoji} ${newBadge.title}!"
+                    newStamp -> "Passport Stamp Earned: ${PassportStampId.WHISTLE_STOP_EXPRESS.iconEmoji} ${PassportStampId.WHISTLE_STOP_EXPRESS.title}!"
+                    else -> state.passportUnlockBanner
+                }
                 state.copy(
                     quarkEnergy = boostedEnergy,
                     dessertWorldClueUnlocked = true,
                     whistleStopExpress = finalExpress,
+                    unlockedPassportStamps = updatedStamps,
+                    unlockedPassportBadges = updatedBadges,
+                    passportUnlockBanner = unlockToast,
                     storyBannerText = rewardMsg,
                     journal = journalBonus,
                     lastSoundEvent = nextSound(SoundEffectType.VICTORY)
@@ -1190,7 +1211,14 @@ class FaradayGameViewModel : ViewModel() {
                 val houseGame = when (hotspot.id) {
                     "sledding_runner_sled" -> HouseMiniGameType.SLEDDING_RUN
                     "kids_starry_dome" -> HouseMiniGameType.CONSTELLATION_CONNECT
+                    "apothecary_herb_shelves" -> HouseMiniGameType.APOTHECARY_BREW
+                    "academy_moon_lab", "academy_main_hall", "academy_water_tower" -> HouseMiniGameType.MOON_LAB_CONTRAPTIONS
                     else -> null
+                }
+                val badgeText = when {
+                    houseGame == null -> "Faraday Falls Field Note"
+                    houseGame.isTownGame -> "Town Mini-Game"
+                    else -> "Cozy House Mini-Game"
                 }
                 _uiState.update {
                     it.copy(
@@ -1199,7 +1227,7 @@ class FaradayGameViewModel : ViewModel() {
                         activeOverlay = ActiveOverlay.MessageCard(
                             title = kind.title,
                             body = kind.story,
-                            badge = if (houseGame != null) "Cozy House Mini-Game" else "Faraday Falls Field Note",
+                            badge = badgeText,
                             launchMiniGame = houseGame,
                             launchMiniGameLabel = houseGame?.shortCta
                         )
@@ -1950,7 +1978,9 @@ class FaradayGameViewModel : ViewModel() {
                         activeOverlay = ActiveOverlay.MessageCard(
                             title = "The Mineral Cellar & Upper Ridge Stone",
                             body = cellarStory,
-                            badge = "Chapter 11 • Resonant Clue"
+                            badge = "Chapter 11 • Resonant Clue",
+                            launchMiniGame = HouseMiniGameType.APOTHECARY_BREW,
+                            launchMiniGameLabel = HouseMiniGameType.APOTHECARY_BREW.shortCta
                         )
                     )
                 }
@@ -1983,7 +2013,9 @@ class FaradayGameViewModel : ViewModel() {
                             title = if (!alreadyMixed) "Two-Rock Salve Mixed!" else "Apothecary Salve Bench",
                             body = salveStory,
                             badge = if (!alreadyMixed) "Chapter 11 • Remedy Ready" else "Apothecary Field Note",
-                            itemUnlocked = charmItem
+                            itemUnlocked = charmItem,
+                            launchMiniGame = HouseMiniGameType.APOTHECARY_BREW,
+                            launchMiniGameLabel = HouseMiniGameType.APOTHECARY_BREW.shortCta
                         )
                     )
                 }
@@ -2574,14 +2606,67 @@ class FaradayGameViewModel : ViewModel() {
         persistProgress()
     }
 
+    private fun evaluatePassportBadges(
+        stamps: Set<PassportStampId>,
+        existing: Set<PassportBadgeId>
+    ): Set<PassportBadgeId> = buildSet {
+        addAll(existing)
+        val houseStamps = setOf(
+            PassportStampId.PANTRY_DASH,
+            PassportStampId.SLEDDING_RUN,
+            PassportStampId.BUBBLE_POP,
+            PassportStampId.CONSTELLATION_CONNECT
+        )
+        if (houseStamps.all { it in stamps }) add(PassportBadgeId.SMART_HOUSE_EXPLORER)
+        if (PassportStampId.APOTHECARY_BREW in stamps) add(PassportBadgeId.MASTER_APOTHECARY)
+        if (PassportStampId.QUANTUM_BAKERY in stamps) add(PassportBadgeId.QUANTUM_PASTRY_CHEF)
+        if (PassportStampId.MOON_LAB_CONTRAPTIONS in stamps) add(PassportBadgeId.MOON_LAB_SCHOLAR)
+        if (PassportStampId.WHISTLE_STOP_EXPRESS in stamps) add(PassportBadgeId.EXPRESS_CONDUCTOR)
+        if (PassportStampId.entries.all { it in stamps }) add(PassportBadgeId.GRAND_FARADAY_COLLECTOR)
+    }
+
+    fun openPassportModal() {
+        _uiState.update {
+            it.copy(
+                activeOverlay = ActiveOverlay.PassportModal,
+                passportUnlockBanner = null,
+                lastSoundEvent = nextSound(SoundEffectType.CHIME)
+            )
+        }
+    }
+
+    fun dismissPassportBanner() {
+        _uiState.update { it.copy(passportUnlockBanner = null) }
+    }
+
     fun recordHouseMiniGameScore(gameType: HouseMiniGameType, score: Int) {
         if (score <= 0) return
-        val currentBest = _uiState.value.houseMiniGameBestScores[gameType] ?: 0
+        val stamp = PassportStampId.forMiniGame(gameType)
+        val curState = _uiState.value
+        val currentBest = curState.houseMiniGameBestScores[gameType] ?: 0
         val isNewBest = score > currentBest
-        if (!isNewBest) return
+        val isNewStamp = stamp !in curState.unlockedPassportStamps
+        val nextStamps = curState.unlockedPassportStamps + stamp
+        val nextBadges = evaluatePassportBadges(nextStamps, curState.unlockedPassportBadges)
+        val newlyUnlockedBadge = (nextBadges - curState.unlockedPassportBadges).firstOrNull()
+        if (!isNewBest && !isNewStamp && newlyUnlockedBadge == null) return
+
+        val bannerText = when {
+            newlyUnlockedBadge != null -> "Passport Badge Unlocked: ${newlyUnlockedBadge.iconEmoji} ${newlyUnlockedBadge.title}!"
+            isNewStamp -> "Passport Stamp Earned: ${stamp.iconEmoji} ${stamp.title}!"
+            else -> curState.passportUnlockBanner
+        }
         _uiState.update { cur ->
+            val updatedScores = if (isNewBest) {
+                cur.houseMiniGameBestScores + (gameType to score)
+            } else {
+                cur.houseMiniGameBestScores
+            }
             cur.copy(
-                houseMiniGameBestScores = cur.houseMiniGameBestScores + (gameType to score),
+                houseMiniGameBestScores = updatedScores,
+                unlockedPassportStamps = nextStamps,
+                unlockedPassportBadges = nextBadges,
+                passportUnlockBanner = bannerText,
                 lastSoundEvent = nextSound(SoundEffectType.VICTORY)
             )
         }

@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -137,6 +138,7 @@ import com.example.ui.components.DominiParchmentNarrativeFrame
 import com.example.ui.components.DominiSlateBottomHud
 import com.example.ui.components.DragPayload
 import com.example.ui.components.EndlessPantryDialog
+import com.example.ui.components.ExplorerPassportDialog
 import com.example.ui.components.FloatingDialogueOverlay
 import com.example.ui.components.HouseMiniGameDialogHost
 import com.example.ui.components.GravyTrainFinnFoodDialog
@@ -238,7 +240,10 @@ fun EscapeRoomScreen(
     onPantryAction: (String) -> Unit = {},
     onResumeStory: () -> Unit = {},
     onOpenHouseMiniGame: (HouseMiniGameType) -> Unit = {},
-    onRecordHouseMiniGameScore: (HouseMiniGameType, Int) -> Unit = { _, _ -> }
+    onRecordHouseMiniGameScore: (HouseMiniGameType, Int) -> Unit = { _, _ -> },
+    onOpenPassport: () -> Unit = {},
+    onDismissPassportBanner: () -> Unit = {},
+    onQuickPlayExpressFromPassport: () -> Unit = {}
 ) {
     BackHandler {
         when {
@@ -345,6 +350,7 @@ fun EscapeRoomScreen(
                         onOpenWorld = onOpenWorld,
                         onOpenMap = onOpenMap,
                         onOpenJournal = onOpenJournal,
+                        onOpenPassport = onOpenPassport,
                         onToggleOrientation = onToggleOrientation,
                         onToggleDebugHotspots = onToggleDebugHotspots
                     )
@@ -426,6 +432,7 @@ fun EscapeRoomScreen(
                     onOpenWorld = onOpenWorld,
                     onOpenMap = onOpenMap,
                     onOpenJournal = onOpenJournal,
+                    onOpenPassport = onOpenPassport,
                     onToggleOrientation = onToggleOrientation,
                     onToggleDebugHotspots = onToggleDebugHotspots
                 )
@@ -587,6 +594,38 @@ fun EscapeRoomScreen(
             }
         }
 
+        // Celebratory floating Passport Stamp / Badge unlock toast
+        state.passportUnlockBanner?.let { banner ->
+            Surface(
+                onClick = {
+                    onDismissPassportBanner()
+                    onOpenPassport()
+                },
+                shape = RoundedCornerShape(16.dp),
+                color = EvergreenPine.copy(alpha = 0.96f),
+                border = BorderStroke(1.5.dp, BrassLight),
+                shadowElevation = 10.dp,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 84.dp, start = 16.dp, end = 16.dp)
+                    .heightIn(min = 48.dp)
+                    .testTag("passport_unlock_banner")
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "$banner  •  View Passport",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = ChampagneText
+                    )
+                }
+            }
+        }
+
         // Story & Puzzle Modals (DialogueSequenceModal, MessageCard, and FluffHintModal are rendered
         // non-blockingly inside ZoomableDominiSceneViewport via FloatingDialogueOverlay!)
         when (val overlay = state.activeOverlay) {
@@ -621,6 +660,16 @@ fun EscapeRoomScreen(
                 gameType = overlay.gameType,
                 bestScore = state.houseMiniGameBestScores[overlay.gameType] ?: 0,
                 onRecordScore = onRecordHouseMiniGameScore,
+                onDismiss = onDismissOverlay
+            )
+
+            ActiveOverlay.PassportModal -> ExplorerPassportDialog(
+                unlockedStamps = state.unlockedPassportStamps,
+                unlockedBadges = state.unlockedPassportBadges,
+                houseBestScores = state.houseMiniGameBestScores,
+                expressHighScore = state.whistleStopExpress.highScore,
+                onLaunchMiniGame = onOpenHouseMiniGame,
+                onLaunchExpress = onQuickPlayExpressFromPassport,
                 onDismiss = onDismissOverlay
             )
 
@@ -1451,6 +1500,42 @@ private fun ZoomableDominiSceneViewport(
                         color = ChampagneText,
                         maxLines = 1
                     )
+                }
+            }
+        } else {
+            val townMiniGame = when (roomId) {
+                RoomId.APOTHECARY -> HouseMiniGameType.APOTHECARY_BREW
+                RoomId.RISING_SPOON -> HouseMiniGameType.QUANTUM_BAKERY
+                RoomId.FARADAY_ACADEMY -> HouseMiniGameType.MOON_LAB_CONTRAPTIONS
+                else -> null
+            }
+            if (townMiniGame != null) {
+                Surface(
+                    onClick = { onOpenHouseMiniGame(townMiniGame) },
+                    shape = RoundedCornerShape(14.dp),
+                    color = BrassMid,
+                    border = BorderStroke(1.3.dp, BrassLight),
+                    shadowElevation = 6.dp,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(top = 56.dp, start = 8.dp)
+                        .heightIn(min = 48.dp)
+                        .testTag("room_play_minigame_${townMiniGame.name.lowercase()}")
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = "★ ${townMiniGame.shortCta}",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 11.sp
+                            ),
+                            color = Color(0xFF1A120B),
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }

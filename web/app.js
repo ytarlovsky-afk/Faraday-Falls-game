@@ -16,6 +16,8 @@
     ITEMS,
     MUDROOM_ITEMS,
     MUDROOM_ZONES,
+    PASSPORT_BADGES,
+    PASSPORT_STAMPS,
     PUZZLE_DIRECTORY,
     ROOMS,
     WORLD_DISCOVERIES,
@@ -117,6 +119,8 @@
       toast: null,
       express: createInitialExpressState(),
       houseMiniGameBestScores: {},
+      unlockedPassportStamps: [],
+      unlockedPassportBadges: [],
     };
   }
 
@@ -163,6 +167,24 @@
             ? parsed.houseMiniGameBestScores
             : {}),
         },
+        unlockedPassportStamps: (() => {
+          const s = new Set(Array.isArray(parsed.unlockedPassportStamps) ? parsed.unlockedPassportStamps : []);
+          const scores = parsed.houseMiniGameBestScores || {};
+          Object.entries(scores).forEach(([k, v]) => {
+            if (Number(v) > 0) s.add(k);
+          });
+          if (mergedHigh > 0) s.add('WHISTLE_STOP_EXPRESS');
+          return [...s];
+        })(),
+        unlockedPassportBadges: (() => {
+          const s = new Set(Array.isArray(parsed.unlockedPassportStamps) ? parsed.unlockedPassportStamps : []);
+          const scores = parsed.houseMiniGameBestScores || {};
+          Object.entries(scores).forEach(([k, v]) => {
+            if (Number(v) > 0) s.add(k);
+          });
+          if (mergedHigh > 0) s.add('WHISTLE_STOP_EXPRESS');
+          return computePassportBadges([...s], Array.isArray(parsed.unlockedPassportBadges) ? parsed.unlockedPassportBadges : []);
+        })(),
       };
     } catch (_) {
       return null;
@@ -213,11 +235,49 @@
           rewardClaimed: state.express.rewardClaimed,
         },
         houseMiniGameBestScores: { ...(state.houseMiniGameBestScores || {}) },
+        unlockedPassportStamps: [...new Set(state.unlockedPassportStamps || [])],
+        unlockedPassportBadges: [...new Set(state.unlockedPassportBadges || [])],
         savedAt: Date.now(),
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
       hasExistingSave = true;
     } catch (_) {}
+  }
+
+  function computePassportBadges(stampsList, existingList) {
+    const stamps = new Set(stampsList || []);
+    const badges = new Set(existingList || []);
+    if (['PANTRY_DASH', 'SLEDDING_RUN', 'BUBBLE_POP', 'CONSTELLATION_CONNECT'].every((id) => stamps.has(id))) {
+      badges.add('SMART_HOUSE_EXPLORER');
+    }
+    if (stamps.has('APOTHECARY_BREW')) badges.add('MASTER_APOTHECARY');
+    if (stamps.has('QUANTUM_BAKERY')) badges.add('QUANTUM_PASTRY_CHEF');
+    if (stamps.has('MOON_LAB_CONTRAPTIONS')) badges.add('MOON_LAB_SCHOLAR');
+    if (stamps.has('WHISTLE_STOP_EXPRESS')) badges.add('EXPRESS_CONDUCTOR');
+    const allIds = (PASSPORT_STAMPS || []).map((st) => st.id);
+    if (allIds.length > 0 && allIds.every((id) => stamps.has(id))) {
+      badges.add('GRAND_FARADAY_COLLECTOR');
+    }
+    return [...badges];
+  }
+
+  function awardPassportStamp(stampId) {
+    if (!stampId) return;
+    if (!Array.isArray(state.unlockedPassportStamps)) state.unlockedPassportStamps = [];
+    if (!Array.isArray(state.unlockedPassportBadges)) state.unlockedPassportBadges = [];
+    const hadStamp = state.unlockedPassportStamps.includes(stampId);
+    const prevBadges = new Set(state.unlockedPassportBadges);
+    if (!hadStamp) state.unlockedPassportStamps.push(stampId);
+    const nextBadges = computePassportBadges(state.unlockedPassportStamps, state.unlockedPassportBadges);
+    state.unlockedPassportBadges = nextBadges;
+    const newBadgeId = nextBadges.find((b) => !prevBadges.has(b));
+    if (newBadgeId) {
+      const bMeta = (PASSPORT_BADGES || []).find((b) => b.id === newBadgeId);
+      if (bMeta) showToast(`Passport Badge Unlocked: ${bMeta.icon} ${bMeta.title}!`);
+    } else if (!hadStamp) {
+      const sMeta = (PASSPORT_STAMPS || []).find((s) => s.id === stampId);
+      if (sMeta) showToast(`Passport Stamp Earned: ${sMeta.icon} ${sMeta.title}!`);
+    }
   }
 
   function recordHouseMiniGameScore(gameType, score) {
@@ -229,8 +289,9 @@
     const rounded = Math.round(score);
     if (rounded > prev) {
       state.houseMiniGameBestScores[gameType] = rounded;
-      persistState();
     }
+    awardPassportStamp(gameType);
+    persistState();
   }
 
   function openHouseMiniGame(gameType) {
@@ -2189,7 +2250,10 @@
         soundFx.playVictory();
         showDialogue(
           "Tom's Two-Rock Salve",
-          'You grind fragrant lavender and two luminous mountain mineral flecks together in the stone mortar—a cool minty shimmer rises over the stained-glass counter!'
+          'You grind fragrant lavender and two luminous mountain mineral flecks together in the stone mortar—a cool minty shimmer rises over the stained-glass counter!',
+          HOUSE_MINI_GAMES?.APOTHECARY_BREW
+            ? { actionLabel: '🧪 Brew Remedies', actionType: 'OPEN_HOUSE_GAME', actionPayload: 'APOTHECARY_BREW' }
+            : {}
         );
         persistState();
         render();
@@ -2219,6 +2283,21 @@
             actionLabel: '✨ Trace Constellations',
             actionType: 'OPEN_HOUSE_GAME',
             actionPayload: 'CONSTELLATION_CONNECT',
+          };
+        } else if ((h.id === 'apoth_cellar' || h.id === 'apoth_herbs') && HOUSE_MINI_GAMES?.APOTHECARY_BREW) {
+          loreExtra = {
+            actionLabel: '🧪 Brew Remedies',
+            actionType: 'OPEN_HOUSE_GAME',
+            actionPayload: 'APOTHECARY_BREW',
+          };
+        } else if (
+          (h.id === 'academy_moon_lab' || h.id === 'academy_main_hall' || h.id === 'academy_water_tower') &&
+          HOUSE_MINI_GAMES?.MOON_LAB_CONTRAPTIONS
+        ) {
+          loreExtra = {
+            actionLabel: '🔭 Enter Moon Lab',
+            actionType: 'OPEN_HOUSE_GAME',
+            actionPayload: 'MOON_LAB_CONTRAPTIONS',
           };
         }
         showDialogue(h.title, h.story, loreExtra);
@@ -2610,7 +2689,80 @@
         </div>
       `;
     }
+
+    if (titleModal.type === 'PASSPORT') {
+      return `
+        <div class="title-modal-backdrop" data-close-title-modal="backdrop" role="dialog" aria-modal="true" aria-label="Faraday Falls Explorer's Stamp Passport">
+          <div class="winter-modal-sheet passport-modal-sheet">
+            ${renderPassportInnerHtml(true)}
+          </div>
+        </div>
+      `;
+    }
     return '';
+  }
+
+  function renderPassportInnerHtml(fromTitle) {
+    const stamps = Array.isArray(PASSPORT_STAMPS) ? PASSPORT_STAMPS : [];
+    const badges = Array.isArray(PASSPORT_BADGES) ? PASSPORT_BADGES : [];
+    const unlockedStamps = new Set(state.unlockedPassportStamps || []);
+    const unlockedBadges = new Set(state.unlockedPassportBadges || []);
+    const collectedCount = stamps.filter((st) => {
+      const sc = st.isExpress ? state.express.highScore || 0 : state.houseMiniGameBestScores?.[st.miniGame] || 0;
+      return unlockedStamps.has(st.id) || sc > 0;
+    }).length;
+    const pct = stamps.length ? Math.round((collectedCount / stamps.length) * 100) : 0;
+
+    return `
+      <div class="modal-header">
+        <div>
+          <h2 class="winter-modal-title">🏆 Faraday Falls Explorer's Passport</h2>
+          <p class="winter-modal-sub">${collectedCount}/${stamps.length} Stamps • ${unlockedBadges.size}/${badges.length} Badges Earned</p>
+        </div>
+        <button type="button" class="winter-close-btn" ${fromTitle ? 'data-close-title-modal="button"' : 'data-action="close-modal"'} aria-label="Close Explorer's Passport">✕</button>
+      </div>
+      <div class="house-progress-bar"><div class="house-progress-fill" style="width:${pct}%"></div></div>
+      <div class="passport-section-label">Town &amp; Smart House Stamps</div>
+      <div class="passport-stamp-list">
+        ${stamps
+          .map((st) => {
+            const score = st.isExpress ? state.express.highScore || 0 : state.houseMiniGameBestScores?.[st.miniGame] || 0;
+            const stamped = unlockedStamps.has(st.id) || score > 0;
+            const stars = !stamped ? 0 : score >= st.gold ? 3 : score >= st.silver ? 2 : 1;
+            const starsHtml = [0, 1, 2].map((i) => `<span class="passport-star ${i < stars ? 'lit' : ''}">★</span>`).join('');
+            const scoreText = stamped ? (st.isExpress ? `Best: ${score} orders` : `Best: ${score} pts`) : 'Unstamped';
+            return `
+              <div class="passport-stamp-row ${stamped ? 'is-stamped' : ''}">
+                <div class="passport-stamp-icon">${st.icon}</div>
+                <div class="passport-stamp-info">
+                  <div class="passport-stamp-title">${st.title}</div>
+                  <div class="passport-stamp-sub">${st.location} • ${st.subtitle}</div>
+                  <div class="passport-stamp-meta">${starsHtml} <span class="passport-score-lbl">${scoreText}</span></div>
+                </div>
+                <button type="button" class="btn-primary passport-play-btn" data-passport-play="${st.id}">Play ▸</button>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+      <div class="passport-section-label">Collectible Milestone Badges</div>
+      <div class="passport-badge-grid">
+        ${badges
+          .map((b) => {
+            const earned = unlockedBadges.has(b.id);
+            return `
+              <div class="passport-badge-card ${earned ? 'is-earned' : ''}">
+                <div class="passport-badge-ico">${earned ? b.icon : '🔒'}</div>
+                <div>
+                  <div class="passport-badge-title">${b.title}</div>
+                  <div class="passport-badge-desc">${b.desc}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
   }
 
   function renderOrnatePlaqueSvg(variant, gradId) {
@@ -2694,6 +2846,9 @@
             </button>
             <button type="button" class="title-corner-icon-btn" data-title="puzzle-hub" aria-label="Open Cozy Puzzles Hub" title="Cozy Puzzles &amp; Whistle-Stop Express">
               🧩
+            </button>
+            <button type="button" class="title-corner-icon-btn" data-title="passport" aria-label="Open Explorer's Stamp Passport" title="Explorer's Stamp Passport">
+              🏆
             </button>
           </div>
           <button type="button" class="title-corner-icon-btn" data-action="mute" aria-label="${muted ? 'Unmute audio' : 'Mute audio'}" title="${muted ? 'Turn sound on' : 'Mute sound'}">
@@ -3190,6 +3345,7 @@
             ${!isMap ? `<button class="hud-icon-btn is-gold" data-action="hint" title="${isStoryNoFluff ? 'Chapter 1 Tip' : 'Fluff Hint'}">${isStoryNoFluff ? '💡 Tip' : '✨ Hint'}</button>` : ''}
             <button class="hud-icon-btn" data-action="rooms" title="Locations &amp; Mode">🚪</button>
             <button class="hud-icon-btn ${isMap ? 'is-active' : ''}" data-action="map" title="Valley Map">🗺️</button>
+            <button class="hud-icon-btn" data-action="passport" title="Explorer's Stamp Passport">🏆</button>
             <button class="hud-icon-btn" data-action="journal" title="Organized Journal &amp; Log">📋</button>
             <button class="hud-icon-btn" data-action="fit-toggle" title="Toggle Fill / Fit">${cam.fitMode === 'fill' ? '⤢' : '⊡'}</button>
             <button class="hud-icon-btn" data-action="mute" title="Toggle Sound">${isAudioMuted() ? '🔇' : '🔊'}</button>
@@ -3261,6 +3417,12 @@
           activeHouseGameId = 'BUBBLE_POP';
         } else if (state.roomId === 'KIDS_WING' && state.kidsWingView === 'STARRY_NEST') {
           activeHouseGameId = 'CONSTELLATION_CONNECT';
+        } else if (state.roomId === 'APOTHECARY') {
+          activeHouseGameId = 'APOTHECARY_BREW';
+        } else if (state.roomId === 'RISING_SPOON') {
+          activeHouseGameId = 'QUANTUM_BAKERY';
+        } else if (state.roomId === 'FARADAY_ACADEMY') {
+          activeHouseGameId = 'MOON_LAB_CONTRAPTIONS';
         }
         if (activeHouseGameId && HOUSE_MINI_GAMES[activeHouseGameId]) {
           const hg = HOUSE_MINI_GAMES[activeHouseGameId];
@@ -3576,7 +3738,9 @@
           }
         `;
       }
-      if (state.modal.type === 'HOUSE_MINIGAME') {
+      if (state.modal.type === 'PASSPORT') {
+        modalHtml = `<div class="modal-backdrop" data-backdrop="true"><div class="modal-sheet passport-modal-sheet">${renderPassportInnerHtml(false)}</div></div>`;
+      } else if (state.modal.type === 'HOUSE_MINIGAME') {
         modalHtml = `<div class="modal-backdrop" data-backdrop="true"><div class="modal-sheet house-game-sheet" id="house-game-mount"></div></div>`;
       } else {
         modalHtml = `<div class="modal-backdrop" data-backdrop="true"><div class="modal-sheet">${inner}</div></div>`;
@@ -3673,10 +3837,14 @@
     if (!car) return;
     const aspect = cam.baseH > 0 ? cam.baseW / cam.baseH : 16 / 9;
     const pose = getCarPose(car, state.express.cars, anim.trainPhase, aspect);
+    const prevCompleted = state.express.ordersCompleted || 0;
     tapExpressCar(state.express, carId, pose, state, (fxType, nx, ny) => {
       if (fxType === 'fly') anim.flyingDish = { startX: nx, startY: ny, startTs: performance.now() };
       else anim.steamPuff = { x: nx, y: ny, startTs: performance.now() };
     });
+    if ((state.express.ordersCompleted || 0) > prevCompleted || (state.express.highScore || 0) > 0) {
+      awardPassportStamp('WHISTLE_STOP_EXPRESS');
+    }
     persistState();
     render();
   }
@@ -3949,10 +4117,14 @@
         titleModal = null;
         const best = state.express.highScore;
         const houseBest = { ...(state.houseMiniGameBestScores || {}) };
+        const savedStamps = [...(state.unlockedPassportStamps || [])];
+        const savedBadges = [...(state.unlockedPassportBadges || [])];
         state = createFreshState();
         state.gameMode = 'STORY';
         state.express.highScore = best;
         state.houseMiniGameBestScores = houseBest;
+        state.unlockedPassportStamps = savedStamps;
+        state.unlockedPassportBadges = savedBadges;
         goToRoom('EXTERIOR');
       } else if (target.dataset.title === 'continue') {
         titleModal = null;
@@ -3976,6 +4148,9 @@
         render();
       } else if (target.dataset.title === 'puzzle-hub') {
         titleModal = { type: 'PUZZLE_HUB' };
+        render();
+      } else if (target.dataset.title === 'passport') {
+        titleModal = { type: 'PASSPORT' };
         render();
       }
       return;
@@ -4103,6 +4278,21 @@
     }
     if (target.dataset.openHouseGame) {
       openHouseMiniGame(target.dataset.openHouseGame);
+      return;
+    }
+    if (target.dataset.passportPlay) {
+      const stamp = (PASSPORT_STAMPS || []).find((s) => s.id === target.dataset.passportPlay);
+      if (stamp) {
+        titleModal = null;
+        state.modal = null;
+        state.gameMode = 'FREE_EXPLORE';
+        if (stamp.isExpress) {
+          goToRoom('GRAVY_TRAIN', { showExterior: false });
+          openWhistleStopMiniGame();
+        } else if (stamp.miniGame) {
+          openHouseMiniGame(stamp.miniGame);
+        }
+      }
       return;
     }
     if (target.dataset.mercProp) {
@@ -4318,6 +4508,10 @@
       triggerFluffHint();
     } else if (action === 'rooms') {
       state.modal = { type: 'ROOMS' };
+      soundFx.playChime();
+      render();
+    } else if (action === 'passport') {
+      state.modal = { type: 'PASSPORT' };
       soundFx.playChime();
       render();
     } else if (action === 'jump-map') {

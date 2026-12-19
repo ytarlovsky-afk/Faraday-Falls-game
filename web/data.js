@@ -740,7 +740,7 @@
       location: 'Sterling Kitchen & Pantry',
       icon: '🍯',
       houseMiniGame: 'PANTRY_DASH',
-      desc: "Spin the Smart House's 6-shelf rotating pantry to gather cozy breakfast & winter cocoa ingredients at your own pace!",
+      desc: "Step inside the Sterling rotating wooden pantry and search across 3 illustrated carousel bays to spot hidden recipe ingredients!",
     },
     {
       id: 'HOUSE_SLEDDING_RUN',
@@ -771,6 +771,53 @@
       houseMiniGame: 'CONSTELLATION_CONNECT',
       desc: "Trace glowing constellations across Ayla's domed planetarium ceiling from Cassiopeia to Fluff's secret star!",
     },
+    {
+      id: 'TOWN_APOTHECARY_BREW',
+      title: 'Apothecary Remedy Brewing',
+      roomId: 'APOTHECARY',
+      location: "Tom's Faraday Falls Apothecary",
+      icon: '🧪',
+      houseMiniGame: 'APOTHECARY_BREW',
+      desc: "Spot herbs, tinctures, and glowing crystals across Tom's shelves, then grind & distill 3 winter remedies!",
+    },
+    {
+      id: 'TOWN_QUANTUM_BAKERY',
+      title: 'Rising Spoon Quantum Bakery',
+      roomId: 'RISING_SPOON',
+      location: "Tilly's Rising Spoon Bakery",
+      icon: '🥐',
+      houseMiniGame: 'QUANTUM_BAKERY',
+      desc: "Pick pastries from Tilly's Quantum Menu, warm them in the steampunk brick oven, and ring the brass bell!",
+    },
+    {
+      id: 'TOWN_MOON_LAB',
+      title: 'Moon Lab Contraptions',
+      roomId: 'FARADAY_ACADEMY',
+      location: 'Faraday Academy • Moon Lab',
+      icon: '🔭',
+      houseMiniGame: 'MOON_LAB_CONTRAPTIONS',
+      desc: 'Align the Brass Orrery, tune the Moon Radio harmonic oscilloscope, and pilot the student Lunar Rover!',
+    },
+  ];
+
+  const PASSPORT_STAMPS = [
+    { id: 'PANTRY_DASH', title: 'Pantry Sleuth', subtitle: 'Rotating Pantry Search', location: 'Sterling Kitchen', icon: '🍯', roomId: 'SMART_HOUSE', miniGame: 'PANTRY_DASH', bronze: 150, silver: 500, gold: 720 },
+    { id: 'SLEDDING_RUN', title: 'Alpine Sledder', subtitle: 'Sledding Hill Run', location: 'Sledding Hill', icon: '🛷', roomId: 'SLEDDING_HILL', miniGame: 'SLEDDING_RUN', bronze: 150, silver: 400, gold: 600 },
+    { id: 'BUBBLE_POP', title: 'Rainbow Bubbler', subtitle: 'Ocean Bath Bubble Pop', location: "Kids' Ocean Bath", icon: '🫧', roomId: 'KIDS_WING', miniGame: 'BUBBLE_POP', bronze: 150, silver: 380, gold: 560 },
+    { id: 'CONSTELLATION_CONNECT', title: 'Star Weaver', subtitle: 'Starry Nest Constellations', location: "Kids' Starry Nest", icon: '✨', roomId: 'KIDS_WING', miniGame: 'CONSTELLATION_CONNECT', bronze: 200, silver: 450, gold: 650 },
+    { id: 'WHISTLE_STOP_EXPRESS', title: 'Express Conductor', subtitle: 'Whistle-Stop Toy Trains', location: 'Whistle-Stop Kitchen', icon: '🚂', roomId: 'GRAVY_TRAIN', isExpress: true, bronze: 1, silver: 3, gold: 6 },
+    { id: 'APOTHECARY_BREW', title: 'Herbal Alchemist', subtitle: 'Herb & Crystal Remedies', location: "Tom's Apothecary", icon: '🧪', roomId: 'APOTHECARY', miniGame: 'APOTHECARY_BREW', bronze: 150, silver: 450, gold: 680 },
+    { id: 'QUANTUM_BAKERY', title: 'Quantum Baker', subtitle: 'Rising Spoon Pastry Orders', location: 'The Rising Spoon', icon: '🥐', roomId: 'RISING_SPOON', miniGame: 'QUANTUM_BAKERY', bronze: 150, silver: 450, gold: 680 },
+    { id: 'MOON_LAB_CONTRAPTIONS', title: 'Moon Lab Scholar', subtitle: 'Orrery, Radio & Rover', location: 'Faraday Academy', icon: '🔭', roomId: 'FARADAY_ACADEMY', miniGame: 'MOON_LAB_CONTRAPTIONS', bronze: 150, silver: 420, gold: 620 },
+  ];
+
+  const PASSPORT_BADGES = [
+    { id: 'SMART_HOUSE_EXPLORER', title: 'Smart House Explorer', desc: 'Earn all 4 Sterling Smart House stamps.', icon: '🏡' },
+    { id: 'MASTER_APOTHECARY', title: 'Master Apothecary', desc: "Brew winter remedies at Tom's Apothecary.", icon: '🌿' },
+    { id: 'QUANTUM_PASTRY_CHEF', title: 'Quantum Pastry Chef', desc: "Serve Tilly's Quantum Menu at The Rising Spoon.", icon: '🥐' },
+    { id: 'MOON_LAB_SCHOLAR', title: 'Moon Lab Scholar', desc: "Master Faraday Academy's Moon Lab contraptions.", icon: '🌙' },
+    { id: 'EXPRESS_CONDUCTOR', title: 'Express Conductor', desc: 'Deliver meals on the Whistle-Stop Express.', icon: '🚂' },
+    { id: 'GRAND_FARADAY_COLLECTOR', title: 'Grand Faraday Collector', desc: 'Collect all 8 House & Town stamps across Faraday Falls!', icon: '🏆' },
   ];
 
   FW.data = {
@@ -783,6 +830,8 @@
     GROCERY_AISLES,
     BOOK_CHAPTERS,
     PUZZLE_DIRECTORY,
+    PASSPORT_STAMPS,
+    PASSPORT_BADGES,
     CHOICES,
     WORLD_PINS,
     WORLD_DISCOVERIES,

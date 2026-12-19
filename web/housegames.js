@@ -37,67 +37,139 @@
       roomId: 'KIDS_WING',
       kidsWingView: 'STARRY_NEST',
     },
+    APOTHECARY_BREW: {
+      id: 'APOTHECARY_BREW',
+      title: 'Apothecary Remedy Brewing',
+      location: "Tom's Faraday Falls Apothecary",
+      shortCta: 'Brew Remedies',
+      icon: '🧪',
+      roomId: 'APOTHECARY',
+      isTownGame: true,
+    },
+    QUANTUM_BAKERY: {
+      id: 'QUANTUM_BAKERY',
+      title: 'Rising Spoon Quantum Bakery',
+      location: "Tilly's Rising Spoon Bakery",
+      shortCta: 'Serve Quantum Menu',
+      icon: '🥐',
+      roomId: 'RISING_SPOON',
+      isTownGame: true,
+    },
+    MOON_LAB_CONTRAPTIONS: {
+      id: 'MOON_LAB_CONTRAPTIONS',
+      title: 'Moon Lab Contraptions',
+      location: 'Faraday Academy • Moon Lab',
+      shortCta: 'Enter Moon Lab',
+      icon: '🔭',
+      roomId: 'FARADAY_ACADEMY',
+      isTownGame: true,
+    },
   };
 
-  const PANTRY_SHELVES = [
+  const PANTRY_BAYS = [
     {
-      title: 'Warm Drinks & Spices',
-      subtitle: 'Shelf 1 of 6 • Brass Rack A',
+      id: 0,
+      shortTab: 'Bay 1',
+      title: 'Cocoa, Spices & Winter Treats',
+      subtitle: 'Bay 1 of 3 • Brass Carousel Rack A',
       accent: '#FFB74D',
+      imageFile: 'img_pantry_bay_cocoa_spices.jpg',
       items: [
-        { emoji: '🍫', name: 'Cocoa Powder' },
-        { emoji: '🌿', name: 'Cinnamon Stick' },
-        { emoji: '🌰', name: 'Nutmeg' },
+        {
+          name: 'Cocoa Powder',
+          clue: 'Burgundy & brass cocoa tin with dark chocolate chunks on the upper-left shelf',
+          cx: 0.24, cy: 0.26, w: 0.20, h: 0.20,
+        },
+        {
+          name: 'Marshmallows',
+          clue: 'Clear glass jar packed with fluffy white marshmallows on the upper-right shelf',
+          cx: 0.79, cy: 0.25, w: 0.14, h: 0.19,
+        },
+        {
+          name: 'Cinnamon Stick',
+          clue: 'Twine-tied bundle of cinnamon sticks in a small dish on the middle shelf',
+          cx: 0.50, cy: 0.50, w: 0.16, h: 0.14,
+        },
+        {
+          name: 'Peppermint Tea',
+          clue: 'Green-tinted apothecary jar with mint leaves on the lower-left shelf',
+          cx: 0.22, cy: 0.73, w: 0.14, h: 0.22,
+        },
+        {
+          name: 'Ginger Snaps',
+          clue: 'Holly cookie jar & star-shaped gingerbread cookies on the lower-right shelf',
+          cx: 0.84, cy: 0.76, w: 0.17, h: 0.24,
+        },
       ],
     },
     {
-      title: 'Sweet Syrups & Honey',
-      subtitle: 'Shelf 2 of 6 • Brass Rack B',
+      id: 1,
+      shortTab: 'Bay 2',
+      title: 'Honey, Syrups & Coffee Vault',
+      subtitle: 'Bay 2 of 3 • Brass Carousel Rack B',
       accent: '#FFD54F',
+      imageFile: 'img_pantry_bay_honey_coffee.jpg',
       items: [
-        { emoji: '🍯', name: 'Crystallized Honey' },
-        { emoji: '🍁', name: 'Maple Syrup' },
-        { emoji: '🌼', name: 'Vanilla Bean' },
+        {
+          name: 'Crystallized Honey',
+          clue: 'Glowing golden beehive honey pot with a wooden dipper on the upper-left shelf',
+          cx: 0.31, cy: 0.35, w: 0.15, h: 0.18,
+        },
+        {
+          name: 'Coffee Beans',
+          clue: 'Burlap pouch & copper canister spilling roasted coffee beans on the upper-right shelf',
+          cx: 0.785, cy: 0.345, w: 0.22, h: 0.19,
+        },
+        {
+          name: 'Maple Syrup',
+          clue: 'Amber glass jug with a golden maple leaf tag on the middle-left shelf',
+          cx: 0.295, cy: 0.635, w: 0.14, h: 0.25,
+        },
+        {
+          name: 'Mountain Cream',
+          clue: 'White-and-blue floral alpine ceramic pitcher on the lower-center shelf',
+          cx: 0.55, cy: 0.77, w: 0.14, h: 0.17,
+        },
+        {
+          name: 'Vanilla Bean',
+          clue: 'Tall glass vial holding dark vanilla bean pods & star anise on the lower-right shelf',
+          cx: 0.82, cy: 0.69, w: 0.13, h: 0.31,
+        },
       ],
     },
     {
-      title: 'Baking & Pancakes',
-      subtitle: 'Shelf 3 of 6 • Brass Rack C',
-      accent: '#E6A756',
-      items: [
-        { emoji: '🥞', name: 'Pancake Flour' },
-        { emoji: '🧁', name: 'Brown Sugar' },
-        { emoji: '🌾', name: 'Rolled Oats' },
-      ],
-    },
-    {
-      title: "Finn's Coffee & Tea Vault",
-      subtitle: 'Shelf 4 of 6 • Brass Rack D',
-      accent: '#BC8F6A',
-      items: [
-        { emoji: '☕', name: 'Coffee Beans' },
-        { emoji: '🍵', name: 'Peppermint Tea' },
-        { emoji: '✨', name: 'Cardamom' },
-      ],
-    },
-    {
-      title: 'Cozy Toppings',
-      subtitle: 'Shelf 5 of 6 • Brass Rack E',
-      accent: '#F48FB1',
-      items: [
-        { emoji: '☁️', name: 'Marshmallows' },
-        { emoji: '🍦', name: 'Whipped Cream' },
-        { emoji: '🍪', name: 'Ginger Snaps' },
-      ],
-    },
-    {
-      title: 'Chilled Dairy & Fruit',
-      subtitle: 'Shelf 6 of 6 • Brass Rack F',
+      id: 2,
+      shortTab: 'Bay 3',
+      title: 'Alpine Baking & Chilled Fruit',
+      subtitle: 'Bay 3 of 3 • Brass Carousel Rack C',
       accent: '#81D4FA',
+      imageFile: 'img_pantry_bay_alpine_baking.jpg',
       items: [
-        { emoji: '🫐', name: 'Wild Blueberries' },
-        { emoji: '🧈', name: 'Sweet Butter' },
-        { emoji: '🥛', name: 'Mountain Cream' },
+        {
+          name: 'Wild Blueberries',
+          clue: 'Woven wicker basket brimming with deep indigo blueberries on the upper-left shelf',
+          cx: 0.24, cy: 0.31, w: 0.22, h: 0.30,
+        },
+        {
+          name: 'Rolled Oats',
+          clue: 'Tall glass canister packed with golden rolled oats on the upper-right shelf',
+          cx: 0.785, cy: 0.335, w: 0.15, h: 0.26,
+        },
+        {
+          name: 'Pancake Flour',
+          clue: 'Open canvas flour sack with a wooden scoop on the middle-center shelf',
+          cx: 0.495, cy: 0.58, w: 0.19, h: 0.24,
+        },
+        {
+          name: 'Sweet Butter',
+          clue: 'Blue-and-white alpine ceramic butter dish on the lower-left shelf',
+          cx: 0.24, cy: 0.76, w: 0.22, h: 0.21,
+        },
+        {
+          name: 'Brown Sugar',
+          clue: 'Dark glazed earthenware jar of brown sugar with a wooden spoon on the lower-right shelf',
+          cx: 0.79, cy: 0.74, w: 0.17, h: 0.28,
+        },
       ],
     },
   ];
@@ -105,20 +177,45 @@
   const STERLING_RECIPES = [
     {
       title: 'Snow-Day Cinnamon Cocoa',
-      storyNote: 'Warm mugs for Zoey & Ayla after sledding!',
-      ingredients: ['Cocoa Powder', 'Marshmallows', 'Cinnamon Stick'],
+      storyNote: "Scan the warm pantry shelves for Zoey & Ayla's after-sledding cocoa!",
+      ingredients: ['Cocoa Powder', 'Cinnamon Stick', 'Marshmallows'],
     },
     {
       title: "Finn's Fractional Coffee",
-      storyNote: 'Distilled to scientific perfection—no pudding required.',
+      storyNote: "Rotate the wooden carousel to track down Finn's scientific morning brew.",
       ingredients: ['Coffee Beans', 'Crystallized Honey', 'Mountain Cream'],
     },
     {
       title: 'Starlight Blueberry Pancakes',
-      storyNote: 'Plate them smoothly before the dining table gets hungry!',
+      storyNote: 'Search across the baking & syrup bays before the dining table gets hungry!',
       ingredients: ['Pancake Flour', 'Wild Blueberries', 'Maple Syrup'],
     },
+    {
+      title: 'Fireside Vanilla Tea & Cookies',
+      storyNote: 'Spot these three cozy nightcap treats hidden across the rotating bays.',
+      ingredients: ['Peppermint Tea', 'Vanilla Bean', 'Ginger Snaps'],
+    },
   ];
+
+  const PANTRY_DISTRACTOR_NOTES = [
+    'Just pickled mountain pears on the cedar shelf—keep scanning!',
+    'A jar of alpine dried orange slices—not on this recipe card!',
+    'Ooh, spiced apple butter! Tasty, though not what we need right now.',
+    'Brass measuring cups and cedar preserves—keep looking closely!',
+    'The Benevolent Overlord hums warmly as you peek behind the jars.',
+  ];
+
+  function resolvePantryImg(filename) {
+    if (FW.data && typeof FW.data.imgPath === 'function') {
+      return FW.data.imgPath(filename);
+    }
+    const base = global.FARADAY_IMG_BASE || './public/assets/aistudio';
+    return `${base}/${filename}`;
+  }
+
+  function findBayForIngredient(name) {
+    return PANTRY_BAYS.find((bay) => bay.items.some((it) => it.name === name)) || null;
+  }
 
   const STARRY_CONSTELLATIONS = [
     {
@@ -300,59 +397,136 @@
     };
 
     // ---------------------------------------------------------
-    // 1. PANTRY DASH
+    // 1. PANTRY HIDDEN-OBJECT SEARCH (3 Illustrated Rotating Bays)
     // ---------------------------------------------------------
     if (gameType === 'PANTRY_DASH') {
       let recipeIdx = 0;
-      let shelfIdx = 0;
+      let bayIdx = 0;
+      let spinDir = 1;
       let score = 0;
       let streak = 0;
       let spins = 0;
+      let distractorCount = 0;
       let collected = [];
       let finished = false;
-      let statusNote = 'Spin the brass carousel and tap ingredients matching the recipe card!';
+      let hintTarget = null;
+      let lastBurst = null; // { nx, ny, isHit, label }
+      let burstTimer = null;
+      let statusNote = 'Search the wooden shelves and tap each ingredient directly inside the pantry!';
+
+      function clearBurstLater() {
+        if (burstTimer) clearTimeout(burstTimer);
+        burstTimer = setTimeout(() => {
+          lastBurst = null;
+          const burstEl = bodyEl.querySelector('.pantry-tap-burst');
+          if (burstEl) burstEl.remove();
+        }, 950);
+      }
 
       function resetPantry() {
         recipeIdx = 0;
-        shelfIdx = 0;
+        bayIdx = 0;
+        spinDir = 1;
         score = 0;
         streak = 0;
         spins = 0;
+        distractorCount = 0;
         collected = [];
         finished = false;
+        hintTarget = null;
+        lastBurst = null;
         scoreCommitted = false;
-        statusNote = 'Spin the brass carousel and tap ingredients matching the recipe card!';
+        statusNote = 'Search the wooden shelves and tap each ingredient directly inside the pantry!';
         updateScore(0, false);
         renderPantry();
       }
 
       function spin(delta) {
         if (finished) return;
-        shelfIdx = (shelfIdx + delta + PANTRY_SHELVES.length) % PANTRY_SHELVES.length;
+        spinDir = delta >= 0 ? 1 : -1;
+        bayIdx = (bayIdx + delta + PANTRY_BAYS.length) % PANTRY_BAYS.length;
         spins += 1;
+        lastBurst = null;
+        sound?.playChime?.();
+        renderPantry(true);
+      }
+
+      function selectBay(targetIdx) {
+        if (finished || targetIdx === bayIdx) return;
+        spinDir = targetIdx > bayIdx ? 1 : -1;
+        bayIdx = Math.max(0, Math.min(PANTRY_BAYS.length - 1, targetIdx));
+        spins += 1;
+        lastBurst = null;
+        sound?.playChime?.();
+        renderPantry(true);
+      }
+
+      function triggerFluffHint() {
+        if (finished) return;
+        const recipe = STERLING_RECIPES[recipeIdx];
+        const nextMissing = recipe.ingredients.find((ing) => !collected.includes(ing));
+        if (!nextMissing) return;
+        const bay = findBayForIngredient(nextMissing);
+        if (!bay) return;
+        const item = bay.items.find((it) => it.name === nextMissing);
+        hintTarget = nextMissing;
+        statusNote =
+          bay.id === bayIdx
+            ? `Fluff's Hint: Look for ${nextMissing} — ${item.clue}!`
+            : `Fluff's Hint: Spin to ${bay.shortTab} (${bay.title}) to spot ${nextMissing}!`;
         sound?.playChime?.();
         renderPantry();
       }
 
-      function pickItem(name) {
+      function handleShelfTap(nx, ny) {
         if (finished) return;
+        const bay = PANTRY_BAYS[bayIdx];
+        const pad = 0.028;
+        let hitItem = null;
+        let bestDist = Infinity;
+        bay.items.forEach((it) => {
+          if (Math.abs(nx - it.cx) <= it.w * 0.5 + pad && Math.abs(ny - it.cy) <= it.h * 0.5 + pad) {
+            const dx = nx - it.cx;
+            const dy = ny - it.cy;
+            const d = dx * dx + dy * dy;
+            if (d < bestDist) {
+              bestDist = d;
+              hitItem = it;
+            }
+          }
+        });
+
+        if (!hitItem) {
+          statusNote = PANTRY_DISTRACTOR_NOTES[distractorCount % PANTRY_DISTRACTOR_NOTES.length];
+          distractorCount += 1;
+          lastBurst = { nx, ny, isHit: false, label: '' };
+          renderPantry();
+          clearBurstLater();
+          return;
+        }
+
         const recipe = STERLING_RECIPES[recipeIdx];
+        const name = hitItem.name;
         if (collected.includes(name)) {
-          statusNote = `You already plated ${name} for ${recipe.title}!`;
+          lastBurst = { nx: hitItem.cx, ny: hitItem.cy, isHit: true, label: '✓' };
+          statusNote = `You already found ${name} for ${recipe.title}!`;
         } else if (recipe.ingredients.includes(name)) {
           collected.push(name);
+          if (hintTarget === name) hintTarget = null;
           streak += 1;
           const gained = 50 + (streak - 1) * 15;
           score += gained;
+          lastBurst = { nx: hitItem.cx, ny: hitItem.cy, isHit: true, label: `+${gained}` };
           if (collected.length >= recipe.ingredients.length) {
-            const effBonus = Math.max(30, 90 - spins * 8);
+            const effBonus = Math.max(25, 80 - spins * 8);
             score += effBonus;
             sound?.playVictory?.();
             if (recipeIdx + 1 < STERLING_RECIPES.length) {
-              statusNote = `Plated ${recipe.title}! +${effBonus} cozy spin bonus — next recipe!`;
+              statusNote = `Plated ${recipe.title}! +${effBonus} cozy bonus — next recipe ready!`;
               recipeIdx += 1;
               collected = [];
               spins = 0;
+              hintTarget = null;
               updateScore(score, false);
             } else {
               finished = true;
@@ -360,21 +534,23 @@
             }
           } else {
             sound?.playChime?.();
-            statusNote = `Grabbed ${name}! (+${gained} pts)`;
+            statusNote = `Found ${name} on the shelf! (+${gained} pts)`;
             updateScore(score, false);
           }
         } else {
           streak = 0;
-          statusNote = `The Overlord gently slides ${name} back—check your recipe card!`;
+          lastBurst = { nx: hitItem.cx, ny: hitItem.cy, isHit: false, label: '' };
+          statusNote = `You spotted ${name}! Keep it in mind for another recipe — check your list above.`;
         }
         renderPantry();
+        if (!finished) clearBurstLater();
       }
 
-      function renderPantry() {
+      function renderPantry(animateSpin = false) {
         if (finished) {
           bodyEl.innerHTML = renderSummaryHtml(
-            'Dinner Served Before the Table Ate It!',
-            'All 3 Sterling family recipes plated smoothly—even The Benevolent Overlord is humming in approval.',
+            'Every Pantry Treasure Found!',
+            `All ${STERLING_RECIPES.length} Sterling family recipes gathered straight from the rotating shelves—even The Benevolent Overlord is humming in approval.`,
             score,
             sessionBest
           );
@@ -383,57 +559,132 @@
           return;
         }
         const recipe = STERLING_RECIPES[recipeIdx];
-        const shelf = PANTRY_SHELVES[shelfIdx];
+        const bay = PANTRY_BAYS[bayIdx];
+        const hintedBay = hintTarget ? findBayForIngredient(hintTarget) : null;
+        const imgUrl = resolvePantryImg(bay.imageFile);
+        const fallbackBase = global.FARADAY_IMG_FALLBACK_BASE || './app/src/main/res/drawable-nodpi';
+        const fallbackUrl = `${fallbackBase}/${bay.imageFile}`;
+
+        const overlayMarkersHtml = bay.items
+          .map((it) => {
+            const isFound = collected.includes(it.name);
+            const isHinted = hintTarget === it.name && !isFound;
+            if (!isFound && !isHinted) return '';
+            const left = (it.cx * 100).toFixed(2);
+            const top = (it.cy * 100).toFixed(2);
+            const cls = isFound ? 'pantry-marker is-found' : 'pantry-marker is-hint';
+            return `<div class="${cls}" style="left:${left}%;top:${top}%">${isFound ? '✓' : '★'}</div>`;
+          })
+          .join('');
+
+        const burstHtml = lastBurst
+          ? `<div class="pantry-tap-burst ${lastBurst.isHit ? 'is-hit' : 'is-miss'}" style="left:${(
+              lastBurst.nx * 100
+            ).toFixed(2)}%;top:${(lastBurst.ny * 100).toFixed(2)}%">${
+              lastBurst.label ? `<span>${lastBurst.label}</span>` : ''
+            }</div>`
+          : '';
+
+        const spinClass = animateSpin ? (spinDir >= 0 ? ' is-spin-right' : ' is-spin-left') : '';
+
         bodyEl.innerHTML = `
           <div class="pantry-recipe-card">
             <div class="pantry-recipe-top">
-              <strong>Recipe ${recipeIdx + 1}/${STERLING_RECIPES.length}: ${recipe.title}</strong>
-              ${streak > 1 ? `<span class="pantry-streak-pill">Streak ×${streak}</span>` : ''}
+              <div>
+                <div class="pantry-recipe-step">Recipe ${recipeIdx + 1} of ${STERLING_RECIPES.length}</div>
+                <h3 class="pantry-recipe-title">${recipe.title}</h3>
+              </div>
+              <div class="pantry-recipe-actions">
+                ${streak > 1 ? `<span class="pantry-streak-pill">Streak ×${streak}</span>` : ''}
+                <button type="button" class="pantry-hint-btn" data-pantry-hint="true" aria-label="Fluff Pantry Hint">🔍 Hint</button>
+              </div>
             </div>
-            <div class="pantry-recipe-sub">${recipe.storyNote}</div>
+            <p class="pantry-recipe-note">${recipe.storyNote}</p>
             <div class="pantry-ing-row">
               ${recipe.ingredients
                 .map((ing) => {
                   const got = collected.includes(ing);
-                  return `<span class="pantry-ing-chip ${got ? 'is-done' : ''}">${got ? '✓ ' : ''}${ing}</span>`;
+                  const hinted = hintTarget === ing && !got;
+                  return `<span class="pantry-ing-chip ${got ? 'is-done' : ''} ${hinted ? 'is-hinted' : ''}">${
+                    got ? '✓ ' : ''
+                  }${ing}</span>`;
                 })
                 .join('')}
             </div>
           </div>
-          <div class="pantry-carousel-box" style="border-color:${shelf.accent}AA">
+
+          <div class="pantry-carousel-box" style="border-color:${bay.accent}AA">
+            <div class="pantry-scene-stage${spinClass}" id="pantry-search-stage" role="img" aria-label="Inside Sterling Rotating Pantry: ${bay.title}">
+              <img class="pantry-scene-img" src="${imgUrl}" onerror="this.onerror=null;this.src='${fallbackUrl}'" alt="Sterling Rotating Pantry — ${bay.title}" draggable="false" />
+              <div class="pantry-scene-overlay">
+                ${overlayMarkersHtml}
+                ${burstHtml}
+              </div>
+            </div>
             <div class="pantry-carousel-nav">
               <button type="button" class="pantry-spin-btn" data-spin="-1" aria-label="Spin Pantry Left">◀</button>
-              <div class="pantry-shelf-heading">
-                <div class="pantry-shelf-title" style="color:${shelf.accent}">${shelf.title}</div>
-                <div class="pantry-shelf-sub">${shelf.subtitle}</div>
+              <div class="pantry-shelf-title">
+                <strong style="color:${bay.accent}">${bay.title}</strong>
+                <div class="pantry-bay-tabs">
+                  ${PANTRY_BAYS.map((b) => {
+                    const active = b.id === bayIdx;
+                    const isHintBay = hintedBay && hintedBay.id === b.id && !active;
+                    return `<button type="button" class="pantry-bay-tab ${active ? 'is-active' : ''} ${
+                      isHintBay ? 'is-hint-bay' : ''
+                    }" data-bay-idx="${b.id}">${isHintBay ? '★ ' : ''}${b.shortTab}</button>`;
+                  }).join('')}
+                </div>
               </div>
               <button type="button" class="pantry-spin-btn" data-spin="1" aria-label="Spin Pantry Right">▶</button>
             </div>
-            <div class="pantry-dots">
-              ${PANTRY_SHELVES.map((_, i) => `<span class="pantry-dot ${i === shelfIdx ? 'active' : ''}"></span>`).join('')}
-            </div>
-            <div class="pantry-jar-grid">
-              ${shelf.items
-                .map((it) => {
-                  const picked = collected.includes(it.name);
-                  return `
-                    <button type="button" class="pantry-jar-card ${picked ? 'is-picked' : ''}" data-pick="${it.name}">
-                      <span class="pantry-jar-emoji">${it.emoji}</span>
-                      <span class="pantry-jar-name">${it.name}</span>
-                    </button>
-                  `;
-                })
-                .join('')}
-            </div>
           </div>
-          <div class="house-status-note">${statusNote}</div>
+          <p class="house-status-note">${statusNote}</p>
         `;
+
+        bodyEl.querySelector('[data-pantry-hint]')?.addEventListener('click', triggerFluffHint);
         bodyEl.querySelectorAll('[data-spin]').forEach((btn) => {
           btn.addEventListener('click', () => spin(parseInt(btn.dataset.spin, 10)));
         });
-        bodyEl.querySelectorAll('[data-pick]').forEach((btn) => {
-          btn.addEventListener('click', () => pickItem(btn.dataset.pick));
+        bodyEl.querySelectorAll('[data-bay-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => selectBay(parseInt(btn.dataset.bayIdx, 10)));
         });
+
+        const stage = bodyEl.querySelector('#pantry-search-stage');
+        if (stage) {
+          let pointerDownX = null;
+          let pointerDownY = null;
+          let swiped = false;
+
+          stage.addEventListener('pointerdown', (ev) => {
+            pointerDownX = ev.clientX;
+            pointerDownY = ev.clientY;
+            swiped = false;
+          });
+          stage.addEventListener('pointerup', (ev) => {
+            if (pointerDownX !== null) {
+              const dx = ev.clientX - pointerDownX;
+              const dy = ev.clientY - pointerDownY;
+              pointerDownX = null;
+              pointerDownY = null;
+              if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+                swiped = true;
+                spin(dx < 0 ? 1 : -1);
+                return;
+              }
+            }
+          });
+          stage.addEventListener('click', (ev) => {
+            if (swiped) {
+              swiped = false;
+              return;
+            }
+            const rect = stage.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const nx = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+            const ny = Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height));
+            handleShelfTap(nx, ny);
+          });
+        }
       }
 
       const onKey = (e) => {
@@ -446,7 +697,10 @@
         }
       };
       window.addEventListener('keydown', onKey);
-      teardownFns.push(() => window.removeEventListener('keydown', onKey));
+      teardownFns.push(() => {
+        window.removeEventListener('keydown', onKey);
+        if (burstTimer) clearTimeout(burstTimer);
+      });
       renderPantry();
       return;
     }
@@ -1262,6 +1516,816 @@
 
       teardownFns.push(() => cancelAnimationFrame(rafId));
       mountStarUi();
+    } else if (gameType === 'APOTHECARY_BREW') {
+      const SPECIMENS = [
+        { id: 'arnica_tincture', name: 'Arnica Tincture', emoji: '🧴', cx: 0.295, cy: 0.49, w: 0.08, h: 0.15, clue: 'Amber bottle on the left of the stained-glass counter.' },
+        { id: 'comfrey_extract', name: 'Comfrey Extract', emoji: '🌿', cx: 0.335, cy: 0.49, w: 0.07, h: 0.15, clue: 'Middle glass apothecary bottle beside Arnica.' },
+        { id: 'willow_tonic', name: 'Willow Tonic', emoji: '🍃', cx: 0.365, cy: 0.49, w: 0.07, h: 0.15, clue: 'Greenish glass bottle just left of the stone mortar.' },
+        { id: 'citrine_geode', name: 'Citrine Geode', emoji: '🧡', cx: 0.365, cy: 0.175, w: 0.12, h: 0.13, clue: 'Glowing orange crystal cluster on the upper wooden shelf.' },
+        { id: 'malachite', name: 'Emerald Malachite', emoji: '💚', cx: 0.31, cy: 0.39, w: 0.10, h: 0.11, clue: 'Bright green mineral specimen on the middle-left shelf.' },
+        { id: 'quartz_fluorite', name: 'Quartz & Fluorite', emoji: '💎', cx: 0.89, cy: 0.44, w: 0.15, h: 0.14, clue: 'Tall white quartz & blue fluorite on top shelf of the right crystal case.' },
+        { id: 'amethyst_geode', name: 'Amethyst Geode', emoji: '🔮', cx: 0.84, cy: 0.55, w: 0.11, h: 0.12, clue: 'Deep purple geode inside the middle of the right glass display case.' },
+        { id: 'labradorite', name: 'Blue Labradorite', emoji: '💙', cx: 0.92, cy: 0.635, w: 0.12, h: 0.13, clue: 'Iridescent glowing blue stone on the lower-right shelf of the crystal case.' },
+        { id: 'fresh_fern', name: 'Potted Fern', emoji: '🪴', cx: 0.505, cy: 0.465, w: 0.12, h: 0.14, clue: 'Lush green fern sitting right beside Tom’s stone mortar.' },
+        { id: 'ammonite_geode', name: 'Ammonite Fossil', emoji: '🐚', cx: 0.09, cy: 0.69, w: 0.17, h: 0.21, clue: 'Spiral fossil & sparkling geode under the glass dome on the front-left table.' },
+      ];
+      const REMEDIES = [
+        { title: 'Snow-Trail Ankle Salve', recipient: "For Lyra's snowy walk home", ids: ['arnica_tincture', 'fresh_fern', 'malachite'], note: 'Cool sage-green mineral salve smelling of pine and mountain stone!' },
+        { title: 'Wintergreen Crystal Elixir', recipient: "For Tilly's busy bakery morning", ids: ['willow_tonic', 'citrine_geode', 'amethyst_geode'], note: 'Warm amber tonic shimmering with gentle citrine and amethyst light!' },
+        { title: 'Aurora Resonance Tonic', recipient: "For Fluff & Faraday's bedrock crystals", ids: ['comfrey_extract', 'quartz_fluorite', 'labradorite', 'ammonite_geode'], note: 'Sapphire-tinted elixir humming softly like winter starlight!' },
+      ];
+
+      let remIdx = 0;
+      let found = [];
+      let phase = 0; // 0 gather, 1 brew, 2 complete
+      let grinds = 0;
+      let distills = 0;
+      let score = 0;
+      let usedHint = false;
+      let hintId = null;
+      let statusMsg = "Tap the requested herbs, tinctures & crystals right on Tom's Apothecary shelves!";
+      const apothSrc = resolvePantryImg('img_room_apothecary_cellar.jpg');
+
+      function renderApoth() {
+        const rem = REMEDIES[Math.min(remIdx, REMEDIES.length - 1)];
+        const needed = rem.ids.map((id) => SPECIMENS.find((s) => s.id === id)).filter(Boolean);
+
+        if (phase === 2) {
+          bodyEl.innerHTML = `
+            <div class="house-complete-card">
+              <div class="house-complete-icon">🧪✨</div>
+              <h3>Master Apothecary Batch Complete!</h3>
+              <p>You spotted every herb & crystal on Tom's shelves and distilled all 3 winter remedies for <strong>${score} pts</strong> (Best: ${Math.max(score, sessionBest)}).</p>
+              <div class="house-action-row">
+                <button type="button" class="btn-secondary" id="apoth-replay">Brew Fresh Remedies</button>
+                <button type="button" class="btn-primary" id="apoth-done">Back to Apothecary</button>
+              </div>
+            </div>
+          `;
+          bodyEl.querySelector('#apoth-replay')?.addEventListener('click', () => {
+            remIdx = 0; found = []; phase = 0; grinds = 0; distills = 0; score = 0; usedHint = false; hintId = null;
+            statusMsg = "Tap the herbs, tinctures & crystals right on Tom's Apothecary shelves!";
+            updateScore(0, false);
+            renderApoth();
+          });
+          bodyEl.querySelector('#apoth-done')?.addEventListener('click', () => onClose?.());
+          return;
+        }
+
+        bodyEl.innerHTML = `
+          <div class="house-recipe-card">
+            <div class="house-recipe-head">
+              <div>
+                <div class="house-recipe-title">Remedy ${remIdx + 1}/${REMEDIES.length} • ${rem.title}</div>
+                <div class="house-recipe-sub">${rem.recipient}</div>
+              </div>
+              ${phase === 0 ? `<button type="button" class="btn-secondary town-hint-btn" id="apoth-hint">🔍 Fluff Hint</button>` : ''}
+            </div>
+            <div class="house-recipe-chips">
+              ${needed.map((s) => `
+                <span class="house-ing-chip ${found.includes(s.id) ? 'collected' : ''}">
+                  ${s.emoji} ${s.name}${found.includes(s.id) ? ' ✓' : ''}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="town-scene-stage aspect-4-3" id="apoth-scene">
+            <img src="${apothSrc}" alt="Tom's Apothecary Shelves" draggable="false" />
+            ${needed.map((s) => {
+              const isFound = found.includes(s.id);
+              const isHint = hintId === s.id && !isFound;
+              if (!isFound && !isHint) return '';
+              return `<div class="town-spot-marker ${isFound ? 'found' : 'hint'}" style="left:${s.cx * 100}%;top:${s.cy * 100}%;"></div>`;
+            }).join('')}
+          </div>
+
+          <div class="house-status-note">${statusMsg}</div>
+
+          ${phase === 1 ? `
+            <div class="town-craft-card">
+              <div class="town-craft-title">Mortar & Copper Alembic Bench (${grinds + distills}/5)</div>
+              <div class="house-progress-bar"><div class="house-progress-fill" style="width:${Math.round(((grinds + distills) / 5) * 100)}%"></div></div>
+              <div class="house-action-row">
+                <button type="button" class="btn-secondary" id="apoth-grind" ${grinds >= 3 ? 'disabled' : ''}>
+                  ${grinds < 3 ? `🥣 Grind in Mortar (${grinds}/3)` : '✓ Finely Ground'}
+                </button>
+                <button type="button" class="btn-primary" id="apoth-distill" ${grinds < 3 || distills >= 2 ? 'disabled' : ''}>
+                  ⚗️ Distill in Alembic (${distills}/2)
+                </button>
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        bodyEl.querySelector('#apoth-hint')?.addEventListener('click', () => {
+          const miss = needed.find((s) => !found.includes(s.id));
+          if (miss) {
+            usedHint = true;
+            hintId = miss.id;
+            statusMsg = `Fluff sniffs toward ${miss.name}: ${miss.clue}`;
+            sound?.playChime?.();
+            renderApoth();
+          }
+        });
+
+        bodyEl.querySelector('#apoth-scene')?.addEventListener('click', (e) => {
+          if (phase !== 0) return;
+          const rect = e.currentTarget.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+          const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+          const hit = needed.find((s) => !found.includes(s.id) && Math.abs(nx - s.cx) <= Math.max(0.065, s.w * 0.72) && Math.abs(ny - s.cy) <= Math.max(0.075, s.h * 0.72));
+          if (hit) {
+            found.push(hit.id);
+            if (hintId === hit.id) hintId = null;
+            score += 50;
+            sound?.playChime?.();
+            updateScore(score, true);
+            if (found.length >= needed.length) {
+              phase = 1;
+              grinds = 0;
+              distills = 0;
+              statusMsg = "All specimens gathered! Grind them in Tom's stone mortar & distill in the copper alembic!";
+            } else {
+              statusMsg = `Found ${hit.emoji} ${hit.name}! (+50 pts)`;
+            }
+            renderApoth();
+          } else {
+            const other = SPECIMENS.find((s) => Math.abs(nx - s.cx) <= s.w * 0.6 && Math.abs(ny - s.cy) <= s.h * 0.6);
+            statusMsg = other && found.includes(other.id)
+              ? `${other.name} is already on the bench!`
+              : other
+                ? `That's ${other.name} — not needed for ${rem.title}.`
+                : 'Keep scanning the herb bottles, glowing shelves, and crystal case — or tap Fluff Hint!';
+            renderApoth();
+          }
+        });
+
+        bodyEl.querySelector('#apoth-grind')?.addEventListener('click', () => {
+          if (grinds >= 3) return;
+          grinds += 1;
+          score += 15;
+          sound?.playChime?.();
+          updateScore(score, true);
+          statusMsg = grinds < 3
+            ? `Crunch! Grinding herbs & minerals (${grinds}/3)...`
+            : 'Finely powdered! Now distill twice in the glowing Copper Alembic!';
+          renderApoth();
+        });
+
+        bodyEl.querySelector('#apoth-distill')?.addEventListener('click', () => {
+          if (grinds < 3 || distills >= 2) return;
+          distills += 1;
+          if (distills >= 2) {
+            const bonus = usedHint ? 0 : 40;
+            score += 75 + bonus;
+            sound?.playVictory?.();
+            updateScore(score, true);
+            if (remIdx + 1 < REMEDIES.length) {
+              const doneNote = rem.note;
+              remIdx += 1;
+              found = [];
+              phase = 0;
+              grinds = 0;
+              distills = 0;
+              usedHint = false;
+              hintId = null;
+              statusMsg = `Bottled! ${doneNote} Next: ${REMEDIES[remIdx].title}!`;
+            } else {
+              phase = 2;
+              statusMsg = 'All 3 winter remedies brewed and bottled!';
+            }
+          } else {
+            score += 20;
+            sound?.playChime?.();
+            updateScore(score, true);
+            statusMsg = 'Bubble-glow! Copper alembic warming (1/2) — tap once more to bottle!';
+          }
+          renderApoth();
+        });
+      }
+
+      renderApoth();
+    } else if (gameType === 'QUANTUM_BAKERY') {
+      const MENU = [
+        { id: 'croissant', name: "Schrödinger's Croissant", emoji: '🥐', cx: 0.165, cy: 0.495, w: 0.16, h: 0.11, clue: 'Top shelf of the curved glass pastry case.' },
+        { id: 'turnover', name: "Newton's Apple Turnover", emoji: '🥧', cx: 0.245, cy: 0.50, w: 0.11, h: 0.11, clue: 'Top-right shelf inside the curved glass case.' },
+        { id: 'muffin', name: 'Heisenberg Muffin', emoji: '🧁', cx: 0.145, cy: 0.575, w: 0.13, h: 0.11, clue: 'Middle-left tier inside the pastry case.' },
+        { id: 'berry_tart', name: 'Quantum Berry Tart', emoji: '🍓', cx: 0.23, cy: 0.585, w: 0.12, h: 0.11, clue: 'Middle-right berry tarts in the glass case.' },
+        { id: 'quantum_club', name: 'Shortcake & Club', emoji: '🍰', cx: 0.18, cy: 0.655, w: 0.20, h: 0.11, clue: 'Bottom tier of the glowing glass pastry case.' },
+        { id: 'cookie_cloche', name: 'Cookie Cloche', emoji: '🍪', cx: 0.175, cy: 0.355, w: 0.11, h: 0.13, clue: 'Tall glass cake dome perched on top of the pastry case.' },
+        { id: 'counter_tart', name: 'Warm Counter Tart', emoji: '🍮', cx: 0.675, cy: 0.49, w: 0.12, h: 0.13, clue: 'Glass cloche sitting on the brass counter right of the oven.' },
+      ];
+      const ORDERS = [
+        { customer: 'Lyra & Fluff', emoji: '🦊', line: '"Warm flaky classics before exploring Main Street!"', ids: ['croissant', 'cookie_cloche'] },
+        { customer: 'Tom from the Apothecary', emoji: '🌿', line: '"An apple turnover and a berry tart for the shop counter!"', ids: ['turnover', 'berry_tart'] },
+        { customer: 'Finn Sterling', emoji: '🧣', line: '"Give me the Heisenberg Muffin, Shortcake, and Counter Tart!"', ids: ['muffin', 'quantum_club', 'counter_tart'] },
+        { customer: "Tilly's Solstice Rush", emoji: '✨', line: '"Three quantum favorites fresh from the brick oven!"', ids: ['croissant', 'turnover', 'muffin'] },
+      ];
+
+      let ordIdx = 0;
+      let picked = [];
+      let step = 0; // 0 pick, 1 oven, 2 bell, 3 complete
+      let gauge = 0.15;
+      let gaugeDir = 1;
+      let rafId = 0;
+      let hintId = null;
+      let score = 0;
+      let statusMsg = "Tap the ordered pastries in Tilly's glass case (or click an order chip)!";
+      const bakerySrc = resolvePantryImg('img_room_rising_spoon.jpg');
+
+      function stopGauge() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      }
+
+      function runGauge() {
+        stopGauge();
+        const needle = bodyEl.querySelector('#bakery-gauge-needle');
+        if (!needle || step !== 1) return;
+        let last = 0;
+        function tick(ts) {
+          if (step !== 1) return;
+          if (!last) last = ts;
+          const dt = Math.min(0.05, (ts - last) / 1000);
+          last = ts;
+          gauge += gaugeDir * dt * 0.68;
+          if (gauge >= 0.96) { gauge = 0.96; gaugeDir = -1; }
+          if (gauge <= 0.04) { gauge = 0.04; gaugeDir = 1; }
+          needle.style.left = `${(gauge * 100).toFixed(1)}%`;
+          rafId = requestAnimationFrame(tick);
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function pickItem(item) {
+        if (step !== 0 || picked.includes(item.id)) return;
+        const ord = ORDERS[ordIdx];
+        if (!ord.ids.includes(item.id)) return;
+        picked.push(item.id);
+        if (hintId === item.id) hintId = null;
+        score += 40;
+        sound?.playChime?.();
+        updateScore(score, true);
+        if (picked.length >= ord.ids.length) {
+          step = 1;
+          gauge = 0.12;
+          gaugeDir = 1;
+          statusMsg = 'Tray ready! Pull from the glowing Brick Oven in the green sweet-spot zone for a Perfect Quantum Bake!';
+        } else {
+          statusMsg = `Plated ${item.emoji} ${item.name}! (+40 pts)`;
+        }
+        renderBakery();
+      }
+
+      function pullOven() {
+        if (step !== 1) return;
+        stopGauge();
+        const perfect = gauge >= 0.36 && gauge <= 0.64;
+        const bonus = perfect ? 90 : 45;
+        score += bonus;
+        sound?.playVictory?.();
+        updateScore(score, true);
+        step = 2;
+        statusMsg = `${perfect ? 'Perfect Quantum Bake!' : 'Cozy Warm Bake!'} (+${bonus} pts) Tap Tilly's Brass Bell to serve!`;
+        renderBakery();
+      }
+
+      function ringBell() {
+        if (step !== 2) return;
+        score += 60;
+        sound?.playVictory?.();
+        updateScore(score, true);
+        if (ordIdx + 1 < ORDERS.length) {
+          ordIdx += 1;
+          picked = [];
+          hintId = null;
+          step = 0;
+          statusMsg = `Ding! Served! Next guest: ${ORDERS[ordIdx].customer}!`;
+        } else {
+          step = 3;
+          statusMsg = "Ding-ding! Every guest at Tilly's Rising Spoon left smiling!";
+        }
+        renderBakery();
+      }
+
+      function renderBakery() {
+        stopGauge();
+        if (step === 3) {
+          bodyEl.innerHTML = `
+            <div class="house-complete-card">
+              <div class="house-complete-icon">🥐🔔</div>
+              <h3>Quantum Menu Mastered!</h3>
+              <p>Every morning guest at Tilly's Rising Spoon got warm, flaky pastries for <strong>${score} pts</strong> (Best: ${Math.max(score, sessionBest)}).</p>
+              <div class="house-action-row">
+                <button type="button" class="btn-secondary" id="bakery-replay">Bake Fresh Rush</button>
+                <button type="button" class="btn-primary" id="bakery-done">Back to Bakery</button>
+              </div>
+            </div>
+          `;
+          bodyEl.querySelector('#bakery-replay')?.addEventListener('click', () => {
+            ordIdx = 0; picked = []; step = 0; hintId = null; score = 0;
+            statusMsg = "Tap the ordered pastries in Tilly's glass case!";
+            updateScore(0, false);
+            renderBakery();
+          });
+          bodyEl.querySelector('#bakery-done')?.addEventListener('click', () => onClose?.());
+          return;
+        }
+
+        const ord = ORDERS[ordIdx];
+        const items = ord.ids.map((id) => MENU.find((m) => m.id === id)).filter(Boolean);
+
+        bodyEl.innerHTML = `
+          <div class="house-recipe-card">
+            <div class="house-recipe-head">
+              <div>
+                <div class="house-recipe-title">Order ${ordIdx + 1}/${ORDERS.length} • ${ord.emoji} ${ord.customer}</div>
+                <div class="house-recipe-sub">${ord.line}</div>
+              </div>
+              ${step === 0 ? `<button type="button" class="btn-secondary town-hint-btn" id="bakery-hint">🔍 Case Hint</button>` : ''}
+            </div>
+            <div class="house-recipe-chips">
+              ${items.map((m) => `
+                <button type="button" class="house-ing-chip town-chip-btn ${picked.includes(m.id) ? 'collected' : ''}" data-pick="${m.id}">
+                  ${m.emoji} ${m.name}${picked.includes(m.id) ? ' ✓' : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="town-scene-stage aspect-16-9" id="bakery-scene">
+            <img src="${bakerySrc}" alt="Tilly's Rising Spoon Bakery" draggable="false" />
+            ${step === 0 ? items.map((m) => {
+              const isPicked = picked.includes(m.id);
+              const isHint = hintId === m.id && !isPicked;
+              if (!isPicked && !isHint) return '';
+              return `<div class="town-spot-marker ${isPicked ? 'found' : 'hint'}" style="left:${m.cx * 100}%;top:${m.cy * 100}%;"></div>`;
+            }).join('') : ''}
+            ${step === 1 ? `<div class="town-spot-marker hint oven" style="left:52%;top:44%;"></div>` : ''}
+            ${step === 2 ? `<div class="town-spot-marker hint" style="left:46.5%;top:54.5%;"></div>` : ''}
+          </div>
+
+          <div class="house-status-note">${statusMsg}</div>
+
+          ${step === 1 ? `
+            <div class="town-craft-card">
+              <div class="town-craft-title">Steampunk Brick Oven Warmth Gauge</div>
+              <div class="town-oven-gauge">
+                <div class="town-oven-sweet"></div>
+                <div class="town-oven-needle" id="bakery-gauge-needle" style="left:${(gauge * 100).toFixed(1)}%"></div>
+              </div>
+              <button type="button" class="btn-primary" id="bakery-pull">🔥 Pull Pastries from Brick Oven</button>
+            </div>
+          ` : ''}
+
+          ${step === 2 ? `
+            <button type="button" class="btn-primary town-full-btn" id="bakery-bell">🔔 Ring Tilly's Brass Service Bell!</button>
+          ` : ''}
+        `;
+
+        bodyEl.querySelector('#bakery-hint')?.addEventListener('click', () => {
+          const miss = items.find((m) => !picked.includes(m.id));
+          if (miss) {
+            hintId = miss.id;
+            statusMsg = `Tilly points: ${miss.name} — ${miss.clue}`;
+            sound?.playChime?.();
+            renderBakery();
+          }
+        });
+
+        bodyEl.querySelectorAll('[data-pick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const m = MENU.find((x) => x.id === btn.dataset.pick);
+            if (m) pickItem(m);
+          });
+        });
+
+        bodyEl.querySelector('#bakery-scene')?.addEventListener('click', (e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+          const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+          if (step === 0) {
+            const hit = items.find((m) => !picked.includes(m.id) && Math.abs(nx - m.cx) <= Math.max(0.07, m.w * 0.72) && Math.abs(ny - m.cy) <= Math.max(0.08, m.h * 0.72));
+            if (hit) pickItem(hit);
+            else {
+              statusMsg = 'Scan the glass pastry case on the left or counter cloche — or tap an order chip!';
+              renderBakery();
+            }
+          } else if (step === 1 && Math.abs(nx - 0.52) <= 0.18 && Math.abs(ny - 0.44) <= 0.18) {
+            pullOven();
+          } else if (step === 2 && Math.abs(nx - 0.465) <= 0.12 && Math.abs(ny - 0.54) <= 0.14) {
+            ringBell();
+          }
+        });
+
+        bodyEl.querySelector('#bakery-pull')?.addEventListener('click', pullOven);
+        bodyEl.querySelector('#bakery-bell')?.addEventListener('click', ringBell);
+        if (step === 1) runGauge();
+      }
+
+      teardownFns.push(stopGauge);
+      renderBakery();
+    } else if (gameType === 'MOON_LAB_CONTRAPTIONS') {
+      let stage = 0; // 0 Orrery, 1 Radio, 2 Rover, 3 Complete
+      let score = 0;
+      const solved = new Set();
+
+      // Stage 1 Orrery
+      let outerPos = 4;
+      let midPos = 2;
+      let innerPos = 5;
+      let orreryMsg = 'Rotate the 3 coupled brass rings until Comet, Moon & Earth align on the golden Solstice Beam!';
+
+      // Stage 2 Radio
+      const targetFreq = 4;
+      const targetAmp = 3;
+      let pFreq = 2;
+      let pAmp = 1;
+      let wavePhase = 0;
+      let radioRaf = 0;
+      let radioMsg = 'Tune Frequency & Amplitude until your golden wave locks onto the dashed Moon Harmonic!';
+
+      // Stage 3 Rover
+      const cols = 5;
+      const rows = 4;
+      const boulders = new Set(['1,2', '2,1', '3,2']);
+      const cores = new Set(['1,3', '2,2', '4,1']);
+      let queue = [];
+      let rCol = 0;
+      let rRow = 3;
+      let rDir = 1; // 0 N, 1 E, 2 S, 3 W
+      let gotCores = new Set();
+      let running = false;
+      let roverTimer = 0;
+      let roverMsg = 'Program a path to collect all 3 glowing Moon-Rock Cores without bumping crater boulders!';
+
+      function stopTimers() {
+        if (radioRaf) { cancelAnimationFrame(radioRaf); radioRaf = 0; }
+        if (roverTimer) { clearTimeout(roverTimer); roverTimer = 0; }
+      }
+
+      function drawOrrery() {
+        const canvas = bodyEl.querySelector('#moon-orrery-canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = resizeCanvasToDpr(canvas);
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.min(w, h) * 0.42;
+        const aligned = outerPos === 0 && midPos === 0 && innerPos === 0;
+
+        const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxR * 1.4);
+        g.addColorStop(0, '#20304D');
+        g.addColorStop(1, '#0E1626');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+
+        // Solstice beam
+        ctx.strokeStyle = aligned ? '#81C784' : 'rgba(242,206,133,0.6)';
+        ctx.lineWidth = aligned ? 7 : 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, 10);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+
+        [
+          [maxR, outerPos, '#FFD54F'],
+          [maxR * 0.7, midPos, '#80DEEA'],
+          [maxR * 0.42, innerPos, '#81C784'],
+        ].forEach(([rad, pos, color]) => {
+          ctx.strokeStyle = 'rgba(214,167,86,0.55)';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const ang = ((-90 + pos * 60) * Math.PI) / 180;
+          const ox = cx + Math.cos(ang) * rad;
+          const oy = cy + Math.sin(ang) * rad;
+          ctx.fillStyle = `${color}44`;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 10, 0, Math.PI * 2);
+          ctx.fill();
+          if (pos === 0) {
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(ox, oy, 13, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        });
+
+        ctx.fillStyle = '#F2CE85';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function startRadioLoop() {
+        stopTimers();
+        const canvas = bodyEl.querySelector('#moon-radio-canvas');
+        if (!canvas || stage !== 1) return;
+        function drawWave() {
+          if (stage !== 1) return;
+          wavePhase = (wavePhase + 0.085) % (Math.PI * 2);
+          const { ctx, w, h } = resizeCanvasToDpr(canvas);
+          const midY = h / 2;
+          const matched = pFreq === targetFreq && pAmp === targetAmp;
+
+          ctx.fillStyle = '#0A141E';
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.strokeStyle = 'rgba(128,222,234,0.16)';
+          ctx.lineWidth = 1;
+          for (let i = 1; i <= 3; i++) {
+            ctx.beginPath(); ctx.moveTo(0, (h * i) / 4); ctx.lineTo(w, (h * i) / 4); ctx.stroke();
+          }
+          for (let i = 1; i <= 5; i++) {
+            ctx.beginPath(); ctx.moveTo((w * i) / 6, 0); ctx.lineTo((w * i) / 6, h); ctx.stroke();
+          }
+
+          function strokeSine(freq, amp, color, dash) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = dash ? 3.5 : 4.5;
+            ctx.setLineDash(dash || []);
+            ctx.beginPath();
+            const ampPx = h * 0.082 * amp;
+            for (let i = 0; i <= 90; i++) {
+              const t = i / 90;
+              const x = t * w;
+              const y = midY - Math.sin(t * freq * Math.PI * 2 + wavePhase) * ampPx;
+              if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          strokeSine(targetFreq, targetAmp, 'rgba(128,222,234,0.85)', [12, 8]);
+          strokeSine(pFreq, pAmp, matched ? '#81C784' : '#F2CE85', null);
+          radioRaf = requestAnimationFrame(drawWave);
+        }
+        radioRaf = requestAnimationFrame(drawWave);
+      }
+
+      function drawRover() {
+        const canvas = bodyEl.querySelector('#moon-rover-canvas');
+        if (!canvas) return;
+        const { ctx, w, h } = resizeCanvasToDpr(canvas);
+        const cw = w / cols;
+        const ch = h / rows;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#1A2438' : '#151E30';
+            ctx.fillRect(c * cw, r * ch, cw, ch);
+            ctx.strokeStyle = 'rgba(255,213,79,0.18)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(c * cw, r * ch, cw, ch);
+
+            const key = `${c},${r}`;
+            const cx = (c + 0.5) * cw;
+            const cy = (r + 0.5) * ch;
+            if (boulders.has(key)) {
+              ctx.fillStyle = '#5D6A7E';
+              ctx.beginPath(); ctx.arc(cx, cy, ch * 0.30, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#394456';
+              ctx.beginPath(); ctx.arc(cx - 4, cy - 3, ch * 0.15, 0, Math.PI * 2); ctx.fill();
+            } else if (cores.has(key)) {
+              const got = gotCores.has(key);
+              ctx.fillStyle = got ? 'rgba(129,199,132,0.3)' : 'rgba(128,222,234,0.34)';
+              ctx.beginPath(); ctx.arc(cx, cy, ch * 0.28, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = got ? '#81C784' : '#80DEEA';
+              ctx.beginPath(); ctx.arc(cx, cy, ch * 0.15, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+
+        const rx = (rCol + 0.5) * cw;
+        const ry = (rRow + 0.5) * ch;
+        ctx.fillStyle = '#F2CE85';
+        ctx.beginPath(); ctx.arc(rx, ry, ch * 0.27, 0, Math.PI * 2); ctx.fill();
+        const nx = rx + (rDir === 1 ? cw * 0.22 : rDir === 3 ? -cw * 0.22 : 0);
+        const ny = ry + (rDir === 2 ? ch * 0.24 : rDir === 0 ? -ch * 0.24 : 0);
+        ctx.strokeStyle = '#1A120B';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(nx, ny); ctx.stroke();
+      }
+
+      function renderMoonLab() {
+        stopTimers();
+        if (stage === 3) {
+          bodyEl.innerHTML = `
+            <div class="house-complete-card">
+              <div class="house-complete-icon">🔭🌙</div>
+              <h3>Faraday Moon Lab Scholar!</h3>
+              <p>You aligned the Brass Orrery, tuned the Moon Radio Harmonic, and piloted the Lunar Rover for <strong>${score} pts</strong> (Best: ${Math.max(score, sessionBest)}).</p>
+              <div class="house-action-row">
+                <button type="button" class="btn-secondary" id="moon-replay">Run New Experiments</button>
+                <button type="button" class="btn-primary" id="moon-done">Back to Academy</button>
+              </div>
+            </div>
+          `;
+          bodyEl.querySelector('#moon-replay')?.addEventListener('click', () => {
+            stage = 0; score = 0; solved.clear();
+            outerPos = 4; midPos = 2; innerPos = 5;
+            pFreq = 2; pAmp = 1;
+            queue = []; rCol = 0; rRow = 3; rDir = 1; gotCores = new Set(); running = false;
+            updateScore(0, false);
+            renderMoonLab();
+          });
+          bodyEl.querySelector('#moon-done')?.addEventListener('click', () => onClose?.());
+          return;
+        }
+
+        const tabsHtml = `
+          <div class="town-stage-tabs">
+            ${['1. Orrery', '2. Radio', '3. Rover'].map((lbl, i) => `
+              <button type="button" class="town-stage-tab ${stage === i ? 'active' : ''} ${solved.has(i) ? 'done' : ''}" data-mstage="${i}">
+                ${solved.has(i) ? '✓ ' : ''}${lbl}
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        if (stage === 0) {
+          bodyEl.innerHTML = `
+            ${tabsHtml}
+            <div class="house-canvas-wrap"><canvas id="moon-orrery-canvas" style="height:230px;"></canvas></div>
+            <div class="house-status-note">${orreryMsg}</div>
+            <div class="house-action-row">
+              <button type="button" class="btn-primary" id="orr-outer">Comet Ring</button>
+              <button type="button" class="btn-secondary" id="orr-mid">Moon Ring</button>
+              <button type="button" class="btn-secondary" id="orr-inner">Earth Ring</button>
+            </div>
+            ${solved.has(0) ? `<button type="button" class="btn-primary town-full-btn" id="orr-next">Next Contraption: Moon Radio Tuner →</button>` : ''}
+          `;
+          drawOrrery();
+          const checkOrr = () => {
+            sound?.playChime?.();
+            if (outerPos === 0 && midPos === 0 && innerPos === 0 && !solved.has(0)) {
+              solved.add(0);
+              score += 200;
+              sound?.playVictory?.();
+              updateScore(score, true);
+              orreryMsg = 'Solstice Alignment Locked! (+200 pts) Ready for Stage 2: Moon Radio!';
+            }
+            renderMoonLab();
+          };
+          bodyEl.querySelector('#orr-outer')?.addEventListener('click', () => { outerPos = (outerPos + 1) % 6; midPos = (midPos + 1) % 6; orreryMsg = 'Outer Comet & Middle Moon rotated together!'; checkOrr(); });
+          bodyEl.querySelector('#orr-mid')?.addEventListener('click', () => { midPos = (midPos + 1) % 6; innerPos = (innerPos + 1) % 6; orreryMsg = 'Middle Moon & Inner Earth rotated together!'; checkOrr(); });
+          bodyEl.querySelector('#orr-inner')?.addEventListener('click', () => { innerPos = (innerPos + 1) % 6; orreryMsg = 'Inner Earth ring clicked clockwise!'; checkOrr(); });
+          bodyEl.querySelector('#orr-next')?.addEventListener('click', () => { stage = 1; renderMoonLab(); });
+        } else if (stage === 1) {
+          const matched = pFreq === targetFreq && pAmp === targetAmp;
+          bodyEl.innerHTML = `
+            ${tabsHtml}
+            <div class="house-canvas-wrap"><canvas id="moon-radio-canvas" style="height:200px;"></canvas></div>
+            <div class="house-status-note">${matched ? 'Perfect Harmonic Lock! Tap Lock Harmonic below!' : radioMsg}</div>
+            <div class="town-tuner-grid">
+              <div class="town-tuner-card">
+                <div class="town-tuner-lbl">Frequency</div>
+                <div class="town-tuner-val">${pFreq} Hz</div>
+                <div class="town-tuner-btns">
+                  <button type="button" class="btn-secondary" id="rf-minus">−</button>
+                  <button type="button" class="btn-secondary" id="rf-plus">+</button>
+                </div>
+              </div>
+              <div class="town-tuner-card">
+                <div class="town-tuner-lbl">Amplitude</div>
+                <div class="town-tuner-val">${pAmp} mV</div>
+                <div class="town-tuner-btns">
+                  <button type="button" class="btn-secondary" id="ra-minus">−</button>
+                  <button type="button" class="btn-secondary" id="ra-plus">+</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn-primary town-full-btn" id="radio-lock">
+              ${matched ? '📡 Lock Harmonic & Launch Lunar Rover →' : 'Check Harmonic Lock'}
+            </button>
+          `;
+          startRadioLoop();
+          bodyEl.querySelector('#rf-minus')?.addEventListener('click', () => { if (pFreq > 1) { pFreq--; sound?.playChime?.(); renderMoonLab(); } });
+          bodyEl.querySelector('#rf-plus')?.addEventListener('click', () => { if (pFreq < 6) { pFreq++; sound?.playChime?.(); renderMoonLab(); } });
+          bodyEl.querySelector('#ra-minus')?.addEventListener('click', () => { if (pAmp > 1) { pAmp--; sound?.playChime?.(); renderMoonLab(); } });
+          bodyEl.querySelector('#ra-plus')?.addEventListener('click', () => { if (pAmp < 5) { pAmp++; sound?.playChime?.(); renderMoonLab(); } });
+          bodyEl.querySelector('#radio-lock')?.addEventListener('click', () => {
+            if (pFreq === targetFreq && pAmp === targetAmp) {
+              if (!solved.has(1)) {
+                solved.add(1);
+                score += 200;
+                sound?.playVictory?.();
+                updateScore(score, true);
+              }
+              stage = 2;
+              renderMoonLab();
+            } else {
+              radioMsg = 'Almost! Compare the dashed cyan wave peaks with your golden signal.';
+              renderMoonLab();
+            }
+          });
+        } else if (stage === 2) {
+          const icons = { F: '⬆️', L: '↺', R: '↻' };
+          bodyEl.innerHTML = `
+            ${tabsHtml}
+            <div class="house-canvas-wrap"><canvas id="moon-rover-canvas" style="height:210px;"></canvas></div>
+            <div class="house-status-note">${roverMsg}</div>
+            <div class="town-queue-bar">
+              ${queue.length ? `Queue (${queue.length}/14): ${queue.map((c) => icons[c]).join(' ')}` : 'Program Queue: tap commands below to build a path'}
+            </div>
+            <div class="house-action-row">
+              <button type="button" class="btn-secondary" id="rv-f" ${running ? 'disabled' : ''}>⬆️ Forward</button>
+              <button type="button" class="btn-secondary" id="rv-l" ${running ? 'disabled' : ''}>↺ Turn L</button>
+              <button type="button" class="btn-secondary" id="rv-r" ${running ? 'disabled' : ''}>↻ Turn R</button>
+            </div>
+            <div class="house-action-row">
+              <button type="button" class="btn-secondary" id="rv-undo" ${running || !queue.length ? 'disabled' : ''}>Undo</button>
+              <button type="button" class="btn-secondary" id="rv-clear" ${running ? 'disabled' : ''}>Clear</button>
+              <button type="button" class="btn-primary" id="rv-go" ${running || !queue.length ? 'disabled' : ''}>🚀 Launch Rover</button>
+            </div>
+          `;
+          drawRover();
+          bodyEl.querySelector('#rv-f')?.addEventListener('click', () => { if (!running && queue.length < 14) { queue.push('F'); renderMoonLab(); } });
+          bodyEl.querySelector('#rv-l')?.addEventListener('click', () => { if (!running && queue.length < 14) { queue.push('L'); renderMoonLab(); } });
+          bodyEl.querySelector('#rv-r')?.addEventListener('click', () => { if (!running && queue.length < 14) { queue.push('R'); renderMoonLab(); } });
+          bodyEl.querySelector('#rv-undo')?.addEventListener('click', () => { if (!running && queue.length) { queue.pop(); renderMoonLab(); } });
+          bodyEl.querySelector('#rv-clear')?.addEventListener('click', () => {
+            if (running) return;
+            queue = []; rCol = 0; rRow = 3; rDir = 1; gotCores = new Set();
+            renderMoonLab();
+          });
+          bodyEl.querySelector('#rv-go')?.addEventListener('click', () => {
+            if (running || !queue.length) return;
+            running = true;
+            rCol = 0; rRow = 3; rDir = 1; gotCores = new Set();
+            roverMsg = 'Launching student lunar rover across the crater floor!';
+            renderMoonLab();
+            let stepIdx = 0;
+            function stepRover() {
+              if (stepIdx >= queue.length) {
+                running = false;
+                if (gotCores.size === cores.size) {
+                  if (!solved.has(2)) {
+                    solved.add(2);
+                    score += 240;
+                    sound?.playVictory?.();
+                    updateScore(score, true);
+                  }
+                  roverMsg = 'All 3 Moon-Rock Cores collected! Moon Lab certified!';
+                  stage = 3;
+                } else {
+                  roverMsg = `Collected ${gotCores.size}/${cores.size} cores! Add a few more steps to reach the rest!`;
+                }
+                renderMoonLab();
+                return;
+              }
+              const cmd = queue[stepIdx++];
+              if (cmd === 'L') rDir = (rDir + 3) % 4;
+              else if (cmd === 'R') rDir = (rDir + 1) % 4;
+              else {
+                const dc = rDir === 1 ? 1 : rDir === 3 ? -1 : 0;
+                const dr = rDir === 0 ? -1 : rDir === 2 ? 1 : 0;
+                const nc = rCol + dc;
+                const nr = rRow + dr;
+                if (nc < 0 || nc >= cols || nr < 0 || nr >= rows || boulders.has(`${nc},${nr}`)) {
+                  running = false;
+                  roverMsg = 'Boing! Gentle crater bump — adjust your steps and launch again!';
+                  renderMoonLab();
+                  return;
+                }
+                rCol = nc;
+                rRow = nr;
+                if (cores.has(`${nc},${nr}`)) {
+                  gotCores.add(`${nc},${nr}`);
+                  sound?.playChime?.();
+                }
+              }
+              drawRover();
+              roverTimer = setTimeout(stepRover, 260);
+            }
+            roverTimer = setTimeout(stepRover, 220);
+          });
+        }
+
+        bodyEl.querySelectorAll('[data-mstage]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (running) return;
+            stage = parseInt(btn.dataset.mstage, 10);
+            renderMoonLab();
+          });
+        });
+      }
+
+      teardownFns.push(stopTimers);
+      renderMoonLab();
     }
   }
 

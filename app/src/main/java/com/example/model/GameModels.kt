@@ -26,7 +26,8 @@ enum class HouseMiniGameType(
     val locationLabel: String,
     val roomId: RoomId,
     val smartHouseView: SmartHouseView? = null,
-    val kidsWingSubRoom: KidsWingSubRoom? = null
+    val kidsWingSubRoom: KidsWingSubRoom? = null,
+    val isTownGame: Boolean = false
 ) {
     PANTRY_DASH(
         title = "Rotating Pantry Ingredient Dash",
@@ -54,6 +55,180 @@ enum class HouseMiniGameType(
         locationLabel = "Kids' Starry Nest",
         roomId = RoomId.KIDS_WING,
         kidsWingSubRoom = KidsWingSubRoom.STARRY_NEST
+    ),
+    APOTHECARY_BREW(
+        title = "Apothecary Remedy Brewing",
+        shortCta = "Brew Remedies",
+        locationLabel = "Tom's Faraday Falls Apothecary",
+        roomId = RoomId.APOTHECARY,
+        isTownGame = true
+    ),
+    QUANTUM_BAKERY(
+        title = "Rising Spoon Quantum Bakery",
+        shortCta = "Serve Quantum Menu",
+        locationLabel = "Tilly's Rising Spoon Bakery",
+        roomId = RoomId.RISING_SPOON,
+        isTownGame = true
+    ),
+    MOON_LAB_CONTRAPTIONS(
+        title = "Moon Lab Contraptions",
+        shortCta = "Enter Moon Lab",
+        locationLabel = "Faraday Academy • Moon Lab",
+        roomId = RoomId.FARADAY_ACADEMY,
+        isTownGame = true
+    )
+}
+
+enum class PassportStampId(
+    val title: String,
+    val subtitle: String,
+    val locationLabel: String,
+    val iconEmoji: String,
+    val roomId: RoomId,
+    val miniGameType: HouseMiniGameType? = null,
+    val isExpress: Boolean = false,
+    val bronzeScore: Int = 100,
+    val silverScore: Int = 400,
+    val goldScore: Int = 650
+) {
+    PANTRY_DASH(
+        title = "Pantry Sleuth",
+        subtitle = "Rotating Pantry Search",
+        locationLabel = "Sterling Kitchen",
+        iconEmoji = "🍯",
+        roomId = RoomId.SMART_HOUSE,
+        miniGameType = HouseMiniGameType.PANTRY_DASH,
+        bronzeScore = 150,
+        silverScore = 500,
+        goldScore = 720
+    ),
+    SLEDDING_RUN(
+        title = "Alpine Sledder",
+        subtitle = "Sledding Hill Run",
+        locationLabel = "Sledding Hill",
+        iconEmoji = "🛷",
+        roomId = RoomId.SLEDDING_HILL,
+        miniGameType = HouseMiniGameType.SLEDDING_RUN,
+        bronzeScore = 150,
+        silverScore = 400,
+        goldScore = 600
+    ),
+    BUBBLE_POP(
+        title = "Rainbow Bubbler",
+        subtitle = "Ocean Bath Bubble Pop",
+        locationLabel = "Kids' Ocean Bath",
+        iconEmoji = "🫧",
+        roomId = RoomId.KIDS_WING,
+        miniGameType = HouseMiniGameType.BUBBLE_POP,
+        bronzeScore = 150,
+        silverScore = 380,
+        goldScore = 560
+    ),
+    CONSTELLATION_CONNECT(
+        title = "Star Weaver",
+        subtitle = "Starry Nest Constellations",
+        locationLabel = "Kids' Starry Nest",
+        iconEmoji = "✨",
+        roomId = RoomId.KIDS_WING,
+        miniGameType = HouseMiniGameType.CONSTELLATION_CONNECT,
+        bronzeScore = 200,
+        silverScore = 450,
+        goldScore = 650
+    ),
+    WHISTLE_STOP_EXPRESS(
+        title = "Express Conductor",
+        subtitle = "Whistle-Stop Toy Trains",
+        locationLabel = "Whistle-Stop Kitchen",
+        iconEmoji = "🚂",
+        roomId = RoomId.GRAVY_TRAIN,
+        isExpress = true,
+        bronzeScore = 1,
+        silverScore = 3,
+        goldScore = 6
+    ),
+    APOTHECARY_BREW(
+        title = "Herbal Alchemist",
+        subtitle = "Herb & Crystal Remedies",
+        locationLabel = "Tom's Apothecary",
+        iconEmoji = "🧪",
+        roomId = RoomId.APOTHECARY,
+        miniGameType = HouseMiniGameType.APOTHECARY_BREW,
+        bronzeScore = 150,
+        silverScore = 450,
+        goldScore = 680
+    ),
+    QUANTUM_BAKERY(
+        title = "Quantum Baker",
+        subtitle = "Rising Spoon Pastry Orders",
+        locationLabel = "The Rising Spoon",
+        iconEmoji = "🥐",
+        roomId = RoomId.RISING_SPOON,
+        miniGameType = HouseMiniGameType.QUANTUM_BAKERY,
+        bronzeScore = 150,
+        silverScore = 450,
+        goldScore = 680
+    ),
+    MOON_LAB_CONTRAPTIONS(
+        title = "Moon Lab Scholar",
+        subtitle = "Orrery, Radio & Rover",
+        locationLabel = "Faraday Academy",
+        iconEmoji = "🔭",
+        roomId = RoomId.FARADAY_ACADEMY,
+        miniGameType = HouseMiniGameType.MOON_LAB_CONTRAPTIONS,
+        bronzeScore = 150,
+        silverScore = 420,
+        goldScore = 620
+    );
+
+    fun starCountFor(score: Int, stamped: Boolean): Int {
+        if (!stamped && score <= 0) return 0
+        return when {
+            score >= goldScore -> 3
+            score >= silverScore -> 2
+            else -> 1
+        }
+    }
+
+    companion object {
+        fun forMiniGame(type: HouseMiniGameType): PassportStampId =
+            entries.first { it.miniGameType == type }
+    }
+}
+
+enum class PassportBadgeId(
+    val title: String,
+    val description: String,
+    val iconEmoji: String
+) {
+    SMART_HOUSE_EXPLORER(
+        title = "Smart House Explorer",
+        description = "Earn all 4 Sterling Smart House stamps.",
+        iconEmoji = "🏡"
+    ),
+    MASTER_APOTHECARY(
+        title = "Master Apothecary",
+        description = "Brew winter remedies at Tom's Apothecary.",
+        iconEmoji = "🌿"
+    ),
+    QUANTUM_PASTRY_CHEF(
+        title = "Quantum Pastry Chef",
+        description = "Serve Tilly's Quantum Menu at The Rising Spoon.",
+        iconEmoji = "🥐"
+    ),
+    MOON_LAB_SCHOLAR(
+        title = "Moon Lab Scholar",
+        description = "Master Faraday Academy's Moon Lab contraptions.",
+        iconEmoji = "🌙"
+    ),
+    EXPRESS_CONDUCTOR(
+        title = "Express Conductor",
+        description = "Deliver meals on the Whistle-Stop Express.",
+        iconEmoji = "🚂"
+    ),
+    GRAND_FARADAY_COLLECTOR(
+        title = "Grand Faraday Collector",
+        description = "Collect all 8 House & Town stamps across Faraday Falls!",
+        iconEmoji = "🏆"
     )
 }
 
@@ -855,6 +1030,7 @@ sealed interface ActiveOverlay {
     data class StoryChoiceModal(val event: StoryChoiceEvent) : ActiveOverlay
     data class PuzzleModal(val puzzleType: PuzzleType) : ActiveOverlay
     data class HouseMiniGameModal(val gameType: HouseMiniGameType) : ActiveOverlay
+    data object PassportModal : ActiveOverlay
     data class FluffHintModal(val hint: String, val fluffMood: String, val fluffRescued: Boolean) : ActiveOverlay
     data class ItemInspectModal(val item: InventoryItem) : ActiveOverlay
     data object GravyTrainKidsModal : ActiveOverlay
@@ -1014,6 +1190,9 @@ data class GameUiState(
     val dessertWorldClueUnlocked: Boolean = false,
     val whistleStopExpress: WhistleStopExpressState = WhistleStopExpressState(),
     val houseMiniGameBestScores: Map<HouseMiniGameType, Int> = emptyMap(),
+    val unlockedPassportStamps: Set<PassportStampId> = emptySet(),
+    val unlockedPassportBadges: Set<PassportBadgeId> = emptySet(),
+    val passportUnlockBanner: String? = null,
     val hasSavedProgress: Boolean = false,
     val quarkEnergyPreviewOverride: Boolean? = null,
     val gateOpenPreviewOverride: Boolean? = null

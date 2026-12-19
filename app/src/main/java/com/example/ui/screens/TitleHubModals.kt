@@ -293,7 +293,7 @@ object TitleCatalog {
             id = "HOUSE_PANTRY_DASH",
             title = "Rotating Pantry Ingredient Dash",
             location = "Sterling Kitchen & Pantry",
-            description = "Spin the motorized pantry carousel to plate cozy family recipes before the table eats dinner.",
+            description = "Step inside the Sterling rotating wooden pantry and search across 3 illustrated carousel bays to spot hidden recipe ingredients.",
             roomId = RoomId.SMART_HOUSE,
             mode = CozyPuzzleMode.HOUSE_MINIGAME,
             houseMiniGameType = HouseMiniGameType.PANTRY_DASH
@@ -324,6 +324,33 @@ object TitleCatalog {
             roomId = RoomId.KIDS_WING,
             mode = CozyPuzzleMode.HOUSE_MINIGAME,
             houseMiniGameType = HouseMiniGameType.CONSTELLATION_CONNECT
+        ),
+        CozyPuzzleEntry(
+            id = "TOWN_APOTHECARY_BREW",
+            title = "Apothecary Remedy Brewing",
+            location = "Tom's Faraday Falls Apothecary",
+            description = "Spot herbs, tinctures, and glowing crystals across Tom's shelves, then grind & distill 3 winter remedies.",
+            roomId = RoomId.APOTHECARY,
+            mode = CozyPuzzleMode.HOUSE_MINIGAME,
+            houseMiniGameType = HouseMiniGameType.APOTHECARY_BREW
+        ),
+        CozyPuzzleEntry(
+            id = "TOWN_QUANTUM_BAKERY",
+            title = "Rising Spoon Quantum Bakery",
+            location = "Tilly's Rising Spoon Bakery",
+            description = "Pick pastries from Tilly's Quantum Menu, warm them in the steampunk brick oven, and ring the brass bell!",
+            roomId = RoomId.RISING_SPOON,
+            mode = CozyPuzzleMode.HOUSE_MINIGAME,
+            houseMiniGameType = HouseMiniGameType.QUANTUM_BAKERY
+        ),
+        CozyPuzzleEntry(
+            id = "TOWN_MOON_LAB",
+            title = "Moon Lab Contraptions",
+            location = "Faraday Academy • Moon Lab",
+            description = "Align the Brass Orrery, tune the Moon Radio harmonic oscilloscope, and pilot the student Lunar Rover!",
+            roomId = RoomId.FARADAY_ACADEMY,
+            mode = CozyPuzzleMode.HOUSE_MINIGAME,
+            houseMiniGameType = HouseMiniGameType.MOON_LAB_CONTRAPTIONS
         )
     )
 }

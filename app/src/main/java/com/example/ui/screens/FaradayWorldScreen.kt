@@ -51,6 +51,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Place
@@ -95,11 +96,13 @@ import com.example.data.FaradayStoryData
 import com.example.data.FaradayWorldData
 import com.example.model.ActiveOverlay
 import com.example.model.GameUiState
+import com.example.model.HouseMiniGameType
 import com.example.model.RoomId
 import com.example.model.SceneGeometry
 import com.example.model.WorldDiscoverySpot
 import com.example.model.WorldLocationPin
 import com.example.ui.components.DominiAdaptiveCabinet
+import com.example.ui.components.ExplorerPassportDialog
 import com.example.ui.components.StoryJournalDialog
 import com.example.ui.theme.BrassDark
 import com.example.ui.theme.BrassLight
@@ -130,6 +133,9 @@ fun FaradayWorldScreen(
     onDiscoverWorldSpot: (WorldDiscoverySpot) -> Unit,
     onDismissDiscovery: () -> Unit,
     onOpenJournal: () -> Unit,
+    onOpenPassport: () -> Unit = {},
+    onOpenHouseMiniGame: (HouseMiniGameType) -> Unit = {},
+    onQuickPlayExpress: () -> Unit = {},
     onReopenDialogue: (String) -> Unit = {},
     onDismissOverlay: () -> Unit,
     onToggleOrientation: () -> Unit,
@@ -178,6 +184,7 @@ fun FaradayWorldScreen(
                 state = state,
                 compact = isLandscape,
                 onOpenJournal = onOpenJournal,
+                onOpenPassport = onOpenPassport,
                 onToggleOrientation = onToggleOrientation,
                 onReturnToTitle = onReturnToTitle
             )
@@ -916,6 +923,16 @@ fun FaradayWorldScreen(
                 onReopenDialogue = onReopenDialogue,
                 onDismiss = onDismissOverlay
             )
+        } else if (state.activeOverlay == ActiveOverlay.PassportModal) {
+            ExplorerPassportDialog(
+                unlockedStamps = state.unlockedPassportStamps,
+                unlockedBadges = state.unlockedPassportBadges,
+                houseBestScores = state.houseMiniGameBestScores,
+                expressHighScore = state.whistleStopExpress.highScore,
+                onLaunchMiniGame = onOpenHouseMiniGame,
+                onLaunchExpress = onQuickPlayExpress,
+                onDismiss = onDismissOverlay
+            )
         }
     }
 }
@@ -925,6 +942,7 @@ private fun WorldOverworldHeader(
     state: GameUiState,
     compact: Boolean,
     onOpenJournal: () -> Unit,
+    onOpenPassport: () -> Unit,
     onToggleOrientation: () -> Unit,
     onReturnToTitle: () -> Unit
 ) {
@@ -944,7 +962,7 @@ private fun WorldOverworldHeader(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Open Town Map • ${state.worldMapState.discoveredSpots.size}/${FaradayWorldData.discoverySpots.size} Spots • ${state.solvedPuzzles.size}/6 Puzzles",
+                    text = "Open Town Map • ${state.unlockedPassportStamps.size}/8 Stamps • ${state.solvedPuzzles.size}/6 Puzzles",
                     style = MaterialTheme.typography.labelSmall,
                     color = CreamMutedText
                 )
@@ -957,6 +975,12 @@ private fun WorldOverworldHeader(
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(
+                    onClick = onOpenPassport,
+                    modifier = Modifier.size(48.dp).testTag("world_passport_button")
+                ) {
+                    Icon(Icons.Rounded.EmojiEvents, contentDescription = "Open Explorer's Stamp Passport", tint = BrassLight, modifier = Modifier.size(21.dp))
+                }
                 IconButton(
                     onClick = onOpenJournal,
                     modifier = Modifier.size(48.dp).testTag("world_journal_button")
