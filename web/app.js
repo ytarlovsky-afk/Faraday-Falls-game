@@ -294,6 +294,650 @@
     persistState();
   }
 
+  const INLINE_SCENE_GAME_TYPES = new Set(['PANTRY_DASH', 'APOTHECARY_BREW', 'QUANTUM_BAKERY']);
+
+  const INLINE_PANTRY_BAYS = [
+    {
+      id: 0,
+      shortTab: 'Bay 1',
+      title: 'Cocoa, Spices & Winter Treats',
+      img: 'img_pantry_bay_cocoa_spices.jpg',
+      items: [
+        { id: 'Cocoa Powder', label: 'Cocoa Powder', emoji: '🍫', cx: 0.24, cy: 0.26, w: 0.20, h: 0.20, clue: 'Burgundy & brass cocoa tin on the upper-left shelf.' },
+        { id: 'Marshmallows', label: 'Marshmallows', emoji: '☁️', cx: 0.79, cy: 0.25, w: 0.14, h: 0.19, clue: 'Clear glass jar packed with fluffy marshmallows on the upper-right shelf.' },
+        { id: 'Cinnamon Stick', label: 'Cinnamon Stick', emoji: '🪵', cx: 0.50, cy: 0.50, w: 0.16, h: 0.14, clue: 'Twine-tied bundle of cinnamon sticks on the middle shelf.' },
+        { id: 'Peppermint Tea', label: 'Peppermint Tea', emoji: '🍵', cx: 0.22, cy: 0.73, w: 0.14, h: 0.22, clue: 'Green-tinted apothecary jar with mint leaves on the lower-left shelf.' },
+        { id: 'Ginger Snaps', label: 'Ginger Snaps', emoji: '🍪', cx: 0.84, cy: 0.76, w: 0.17, h: 0.24, clue: 'Holly cookie jar & star-shaped gingerbread cookies on the lower-right shelf.' },
+      ],
+    },
+    {
+      id: 1,
+      shortTab: 'Bay 2',
+      title: 'Honey, Syrups & Coffee Vault',
+      img: 'img_pantry_bay_honey_coffee.jpg',
+      items: [
+        { id: 'Crystallized Honey', label: 'Crystallized Honey', emoji: '🍯', cx: 0.31, cy: 0.35, w: 0.15, h: 0.18, clue: 'Glowing golden beehive honey pot with wooden dipper on the upper-left shelf.' },
+        { id: 'Coffee Beans', label: 'Coffee Beans', emoji: '☕', cx: 0.785, cy: 0.345, w: 0.22, h: 0.19, clue: 'Burlap pouch & copper canister spilling coffee beans on the upper-right shelf.' },
+        { id: 'Maple Syrup', label: 'Maple Syrup', emoji: '🍁', cx: 0.295, cy: 0.635, w: 0.14, h: 0.25, clue: 'Amber glass jug with golden maple leaf tag on the middle-left shelf.' },
+        { id: 'Mountain Cream', label: 'Mountain Cream', emoji: '🥛', cx: 0.55, cy: 0.77, w: 0.14, h: 0.17, clue: 'White-and-blue floral alpine ceramic pitcher on the lower-center shelf.' },
+        { id: 'Vanilla Bean', label: 'Vanilla Bean', emoji: '🌿', cx: 0.82, cy: 0.69, w: 0.13, h: 0.31, clue: 'Tall glass vial holding dark vanilla pods & star anise on the lower-right shelf.' },
+      ],
+    },
+    {
+      id: 2,
+      shortTab: 'Bay 3',
+      title: 'Alpine Baking & Chilled Fruit',
+      img: 'img_pantry_bay_alpine_baking.jpg',
+      items: [
+        { id: 'Wild Blueberries', label: 'Wild Blueberries', emoji: '🫐', cx: 0.24, cy: 0.31, w: 0.22, h: 0.30, clue: 'Woven wicker basket brimming with blueberries on the upper-left shelf.' },
+        { id: 'Rolled Oats', label: 'Rolled Oats', emoji: '🌾', cx: 0.785, cy: 0.335, w: 0.15, h: 0.26, clue: 'Tall glass canister packed with golden rolled oats on the upper-right shelf.' },
+        { id: 'Pancake Flour', label: 'Pancake Flour', emoji: '🥣', cx: 0.495, cy: 0.58, w: 0.19, h: 0.24, clue: 'Open canvas flour sack with a wooden scoop on the middle-center shelf.' },
+        { id: 'Sweet Butter', label: 'Sweet Butter', emoji: '🧈', cx: 0.24, cy: 0.76, w: 0.22, h: 0.21, clue: 'Blue-and-white alpine ceramic butter dish on the lower-left shelf.' },
+        { id: 'Brown Sugar', label: 'Brown Sugar', emoji: '🍯', cx: 0.79, cy: 0.74, w: 0.17, h: 0.28, clue: 'Dark glazed earthenware jar of brown sugar on the lower-right shelf.' },
+      ],
+    },
+  ];
+
+  const INLINE_PANTRY_RECIPES = [
+    { title: 'Snow-Day Cinnamon Cocoa', ingredients: ['Cocoa Powder', 'Cinnamon Stick', 'Marshmallows'] },
+    { title: "Finn's Fractional Coffee", ingredients: ['Coffee Beans', 'Crystallized Honey', 'Mountain Cream'] },
+    { title: 'Starlight Blueberry Pancakes', ingredients: ['Pancake Flour', 'Wild Blueberries', 'Maple Syrup'] },
+    { title: 'Fireside Vanilla Tea & Cookies', ingredients: ['Peppermint Tea', 'Vanilla Bean', 'Ginger Snaps'] },
+  ];
+
+  const INLINE_APOTH_SPECIMENS = [
+    { id: 'arnica_tincture', label: 'Arnica Tincture', emoji: '🧴', cx: 0.295, cy: 0.49, w: 0.08, h: 0.15, clue: 'Amber bottle on the left of the stained-glass counter.' },
+    { id: 'comfrey_extract', label: 'Comfrey Extract', emoji: '🌿', cx: 0.335, cy: 0.49, w: 0.07, h: 0.15, clue: 'Middle glass apothecary bottle beside Arnica.' },
+    { id: 'willow_tonic', label: 'Willow Tonic', emoji: '🍃', cx: 0.365, cy: 0.49, w: 0.07, h: 0.15, clue: 'Greenish glass bottle just left of the stone mortar.' },
+    { id: 'citrine_geode', label: 'Citrine Geode', emoji: '🧡', cx: 0.365, cy: 0.175, w: 0.12, h: 0.13, clue: 'Glowing orange crystal cluster on the upper wooden shelf.' },
+    { id: 'malachite', label: 'Emerald Malachite', emoji: '💚', cx: 0.31, cy: 0.39, w: 0.10, h: 0.11, clue: 'Bright green mineral specimen on the middle-left shelf.' },
+    { id: 'quartz_fluorite', label: 'Quartz & Fluorite', emoji: '💎', cx: 0.89, cy: 0.44, w: 0.15, h: 0.14, clue: 'Tall white quartz & blue fluorite on top shelf of the right crystal case.' },
+    { id: 'amethyst_geode', label: 'Amethyst Geode', emoji: '🔮', cx: 0.84, cy: 0.55, w: 0.11, h: 0.12, clue: 'Deep purple geode inside the middle of the right glass display case.' },
+    { id: 'labradorite', label: 'Blue Labradorite', emoji: '💙', cx: 0.92, cy: 0.635, w: 0.12, h: 0.13, clue: 'Iridescent glowing blue stone on the lower-right shelf of the crystal case.' },
+    { id: 'fresh_fern', label: 'Potted Fern', emoji: '🪴', cx: 0.505, cy: 0.465, w: 0.12, h: 0.14, clue: 'Lush green fern sitting right beside Tom’s stone mortar.' },
+    { id: 'ammonite_geode', label: 'Ammonite Fossil', emoji: '🐚', cx: 0.09, cy: 0.69, w: 0.17, h: 0.21, clue: 'Spiral fossil & sparkling geode under the glass dome on the front-left table.' },
+  ];
+  const INLINE_APOTH_MORTAR = { id: 'apothecary_mortar', label: 'Stone Mortar & Pestle', emoji: '🥣', cx: 0.438, cy: 0.488, w: 0.10, h: 0.13 };
+  const INLINE_APOTH_ALEMBIC = { id: 'apothecary_alembic', label: 'Copper Alembic', emoji: '⚗️', cx: 0.495, cy: 0.315, w: 0.16, h: 0.26 };
+  const INLINE_APOTH_REMEDIES = [
+    { title: 'Snow-Trail Ankle Salve', recipient: "For Lyra's snowy walk home", ids: ['arnica_tincture', 'fresh_fern', 'malachite'], note: 'Cool sage-green mineral salve smelling of pine and mountain stone!' },
+    { title: 'Wintergreen Crystal Elixir', recipient: "For Tilly's busy bakery morning", ids: ['willow_tonic', 'citrine_geode', 'amethyst_geode'], note: 'Warm amber tonic shimmering with citrine and amethyst light!' },
+    { title: 'Aurora Resonance Tonic', recipient: "For Fluff & Faraday's bedrock crystals", ids: ['comfrey_extract', 'quartz_fluorite', 'labradorite', 'ammonite_geode'], note: 'Sapphire-tinted elixir humming softly like winter starlight!' },
+  ];
+
+  const INLINE_BAKERY_ITEMS = [
+    { id: 'croissant', label: "Schrödinger's Croissant", emoji: '🥐', cx: 0.165, cy: 0.495, w: 0.16, h: 0.11, clue: 'Top shelf of the curved glass pastry case.' },
+    { id: 'turnover', label: "Newton's Apple Turnover", emoji: '🥧', cx: 0.245, cy: 0.50, w: 0.11, h: 0.11, clue: 'Top-right shelf inside the curved glass case.' },
+    { id: 'muffin', label: 'Heisenberg Muffin', emoji: '🧁', cx: 0.145, cy: 0.575, w: 0.13, h: 0.11, clue: 'Middle-left tier inside the pastry case.' },
+    { id: 'berry_tart', label: 'Quantum Berry Tart', emoji: '🍓', cx: 0.23, cy: 0.585, w: 0.12, h: 0.11, clue: 'Middle-right berry tarts in the glass case.' },
+    { id: 'quantum_club', label: 'Shortcake & Club', emoji: '🍰', cx: 0.18, cy: 0.655, w: 0.20, h: 0.11, clue: 'Bottom tier of the glowing glass pastry case.' },
+    { id: 'cookie_cloche', label: 'Cookie Cloche', emoji: '🍪', cx: 0.175, cy: 0.355, w: 0.11, h: 0.13, clue: 'Tall glass cake dome perched on top of the pastry case.' },
+    { id: 'counter_tart', label: 'Warm Counter Tart', emoji: '🍮', cx: 0.675, cy: 0.49, w: 0.12, h: 0.13, clue: 'Glass cloche sitting on the brass counter right of the oven.' },
+  ];
+  const INLINE_BAKERY_OVEN = { id: 'bakery_brick_oven', label: 'Steampunk Brick Oven', emoji: '🔥', cx: 0.52, cy: 0.44, w: 0.22, h: 0.20 };
+  const INLINE_BAKERY_BELL = { id: 'bakery_brass_bell', label: "Tilly's Brass Service Bell", emoji: '🔔', cx: 0.468, cy: 0.542, w: 0.08, h: 0.10 };
+  const INLINE_BAKERY_ORDERS = [
+    { customer: 'Lyra & Fluff', emoji: '🦊', ids: ['croissant', 'cookie_cloche'] },
+    { customer: 'Tom from the Apothecary', emoji: '🌿', ids: ['turnover', 'berry_tart'] },
+    { customer: 'Finn Sterling', emoji: '🧣', ids: ['muffin', 'quantum_club', 'counter_tart'] },
+    { customer: "Tilly's Solstice Rush", emoji: '✨', ids: ['croissant', 'turnover', 'muffin'] },
+  ];
+
+  let inlineGame = null;
+  let inlineOvenRafId = 0;
+
+  function stopInlineOvenGaugeLoop() {
+    if (inlineOvenRafId) {
+      cancelAnimationFrame(inlineOvenRafId);
+      inlineOvenRafId = 0;
+    }
+  }
+
+  function stopInlineGame({ commit = true } = {}) {
+    stopInlineOvenGaugeLoop();
+    if (inlineGame && commit && inlineGame.score > 0) {
+      recordHouseMiniGameScore(inlineGame.type, inlineGame.score);
+    }
+    inlineGame = null;
+  }
+
+  function createInlineGameState(gameType) {
+    const meta = HOUSE_MINI_GAMES?.[gameType];
+    return {
+      type: gameType,
+      roomId: meta?.roomId || state.roomId,
+      title: meta?.title || gameType,
+      score: 0,
+      best: state.houseMiniGameBestScores?.[gameType] || 0,
+      complete: false,
+      hintId: null,
+      status:
+        gameType === 'PANTRY_DASH'
+          ? 'Zoom, pan & tap each ingredient directly on the wooden pantry shelves!'
+          : gameType === 'APOTHECARY_BREW'
+          ? "Zoom, pan & tap the requested herbs, tinctures & crystals on Tom's shelves!"
+          : "Zoom, pan & tap the ordered pastries in Tilly's glass case or counter cloche!",
+      // Pantry
+      bayIdx: 0,
+      recipeIdx: 0,
+      pantryCollected: [],
+      pantryStreak: 0,
+      pantrySpins: 0,
+      // Apothecary
+      remIdx: 0,
+      apothPhase: 0,
+      apothFound: [],
+      apothGrinds: 0,
+      apothDistills: 0,
+      apothUsedHint: false,
+      // Bakery
+      ordIdx: 0,
+      bakeryStep: 0,
+      bakeryPicked: [],
+      bakeryGauge: 0.15,
+      bakeryGaugeDir: 1,
+    };
+  }
+
+  function focusCameraOnNormalized(nx, ny) {
+    if (!Number.isFinite(nx) || !Number.isFinite(ny)) return;
+    if (cam.scale <= 1.04) return;
+    const scaledW = cam.baseW * cam.scale;
+    const scaledH = cam.baseH * cam.scale;
+    cam.tx = (0.5 - nx) * scaledW;
+    cam.ty = (0.5 - ny) * scaledH;
+    applyCameraTransform();
+  }
+
+  function syncInlineOvenGaugeLoop() {
+    stopInlineOvenGaugeLoop();
+    if (!inlineGame || inlineGame.type !== 'QUANTUM_BAKERY' || inlineGame.bakeryStep !== 1 || inlineGame.complete) {
+      return;
+    }
+    let lastTs = 0;
+    function tick(ts) {
+      if (!inlineGame || inlineGame.type !== 'QUANTUM_BAKERY' || inlineGame.bakeryStep !== 1) return;
+      const needle = document.getElementById('inline-bakery-needle');
+      if (!needle) return;
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      inlineGame.bakeryGauge += inlineGame.bakeryGaugeDir * dt * 0.68;
+      if (inlineGame.bakeryGauge >= 0.96) {
+        inlineGame.bakeryGauge = 0.96;
+        inlineGame.bakeryGaugeDir = -1;
+      } else if (inlineGame.bakeryGauge <= 0.04) {
+        inlineGame.bakeryGauge = 0.04;
+        inlineGame.bakeryGaugeDir = 1;
+      }
+      needle.style.left = `${(inlineGame.bakeryGauge * 100).toFixed(1)}%`;
+      inlineOvenRafId = requestAnimationFrame(tick);
+    }
+    inlineOvenRafId = requestAnimationFrame(tick);
+  }
+
+  function getActiveInlineGame() {
+    if (!inlineGame || state.screen !== 'PLAYING' || state.viewingExterior) return null;
+    if (inlineGame.roomId !== state.roomId) return null;
+    return inlineGame;
+  }
+
+  function commitInlinePoints(ig, nextScore) {
+    ig.score = nextScore;
+    if (nextScore > ig.best) ig.best = nextScore;
+    recordHouseMiniGameScore(ig.type, nextScore);
+  }
+
+  function handleInlineSpotClick(spotId) {
+    const ig = getActiveInlineGame();
+    if (!ig || ig.complete) return;
+
+    if (ig.type === 'PANTRY_DASH') {
+      const bay = INLINE_PANTRY_BAYS[ig.bayIdx] || INLINE_PANTRY_BAYS[0];
+      const spot = bay.items.find((it) => it.id === spotId);
+      if (!spot) return;
+      const rec = INLINE_PANTRY_RECIPES[ig.recipeIdx];
+      if (ig.pantryCollected.includes(spot.id)) {
+        ig.status = `Already gathered ${spot.label} for ${rec.title}!`;
+      } else if (rec.ingredients.includes(spot.id)) {
+        ig.pantryCollected.push(spot.id);
+        if (ig.hintId === spot.id) ig.hintId = null;
+        ig.pantryStreak += 1;
+        const gained = 50 + (ig.pantryStreak - 1) * 15;
+        let nextScore = ig.score + gained;
+        soundFx.playChime();
+        if (ig.pantryCollected.length >= rec.ingredients.length) {
+          const bonus = Math.max(25, 80 - ig.pantrySpins * 8);
+          nextScore += bonus;
+          soundFx.playVictory();
+          if (ig.recipeIdx + 1 < INLINE_PANTRY_RECIPES.length) {
+            ig.status = `Plated ${rec.title}! +${bonus} bonus — next recipe ready!`;
+            ig.recipeIdx += 1;
+            ig.pantryCollected = [];
+            ig.pantrySpins = 0;
+            ig.hintId = null;
+          } else {
+            ig.complete = true;
+            ig.status = 'Every Sterling family recipe gathered straight from the rotating pantry!';
+          }
+        } else {
+          ig.status = `Found ${spot.emoji} ${spot.label}! (+${gained} pts)`;
+        }
+        commitInlinePoints(ig, nextScore);
+      } else {
+        ig.pantryStreak = 0;
+        ig.status = `Spotted ${spot.label} — save it for another recipe and check your list above!`;
+      }
+      render();
+      return;
+    }
+
+    if (ig.type === 'APOTHECARY_BREW') {
+      if (ig.apothPhase === 1) {
+        if (spotId === INLINE_APOTH_MORTAR.id) handleInlineAction('apoth-grind');
+        else if (spotId === INLINE_APOTH_ALEMBIC.id) handleInlineAction('apoth-distill');
+        return;
+      }
+      if (ig.apothPhase !== 0) return;
+      const spot = INLINE_APOTH_SPECIMENS.find((s) => s.id === spotId);
+      if (!spot) return;
+      const rem = INLINE_APOTH_REMEDIES[ig.remIdx];
+      if (ig.apothFound.includes(spot.id)) {
+        ig.status = `${spot.label} is already on Tom's workbench!`;
+      } else if (rem.ids.includes(spot.id)) {
+        ig.apothFound.push(spot.id);
+        if (ig.hintId === spot.id) ig.hintId = null;
+        soundFx.playChime();
+        commitInlinePoints(ig, ig.score + 50);
+        if (ig.apothFound.length >= rem.ids.length) {
+          ig.apothPhase = 1;
+          ig.apothGrinds = 0;
+          ig.apothDistills = 0;
+          ig.status = "All specimens gathered! Tap Tom's Stone Mortar (or Grind below) & Copper Alembic!";
+          focusCameraOnNormalized(INLINE_APOTH_MORTAR.cx, INLINE_APOTH_MORTAR.cy);
+        } else {
+          ig.status = `Found ${spot.emoji} ${spot.label}! (+50 pts)`;
+        }
+      } else {
+        ig.status = `That's ${spot.label} — not needed for ${rem.title}.`;
+      }
+      render();
+      return;
+    }
+
+    if (ig.type === 'QUANTUM_BAKERY') {
+      if (ig.bakeryStep === 1 && spotId === INLINE_BAKERY_OVEN.id) {
+        handleInlineAction('bakery-pull');
+        return;
+      }
+      if (ig.bakeryStep === 2 && spotId === INLINE_BAKERY_BELL.id) {
+        handleInlineAction('bakery-bell');
+        return;
+      }
+      if (ig.bakeryStep !== 0) return;
+      const item = INLINE_BAKERY_ITEMS.find((m) => m.id === spotId);
+      if (!item) return;
+      const ord = INLINE_BAKERY_ORDERS[ig.ordIdx];
+      if (ig.bakeryPicked.includes(item.id)) {
+        ig.status = `${item.label} is already on the pastry tray!`;
+      } else if (ord.ids.includes(item.id)) {
+        ig.bakeryPicked.push(item.id);
+        if (ig.hintId === item.id) ig.hintId = null;
+        soundFx.playChime();
+        commitInlinePoints(ig, ig.score + 40);
+        if (ig.bakeryPicked.length >= ord.ids.length) {
+          ig.bakeryStep = 1;
+          ig.bakeryGauge = 0.14;
+          ig.bakeryGaugeDir = 1;
+          ig.status = 'Tray ready! Pull from the glowing Brick Oven in the green sweet spot!';
+          focusCameraOnNormalized(INLINE_BAKERY_OVEN.cx, INLINE_BAKERY_OVEN.cy);
+        } else {
+          ig.status = `Plated ${item.emoji} ${item.label}! (+40 pts)`;
+        }
+      } else {
+        ig.status = `Fresh ${item.label} — tasty, though ${ord.customer} ordered the items above!`;
+      }
+      render();
+    }
+  }
+
+  function handleInlineAction(action, payload) {
+    const ig = getActiveInlineGame();
+    if (!ig) return;
+
+    if (action === 'exit') {
+      stopInlineGame({ commit: true });
+      soundFx.playChime();
+      render();
+      resetCamera(getActiveSceneMeta().aspect);
+      return;
+    }
+    if (action === 'replay') {
+      const prevBest = Math.max(ig.best, ig.score);
+      inlineGame = createInlineGameState(ig.type);
+      inlineGame.best = prevBest;
+      soundFx.playChime();
+      render();
+      return;
+    }
+    if (action === 'hint') {
+      if (ig.type === 'PANTRY_DASH') {
+        const rec = INLINE_PANTRY_RECIPES[ig.recipeIdx];
+        const miss = rec.ingredients.find((name) => !ig.pantryCollected.includes(name));
+        if (!miss) return;
+        const bay = INLINE_PANTRY_BAYS.find((b) => b.items.some((it) => it.id === miss));
+        if (!bay) return;
+        const spot = bay.items.find((it) => it.id === miss);
+        ig.hintId = miss;
+        if (bay.id === ig.bayIdx) {
+          ig.status = `Fluff's Hint: Spot ${miss} — ${spot.clue}`;
+          focusCameraOnNormalized(spot.cx, spot.cy);
+        } else {
+          ig.status = `Fluff's Hint: Spin to ${bay.shortTab} (${bay.title}) to spot ${miss}!`;
+        }
+      } else if (ig.type === 'APOTHECARY_BREW') {
+        if (ig.apothPhase === 0) {
+          const rem = INLINE_APOTH_REMEDIES[ig.remIdx];
+          const missId = rem.ids.find((id) => !ig.apothFound.includes(id));
+          const spot = INLINE_APOTH_SPECIMENS.find((s) => s.id === missId);
+          if (!spot) return;
+          ig.apothUsedHint = true;
+          ig.hintId = spot.id;
+          ig.status = `Fluff sniffs toward ${spot.label}: ${spot.clue}`;
+          focusCameraOnNormalized(spot.cx, spot.cy);
+        } else if (ig.apothPhase === 1) {
+          const target = ig.apothGrinds < 3 ? INLINE_APOTH_MORTAR : INLINE_APOTH_ALEMBIC;
+          ig.status =
+            ig.apothGrinds < 3
+              ? "Tap Tom's Stone Mortar (or Grind below)!"
+              : 'Tap the glowing Copper Alembic (or Distill below)!';
+          focusCameraOnNormalized(target.cx, target.cy);
+        }
+      } else if (ig.type === 'QUANTUM_BAKERY') {
+        if (ig.bakeryStep === 0) {
+          const ord = INLINE_BAKERY_ORDERS[ig.ordIdx];
+          const missId = ord.ids.find((id) => !ig.bakeryPicked.includes(id));
+          const item = INLINE_BAKERY_ITEMS.find((m) => m.id === missId);
+          if (!item) return;
+          ig.hintId = item.id;
+          ig.status = `Tilly points: ${item.label} — ${item.clue}`;
+          focusCameraOnNormalized(item.cx, item.cy);
+        } else if (ig.bakeryStep === 1) {
+          focusCameraOnNormalized(INLINE_BAKERY_OVEN.cx, INLINE_BAKERY_OVEN.cy);
+        } else if (ig.bakeryStep === 2) {
+          focusCameraOnNormalized(INLINE_BAKERY_BELL.cx, INLINE_BAKERY_BELL.cy);
+        }
+      }
+      soundFx.playChime();
+      render();
+      return;
+    }
+    if (action === 'pantry-spin') {
+      const delta = parseInt(payload, 10) || 1;
+      ig.bayIdx = (ig.bayIdx + delta + INLINE_PANTRY_BAYS.length) % INLINE_PANTRY_BAYS.length;
+      ig.pantrySpins += 1;
+      soundFx.playChime();
+      render();
+      triggerEdgePanMotion(delta >= 0 ? 'right' : 'left');
+      return;
+    }
+    if (action === 'pantry-bay') {
+      const targetIdx = parseInt(payload, 10);
+      if (!Number.isNaN(targetIdx) && targetIdx !== ig.bayIdx) {
+        const dir = targetIdx > ig.bayIdx ? 'right' : 'left';
+        ig.bayIdx = Math.max(0, Math.min(INLINE_PANTRY_BAYS.length - 1, targetIdx));
+        ig.pantrySpins += 1;
+        soundFx.playChime();
+        render();
+        triggerEdgePanMotion(dir);
+      }
+      return;
+    }
+    if (action === 'apoth-grind') {
+      if (ig.apothPhase !== 1 || ig.apothGrinds >= 3) return;
+      ig.apothGrinds += 1;
+      soundFx.playChime();
+      commitInlinePoints(ig, ig.score + 15);
+      if (ig.apothGrinds < 3) {
+        ig.status = `Crunch! Grinding herbs & minerals (${ig.apothGrinds}/3)...`;
+      } else {
+        ig.status = 'Finely powdered! Now tap the Copper Alembic (or Distill below) twice!';
+        focusCameraOnNormalized(INLINE_APOTH_ALEMBIC.cx, INLINE_APOTH_ALEMBIC.cy);
+      }
+      render();
+      return;
+    }
+    if (action === 'apoth-distill') {
+      if (ig.apothPhase !== 1 || ig.apothGrinds < 3 || ig.apothDistills >= 2) return;
+      ig.apothDistills += 1;
+      if (ig.apothDistills >= 2) {
+        const bonus = ig.apothUsedHint ? 0 : 40;
+        commitInlinePoints(ig, ig.score + 75 + bonus);
+        soundFx.playVictory();
+        const doneRem = INLINE_APOTH_REMEDIES[ig.remIdx];
+        if (ig.remIdx + 1 < INLINE_APOTH_REMEDIES.length) {
+          ig.remIdx += 1;
+          ig.apothFound = [];
+          ig.apothPhase = 0;
+          ig.apothGrinds = 0;
+          ig.apothDistills = 0;
+          ig.apothUsedHint = false;
+          ig.hintId = null;
+          ig.status = `Bottled! ${doneRem.note} Next: ${INLINE_APOTH_REMEDIES[ig.remIdx].title}!`;
+        } else {
+          ig.apothPhase = 2;
+          ig.complete = true;
+          ig.status = 'All 3 winter remedies brewed and bottled! Tom beams with pride!';
+        }
+      } else {
+        commitInlinePoints(ig, ig.score + 20);
+        soundFx.playChime();
+        ig.status = 'Bubble-glow! Copper alembic warming (1/2) — tap once more to bottle!';
+      }
+      render();
+      return;
+    }
+    if (action === 'bakery-pick-chip' && payload) {
+      handleInlineSpotClick(payload);
+      return;
+    }
+    if (action === 'bakery-pull') {
+      if (ig.bakeryStep !== 1) return;
+      stopInlineOvenGaugeLoop();
+      const perfect = ig.bakeryGauge >= 0.36 && ig.bakeryGauge <= 0.64;
+      const bonus = perfect ? 90 : 45;
+      commitInlinePoints(ig, ig.score + bonus);
+      soundFx.playVictory();
+      ig.bakeryStep = 2;
+      ig.status = `${perfect ? 'Perfect Quantum Bake!' : 'Cozy Warm Bake!'} (+${bonus} pts) Tap Tilly's Brass Bell to serve!`;
+      focusCameraOnNormalized(INLINE_BAKERY_BELL.cx, INLINE_BAKERY_BELL.cy);
+      render();
+      return;
+    }
+    if (action === 'bakery-bell') {
+      if (ig.bakeryStep !== 2) return;
+      commitInlinePoints(ig, ig.score + 60);
+      soundFx.playVictory();
+      if (ig.ordIdx + 1 < INLINE_BAKERY_ORDERS.length) {
+        ig.ordIdx += 1;
+        ig.bakeryPicked = [];
+        ig.hintId = null;
+        ig.bakeryStep = 0;
+        ig.status = `Ding! Served! Next guest: ${INLINE_BAKERY_ORDERS[ig.ordIdx].customer}!`;
+      } else {
+        ig.bakeryStep = 3;
+        ig.complete = true;
+        ig.status = "Ding-ding! Every guest at Tilly's Rising Spoon left smiling!";
+      }
+      render();
+    }
+  }
+
+  function renderInlineHotspotsHtml(ig) {
+    if (!ig || ig.complete) return '';
+    let spots = [];
+    if (ig.type === 'PANTRY_DASH') {
+      spots = (INLINE_PANTRY_BAYS[ig.bayIdx] || INLINE_PANTRY_BAYS[0]).items;
+    } else if (ig.type === 'APOTHECARY_BREW') {
+      spots = ig.apothPhase === 0 ? INLINE_APOTH_SPECIMENS : ig.apothPhase === 1 ? [INLINE_APOTH_MORTAR, INLINE_APOTH_ALEMBIC] : [];
+    } else if (ig.type === 'QUANTUM_BAKERY') {
+      spots = ig.bakeryStep === 0 ? INLINE_BAKERY_ITEMS : ig.bakeryStep === 1 ? [INLINE_BAKERY_OVEN] : ig.bakeryStep === 2 ? [INLINE_BAKERY_BELL] : [];
+    }
+    return spots
+      .map((s) => {
+        const isFound =
+          (ig.type === 'PANTRY_DASH' && ig.pantryCollected.includes(s.id)) ||
+          (ig.type === 'APOTHECARY_BREW' && ig.apothPhase === 0 && ig.apothFound.includes(s.id)) ||
+          (ig.type === 'QUANTUM_BAKERY' && ig.bakeryStep === 0 && ig.bakeryPicked.includes(s.id));
+        const isHint = ig.hintId === s.id && !isFound;
+        const isBeacon =
+          (ig.type === 'APOTHECARY_BREW' &&
+            ig.apothPhase === 1 &&
+            ((ig.apothGrinds < 3 && s.id === INLINE_APOTH_MORTAR.id) ||
+              (ig.apothGrinds >= 3 && ig.apothDistills < 2 && s.id === INLINE_APOTH_ALEMBIC.id))) ||
+          (ig.type === 'QUANTUM_BAKERY' &&
+            ((ig.bakeryStep === 1 && s.id === INLINE_BAKERY_OVEN.id) ||
+              (ig.bakeryStep === 2 && s.id === INLINE_BAKERY_BELL.id)));
+        const cls = ['inline-scene-spot'];
+        if (isFound) cls.push('is-found');
+        if (isHint || isBeacon) cls.push('is-hint');
+        return `
+          <button type="button" class="${cls.join(' ')}" style="left:${s.cx * 100}%;top:${s.cy * 100}%;width:${s.w * 100}%;height:${s.h * 100}%" data-inline-spot="${s.id}" aria-label="${s.label}" title="${s.label}">
+            ${isFound ? '<span class="inline-spot-badge is-found">✓</span>' : isHint || isBeacon ? `<span class="inline-spot-beacon" aria-hidden="true"></span>` : ''}
+          </button>`;
+      })
+      .join('');
+  }
+
+  function renderInlineTopHudHtml(ig) {
+    if (!ig) return '';
+    let titleLine = ig.title;
+    let chipsHtml = '';
+    if (ig.type === 'PANTRY_DASH') {
+      const rec = INLINE_PANTRY_RECIPES[ig.recipeIdx];
+      titleLine = `Recipe ${ig.recipeIdx + 1}/${INLINE_PANTRY_RECIPES.length}: ${rec.title}`;
+      chipsHtml = rec.ingredients
+        .map((name) => {
+          const got = ig.pantryCollected.includes(name);
+          const hint = ig.hintId === name && !got;
+          return `<span class="inline-chip ${got ? 'is-done' : ''} ${hint ? 'is-hint' : ''}">${got ? '✓ ' : ''}${name}</span>`;
+        })
+        .join('');
+    } else if (ig.type === 'APOTHECARY_BREW') {
+      const rem = INLINE_APOTH_REMEDIES[ig.remIdx];
+      titleLine = `Remedy ${ig.remIdx + 1}/${INLINE_APOTH_REMEDIES.length}: ${rem.title}`;
+      chipsHtml = rem.ids
+        .map((id) => {
+          const sp = INLINE_APOTH_SPECIMENS.find((s) => s.id === id);
+          if (!sp) return '';
+          const got = ig.apothFound.includes(id);
+          const hint = ig.hintId === id && !got;
+          return `<span class="inline-chip ${got ? 'is-done' : ''} ${hint ? 'is-hint' : ''}">${sp.emoji} ${sp.label}${got ? ' ✓' : ''}</span>`;
+        })
+        .join('');
+    } else if (ig.type === 'QUANTUM_BAKERY') {
+      const ord = INLINE_BAKERY_ORDERS[ig.ordIdx];
+      titleLine = `Order ${ig.ordIdx + 1}/${INLINE_BAKERY_ORDERS.length}: ${ord.emoji} ${ord.customer}`;
+      chipsHtml = ord.ids
+        .map((id) => {
+          const it = INLINE_BAKERY_ITEMS.find((m) => m.id === id);
+          if (!it) return '';
+          const got = ig.bakeryPicked.includes(id);
+          const hint = ig.hintId === id && !got;
+          return `<button type="button" class="inline-chip is-btn ${got ? 'is-done' : ''} ${hint ? 'is-hint' : ''}" data-inline-action="bakery-pick-chip" data-inline-payload="${id}">${it.emoji} ${it.label}${got ? ' ✓' : ''}</button>`;
+        })
+        .join('');
+    }
+    return `
+      <div class="inline-top-hud" role="region" aria-label="${ig.title}">
+        <div class="inline-top-row">
+          <div class="inline-top-meta">
+            <div class="inline-top-title">${titleLine}</div>
+            <div class="inline-top-sub">Score <strong>${ig.score}</strong> • Best <strong>${ig.best}</strong> • Scroll, pinch, or +/− to zoom</div>
+          </div>
+          <div class="inline-top-actions">
+            ${!ig.complete ? `<button type="button" class="inline-hud-btn is-hint" data-inline-action="hint">🔍 Hint</button>` : ''}
+            <button type="button" class="inline-hud-btn is-exit" data-inline-action="exit" aria-label="Exit ${ig.title}">✕ Done</button>
+          </div>
+        </div>
+        ${!ig.complete && chipsHtml ? `<div class="inline-chip-row">${chipsHtml}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderInlineBottomControlsHtml(ig, zoomClusterHtml) {
+    if (!ig) return '';
+    if (ig.complete) {
+      return `
+        <div class="hud-bottom-bar">
+          <div class="inline-complete-dock">
+            <div class="inline-complete-text">
+              <strong>★ ${ig.title} Complete!</strong> — ${ig.score} pts (Best: ${ig.best}) • ${ig.status}
+            </div>
+            <div class="inline-complete-btns">
+              <button type="button" class="tray-cta-btn" data-inline-action="replay">↻ Play Again</button>
+              <button type="button" class="tray-cta-btn gold" data-inline-action="exit">Back to Room</button>
+              ${zoomClusterHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let actionRowHtml = '';
+    if (ig.type === 'PANTRY_DASH') {
+      const hintBay = ig.hintId ? INLINE_PANTRY_BAYS.find((b) => b.items.some((it) => it.id === ig.hintId)) : null;
+      actionRowHtml = `
+        <div class="inline-dock-controls">
+          <button type="button" class="inline-dock-btn" data-inline-action="pantry-spin" data-inline-payload="-1" aria-label="Spin Pantry Left">◀</button>
+          ${INLINE_PANTRY_BAYS.map((b) => {
+            const sel = b.id === ig.bayIdx;
+            const isHintBay = hintBay && hintBay.id === b.id && !sel;
+            return `<button type="button" class="inline-dock-btn ${sel ? 'is-active' : ''} ${isHintBay ? 'is-hint' : ''}" data-inline-action="pantry-bay" data-inline-payload="${b.id}">${isHintBay ? '★ ' : ''}${b.shortTab}</button>`;
+          }).join('')}
+          <button type="button" class="inline-dock-btn" data-inline-action="pantry-spin" data-inline-payload="1" aria-label="Spin Pantry Right">▶</button>
+        </div>
+      `;
+    } else if (ig.type === 'APOTHECARY_BREW' && ig.apothPhase === 1) {
+      actionRowHtml = `
+        <div class="inline-dock-controls">
+          <button type="button" class="inline-dock-btn is-gold" data-inline-action="apoth-grind" ${ig.apothGrinds >= 3 ? 'disabled' : ''}>
+            ${ig.apothGrinds < 3 ? `🥣 Grind in Mortar (${ig.apothGrinds}/3)` : '✓ Finely Ground'}
+          </button>
+          <button type="button" class="inline-dock-btn is-green" data-inline-action="apoth-distill" ${ig.apothGrinds < 3 || ig.apothDistills >= 2 ? 'disabled' : ''}>
+            ⚗️ Distill in Alembic (${ig.apothDistills}/2)
+          </button>
+        </div>
+      `;
+    } else if (ig.type === 'QUANTUM_BAKERY' && ig.bakeryStep === 1) {
+      actionRowHtml = `
+        <div class="inline-dock-controls is-oven">
+          <div class="town-oven-gauge inline-oven-gauge">
+            <div class="town-oven-sweet"></div>
+            <div class="town-oven-needle" id="inline-bakery-needle" style="left:${(ig.bakeryGauge * 100).toFixed(1)}%"></div>
+          </div>
+          <button type="button" class="inline-dock-btn is-gold" data-inline-action="bakery-pull">🔥 Pull from Oven</button>
+        </div>
+      `;
+    } else if (ig.type === 'QUANTUM_BAKERY' && ig.bakeryStep === 2) {
+      actionRowHtml = `
+        <div class="inline-dock-controls">
+          <button type="button" class="inline-dock-btn is-green" data-inline-action="bakery-bell">🔔 Ring Tilly's Brass Service Bell!</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="hud-bottom-bar">
+        <div class="story-ticker">
+          <div class="story-ticker-text">${ig.status}</div>
+          ${zoomClusterHtml}
+        </div>
+        ${actionRowHtml}
+      </div>
+    `;
+  }
+
   function openHouseMiniGame(gameType) {
     const meta = HOUSE_MINI_GAMES?.[gameType];
     if (!meta) return;
@@ -306,6 +950,15 @@
     if (state.screen !== 'PLAYING' || state.roomId !== meta.roomId || state.viewingExterior) {
       goToRoom(meta.roomId, { showExterior: false });
     }
+    if (INLINE_SCENE_GAME_TYPES.has(gameType)) {
+      state.modal = null;
+      inlineGame = createInlineGameState(gameType);
+      soundFx.playChime();
+      render();
+      resetCamera(getActiveSceneMeta().aspect);
+      return;
+    }
+    stopInlineGame({ commit: true });
     houseGameModalSeq += 1;
     state.modal = { type: 'HOUSE_MINIGAME', payload: { gameType, seq: houseGameModalSeq } };
     soundFx.playChime();
@@ -608,6 +1261,16 @@
     if (state.screen !== 'PLAYING' || state.viewingExterior || state.express.isActive) {
       return { left: null, right: null };
     }
+    const activeInline = getActiveInlineGame();
+    if (activeInline) {
+      if (activeInline.type === 'PANTRY_DASH' && !activeInline.complete) {
+        return {
+          left: { kind: 'pantry-spin', target: '-1', label: 'Prev Bay' },
+          right: { kind: 'pantry-spin', target: '1', label: 'Next Bay' },
+        };
+      }
+      return { left: null, right: null };
+    }
     if (state.roomId === 'SMART_HOUSE') {
       const isStory = state.gameMode === 'STORY' && typeof isStageUnlocked === 'function';
       const view = state.smartHouseView || 'LIVING_HEARTH';
@@ -706,6 +1369,20 @@
         aspect: room.exterior.aspect || 1376 / 768,
         effectId: 'OUTDOOR_SNOW',
         hotspots: room.exterior.hotspots,
+      };
+    }
+    const activeInline = getActiveInlineGame();
+    if (activeInline && activeInline.type === 'PANTRY_DASH') {
+      const bay = INLINE_PANTRY_BAYS[activeInline.bayIdx] || INLINE_PANTRY_BAYS[0];
+      return {
+        title: `Sterling Rotating Pantry — ${bay.shortTab}`,
+        subtitle: bay.title,
+        image: imgPath(bay.img),
+        naturalW: 1200,
+        naturalH: 896,
+        aspect: 1200 / 896,
+        effectId: 'NONE',
+        hotspots: [],
       };
     }
     const storySpots =
@@ -879,6 +1556,7 @@
   function goToRoom(roomId, { showExterior = false } = {}) {
     const room = ROOMS[roomId];
     if (!room) return;
+    stopInlineGame({ commit: true });
     archiveCurrentDialogue();
     state.screen = 'PLAYING';
     state.roomId = roomId;
@@ -905,6 +1583,7 @@
   }
 
   function openWorldMap() {
+    stopInlineGame({ commit: true });
     archiveCurrentDialogue();
     state.screen = 'WORLD_MAP';
     state.dialogue = null;
@@ -3130,6 +3809,7 @@
     const isMap = state.screen === 'WORLD_MAP';
     const room = ROOMS[state.roomId];
     const expressActive = !isMap && state.roomId === 'GRAVY_TRAIN' && !state.viewingExterior && state.express.isActive;
+    const activeInline = !isMap && !expressActive ? getActiveInlineGame() : null;
 
     // 1. Update background <img> ONLY when the image URL actually changes (zero tap flicker!)
     const sceneImg = document.getElementById('scene-img');
@@ -3203,6 +3883,8 @@
                  ✦
                </button>`;
         }).join('');
+    } else if (activeInline) {
+      hotspotsHtml = renderInlineHotspotsHtml(activeInline);
     } else if (!expressActive) {
       hotspotsHtml = meta.hotspots
         .map((h) => {
@@ -3356,7 +4038,7 @@
 
     // 5. Sub-navigation strip
     let subNavHtml = '';
-    if (!isMap && !expressActive) {
+    if (!isMap && !expressActive && !activeInline) {
       const chips = [];
       if (state.gameMode === 'STORY' && getCh1Objective) {
         const obj = getCh1Objective(state.ch1);
@@ -3440,10 +4122,14 @@
     const subNavSlot = document.getElementById('sub-nav-slot');
     if (subNavSlot) subNavSlot.innerHTML = subNavHtml;
 
-    // 6. Express ticket HUD
+    // 6. Express ticket HUD or Inline Scene Mini-Game Top HUD
     const expressTicketSlot = document.getElementById('express-ticket-slot');
     if (expressTicketSlot) {
-      expressTicketSlot.innerHTML = expressActive ? renderExpressTicketHtml(state.express, state.quarkEnergy) : '';
+      expressTicketSlot.innerHTML = expressActive
+        ? renderExpressTicketHtml(state.express, state.quarkEnergy)
+        : activeInline
+        ? renderInlineTopHudHtml(activeInline)
+        : '';
     }
 
     // 7a. Dedicated Black-Box Docked Dialogue (renders cleanly below the scene image, never over artwork!)
@@ -3494,7 +4180,7 @@
       }
     }
 
-    // 7b. Bottom dock (Express Tray OR Inventory/Mudroom Tray — always accessible even when dialogue floats)
+    // 7b. Bottom dock (Express Tray OR Inline Scene Mini-Game Controls OR Inventory/Mudroom Tray)
     let bottomDockHtml = '';
     if (expressActive) {
       bottomDockHtml = `
@@ -3503,6 +4189,16 @@
         </div>
         ${renderExpressTrayHtml(state.express)}
       `;
+    } else if (activeInline) {
+      const isAtFit = Math.abs(cam.scale - 1) <= 0.04;
+      const inlineZoomHtml = `
+        <div class="console-zoom-cluster" role="group" aria-label="Scene zoom controls">
+          <button type="button" class="console-zoom-btn" data-action="zoom-out" title="Zoom out (down to 78%)" aria-label="Zoom out">−</button>
+          <button type="button" id="bottom-zoom-fit-btn" class="console-zoom-fit" data-action="zoom-wide-fit" title="Toggle Fit / Wide zoomed-out frame">${isAtFit ? 'Wide' : `Fit ${Math.round(cam.scale * 100)}%`}</button>
+          <button type="button" class="console-zoom-btn" data-action="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+        </div>
+      `;
+      bottomDockHtml = renderInlineBottomControlsHtml(activeInline, inlineZoomHtml);
     } else if (!isMap) {
       const mudroomTray = state.roomId === 'MUDROOM' && !state.viewingExterior;
       const traySlots = mudroomTray
@@ -3603,6 +4299,7 @@
     }
     const bottomDockSlot = document.getElementById('bottom-dock-slot');
     if (bottomDockSlot) bottomDockSlot.innerHTML = bottomDockHtml;
+    syncInlineOvenGaugeLoop();
 
     // 8. Modal sheet
     let modalHtml = '';
@@ -4036,6 +4733,7 @@
       cam.dragMoved &&
       target.closest('#scene-viewport') &&
       (target.dataset.hotspot ||
+        target.dataset.inlineSpot ||
         target.dataset.worldPin ||
         target.dataset.worldSpot ||
         target.dataset.expressCar ||
@@ -4235,6 +4933,16 @@
       return;
     }
 
+    if (target.dataset.inlineSpot) {
+      handleInlineSpotClick(target.dataset.inlineSpot);
+      return;
+    }
+
+    if (target.dataset.inlineAction) {
+      handleInlineAction(target.dataset.inlineAction, target.dataset.inlinePayload);
+      return;
+    }
+
     if (target.dataset.hotspot) {
       handleHotspotClick(target.dataset.hotspot);
       return;
@@ -4244,6 +4952,10 @@
       const kind = target.dataset.edgePanKind;
       const dest = target.dataset.edgePanTarget;
       const dir = target.dataset.edgePanDir || 'right';
+      if (kind === 'pantry-spin') {
+        handleInlineAction('pantry-spin', dest);
+        return;
+      }
       if (kind === 'smart') {
         state.smartHouseView = dest;
         if (state.gameMode === 'STORY') {

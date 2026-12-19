@@ -141,6 +141,10 @@ import com.example.ui.components.EndlessPantryDialog
 import com.example.ui.components.ExplorerPassportDialog
 import com.example.ui.components.FloatingDialogueOverlay
 import com.example.ui.components.HouseMiniGameDialogHost
+import com.example.ui.components.InlineSceneBottomDockPanel
+import com.example.ui.components.InlineSceneTopHudOverlay
+import com.example.ui.components.InlineSceneZoomedTargetLayer
+import com.example.ui.components.rememberInlineSceneMiniGameController
 import com.example.ui.components.GravyTrainFinnFoodDialog
 import com.example.ui.components.GravyTrainKidsFoodDialog
 import com.example.ui.components.ItemInspectDialog
@@ -404,7 +408,8 @@ fun EscapeRoomScreen(
                             onAdvanceDialogueBeat = onAdvanceDialogueBeat,
                             onRunDialogueCta = onRunDialogueCta,
                             onQuickUseItem = onQuickUseItem,
-                            onOpenHouseMiniGame = onOpenHouseMiniGame
+                            onOpenHouseMiniGame = onOpenHouseMiniGame,
+                            onRecordHouseMiniGameScore = onRecordHouseMiniGameScore
                         )
                     }
                 }
@@ -490,6 +495,7 @@ fun EscapeRoomScreen(
                             onRunDialogueCta = onRunDialogueCta,
                             onQuickUseItem = onQuickUseItem,
                             onOpenHouseMiniGame = onOpenHouseMiniGame,
+                            onRecordHouseMiniGameScore = onRecordHouseMiniGameScore,
                             expandSceneInPortrait = expandSceneInPortrait,
                             onToggleExpandSceneInPortrait = { expandSceneInPortrait = !expandSceneInPortrait }
                         )
@@ -505,7 +511,9 @@ fun EscapeRoomScreen(
                         )
                 )
 
-                if (!expandSceneInPortrait || state.isCurrentRoomSolved) {
+                val isInlineGameActive =
+                    (state.activeOverlay as? ActiveOverlay.HouseMiniGameModal)?.gameType?.isInlineSceneGame == true
+                if ((!expandSceneInPortrait || state.isCurrentRoomSolved) && !isInlineGameActive) {
                     DominiParchmentNarrativeFrame(
                         state = state,
                         onAdvanceNextRoom = onAdvanceNextRoom,
@@ -656,12 +664,16 @@ fun EscapeRoomScreen(
                 onResetRings = onResetRings
             )
 
-            is ActiveOverlay.HouseMiniGameModal -> HouseMiniGameDialogHost(
-                gameType = overlay.gameType,
-                bestScore = state.houseMiniGameBestScores[overlay.gameType] ?: 0,
-                onRecordScore = onRecordHouseMiniGameScore,
-                onDismiss = onDismissOverlay
-            )
+            is ActiveOverlay.HouseMiniGameModal -> {
+                if (!overlay.gameType.isInlineSceneGame) {
+                    HouseMiniGameDialogHost(
+                        gameType = overlay.gameType,
+                        bestScore = state.houseMiniGameBestScores[overlay.gameType] ?: 0,
+                        onRecordScore = onRecordHouseMiniGameScore,
+                        onDismiss = onDismissOverlay
+                    )
+                }
+            }
 
             ActiveOverlay.PassportModal -> ExplorerPassportDialog(
                 unlockedStamps = state.unlockedPassportStamps,
@@ -774,19 +786,30 @@ private fun ZoomableDominiSceneViewport(
     onRunDialogueCta: (String) -> Unit,
     onQuickUseItem: (ItemId, String) -> Unit,
     onOpenHouseMiniGame: (HouseMiniGameType) -> Unit = {},
+    onRecordHouseMiniGameScore: (HouseMiniGameType, Int) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
     expandSceneInPortrait: Boolean = false,
     onToggleExpandSceneInPortrait: (() -> Unit)? = null
 ) {
     val room = FaradayStoryData.roomFor(roomId)
     val exterior = if (isExteriorView) room.exteriorView else null
+    val activeInlineGameType = (state.activeOverlay as? ActiveOverlay.HouseMiniGameModal)
+        ?.gameType
+        ?.takeIf { it.isInlineSceneGame && !isExteriorView && it.roomId == roomId }
+    var pendingInlineFocus by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+    val inlineController = rememberInlineSceneMiniGameController(
+        gameType = activeInlineGameType,
+        bestScore = activeInlineGameType?.let { state.houseMiniGameBestScores[it] ?: 0 } ?: 0,
+        onScoreCommit = onRecordHouseMiniGameScore,
+        onFocusPoint = { nx, ny -> pendingInlineFocus = nx to ny }
+    )
     val activeImageSize = SceneGeometry.activeImageSize(
         roomId = roomId,
         viewingBuildingExterior = isExteriorView,
         smartHouseView = state.smartHouseState.activeView,
         kidsWingSubRoom = state.kidsWingSubRoom
     )
-    val activeAspectRatio = activeImageSize.aspectRatio
+    val activeAspectRatio = inlineController?.activeAspectRatioOverride() ?: activeImageSize.aspectRatio
     val activeHotspots = if (exterior != null) {
         exterior.hotspots
     } else if (state.gameMode == GameMode.STORY) {
@@ -865,8 +888,15 @@ private fun ZoomableDominiSceneViewport(
 
     val isExpressActive = roomId == RoomId.GRAVY_TRAIN && !isExteriorView && state.whistleStopExpress.isActive
 
-    // Edge-panning targets for multi-image areas (Sterling Smart House & Upstairs Kids' Wing)
-    val edgePanPair: Pair<SceneEdgePanTarget?, SceneEdgePanTarget?> = if (exterior == null && !isExpressActive) {
+    // Edge-panning targets for multi-image areas (or Pantry Carousel bays during inline Pantry Search)
+    val edgePanPair: Pair<SceneEdgePanTarget?, SceneEdgePanTarget?> = if (inlineController != null) {
+        if (inlineController.gameType == HouseMiniGameType.PANTRY_DASH && !inlineController.isComplete) {
+            SceneEdgePanTarget("Prev Bay") { inlineController.spinPantryBay(-1) } to
+                SceneEdgePanTarget("Next Bay") { inlineController.spinPantryBay(1) }
+        } else {
+            null to null
+        }
+    } else if (exterior == null && !isExpressActive) {
         when (roomId) {
             RoomId.SMART_HOUSE -> {
                 val ch1 = state.chapterOneState
@@ -1000,6 +1030,12 @@ private fun ZoomableDominiSceneViewport(
             }
         }
 
+        LaunchedEffect(pendingInlineFocus) {
+            val pt = pendingInlineFocus ?: return@LaunchedEffect
+            focusOnNormalizedPoint(pt.first, pt.second, zoomScale)
+            pendingInlineFocus = null
+        }
+
         val transformableState = rememberTransformableState { zoomChange, panChange, _ ->
             val nextScale = (zoomScale * zoomChange).coerceIn(minScale, localMaxScale)
             val nextPan = clampPan(panOffset + panChange, nextScale)
@@ -1044,7 +1080,15 @@ private fun ZoomableDominiSceneViewport(
                         onSceneContentBoundsChanged(bounds)
                     }
             ) {
-                if (exterior != null) {
+                val inlineImageOverride = inlineController?.activeImageResOverride()
+                if (inlineImageOverride != null) {
+                    Image(
+                        painter = painterResource(id = inlineImageOverride),
+                        contentDescription = "Inside Sterling Rotating Pantry",
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else if (exterior != null) {
                     Image(
                         painter = painterResource(id = exterior.imageRes),
                         contentDescription = stringResource(R.string.cd_room_scene, activeTitle),
@@ -1089,16 +1133,18 @@ private fun ZoomableDominiSceneViewport(
                 }
 
                 // Unified percentage-scaled SceneEffectsOverlay (runs only the active scene's animation loop)
-                SceneEffectsOverlay(
-                    roomId = room.id,
-                    isExteriorView = isExteriorView,
-                    state = state,
-                    onMudroomFloodSequenceComplete = onMudroomFloodSequenceComplete,
-                    modifier = Modifier.fillMaxSize()
-                )
+                if (inlineImageOverride == null) {
+                    SceneEffectsOverlay(
+                        roomId = room.id,
+                        isExteriorView = isExteriorView,
+                        state = state,
+                        onMudroomFloodSequenceComplete = onMudroomFloodSequenceComplete,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
 
                 // Chapter 1 Story Mode animated contraption props (Stealth TV, Star Projector, Faucet, Dining Button/Table, Ceiling Ladder)
-                if (state.gameMode == GameMode.STORY && !isExteriorView) {
+                if (state.gameMode == GameMode.STORY && !isExteriorView && inlineController == null) {
                     ChapterOneScenePropsOverlay(
                         roomId = room.id,
                         smartHouseView = state.smartHouseState.activeView,
@@ -1120,8 +1166,20 @@ private fun ZoomableDominiSceneViewport(
                     )
                 }
 
-                // Render active image-anchored hotspots (hidden while Whistle-Stop Express moving train cars are active)
-                if (!isExpressActive) activeHotspots.forEachIndexed { index, hotspot ->
+                // Interactive inline scene mini-game targets anchored directly inside the zoomed artwork!
+                if (inlineController != null) {
+                    InlineSceneZoomedTargetLayer(
+                        controller = inlineController,
+                        contentW = contentW,
+                        contentH = contentH,
+                        minTouchPx = minTouchPx,
+                        hintPulse = hintPulseState.value,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                // Render active image-anchored hotspots (hidden while Whistle-Stop Express or inline scene game is active)
+                if (!isExpressActive && inlineController == null) activeHotspots.forEachIndexed { index, hotspot ->
                     if (hotspot.kind is HotspotKind.MudroomPickup) {
                         val pickedUp = hotspot.kind.itemId in state.mudroomState.collectedItems ||
                             hotspot.kind.itemId in state.mudroomState.placedItems
@@ -1301,8 +1359,8 @@ private fun ZoomableDominiSceneViewport(
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.32f))))
         )
 
-        // Top-left warm-styled '← Back to Map' and optional 'Exit Building' navigation buttons
-        Row(
+        // Top-left warm-styled '← Back to Map' and optional 'Exit Building' navigation buttons (hidden during inline scene game)
+        if (inlineController == null) Row(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -1381,7 +1439,7 @@ private fun ZoomableDominiSceneViewport(
         }
 
         // Top-right close-up Contraption Inspector pill styled by active StyleConfig palette
-        if (exterior == null && !isExpressActive) {
+        if (exterior == null && !isExpressActive && inlineController == null) {
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = WoodDark.copy(alpha = 0.90f),
@@ -1430,7 +1488,15 @@ private fun ZoomableDominiSceneViewport(
             ) || (roomId == RoomId.MUDROOM && (state.mudroomState.systemActivated || state.worldMapState.hasVisitedWorld))
         )
 
-        if (exterior != null) {
+        if (inlineController != null) {
+            InlineSceneTopHudOverlay(
+                controller = inlineController,
+                onExit = onDismissOverlay,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 6.dp, start = 8.dp, end = 8.dp)
+            )
+        } else if (exterior != null) {
             // Exterior front-door button is rendered cleanly inside the black bottom dock below the image!
         } else if (showSterlingInteriorNav) {
             SterlingHouseInteriorNavRow(
@@ -1597,20 +1663,28 @@ private fun ZoomableDominiSceneViewport(
                     .background(BrassDark.copy(alpha = 0.65f))
             )
 
-            // Active dialogue card / minimized pill docked cleanly in the black box beneath the illustration
-            FloatingDialogueOverlay(
-                overlay = state.activeOverlay,
-                dockZone = DialogueDockZone.BOTTOM,
-                minimized = state.dialogueMinimized,
-                isPreFluffChapter = isPreFluffChapter,
-                onToggleMinimized = onToggleDialogueMinimized,
-                onDismiss = onDismissOverlay,
-                onAdvanceBeat = onAdvanceDialogueBeat,
-                onRunCta = onRunDialogueCta,
-                onQuickUseItem = onQuickUseItem,
-                onLaunchHouseMiniGame = onOpenHouseMiniGame,
-                dockedInBottomConsole = true
-            )
+            // Inline scene mini-game bottom dock controls (above the Zoom Out/Fit/In controls!)
+            if (inlineController != null) {
+                InlineSceneBottomDockPanel(
+                    controller = inlineController,
+                    onExit = onDismissOverlay
+                )
+            } else {
+                // Active dialogue card / minimized pill docked cleanly in the black box beneath the illustration
+                FloatingDialogueOverlay(
+                    overlay = state.activeOverlay,
+                    dockZone = DialogueDockZone.BOTTOM,
+                    minimized = state.dialogueMinimized,
+                    isPreFluffChapter = isPreFluffChapter,
+                    onToggleMinimized = onToggleDialogueMinimized,
+                    onDismiss = onDismissOverlay,
+                    onAdvanceBeat = onAdvanceDialogueBeat,
+                    onRunCta = onRunDialogueCta,
+                    onQuickUseItem = onQuickUseItem,
+                    onLaunchHouseMiniGame = onOpenHouseMiniGame,
+                    dockedInBottomConsole = true
+                )
+            }
 
             // Developer Debug Inspector Bar (hidden by default; shown only when debugHotspots is toggled ON)
             if (state.debugHotspots) {

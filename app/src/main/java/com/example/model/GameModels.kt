@@ -27,14 +27,16 @@ enum class HouseMiniGameType(
     val roomId: RoomId,
     val smartHouseView: SmartHouseView? = null,
     val kidsWingSubRoom: KidsWingSubRoom? = null,
-    val isTownGame: Boolean = false
+    val isTownGame: Boolean = false,
+    val isInlineSceneGame: Boolean = false
 ) {
     PANTRY_DASH(
-        title = "Rotating Pantry Ingredient Dash",
-        shortCta = "Play Pantry Dash",
+        title = "Rotating Pantry Search",
+        shortCta = "Search Pantry",
         locationLabel = "Sterling Kitchen & Pantry",
         roomId = RoomId.SMART_HOUSE,
-        smartHouseView = SmartHouseView.KITCHEN_PANTRY
+        smartHouseView = SmartHouseView.KITCHEN_PANTRY,
+        isInlineSceneGame = true
     ),
     SLEDDING_RUN(
         title = "Sledding Hill Downhill Run",
@@ -61,14 +63,16 @@ enum class HouseMiniGameType(
         shortCta = "Brew Remedies",
         locationLabel = "Tom's Faraday Falls Apothecary",
         roomId = RoomId.APOTHECARY,
-        isTownGame = true
+        isTownGame = true,
+        isInlineSceneGame = true
     ),
     QUANTUM_BAKERY(
         title = "Rising Spoon Quantum Bakery",
         shortCta = "Serve Quantum Menu",
         locationLabel = "Tilly's Rising Spoon Bakery",
         roomId = RoomId.RISING_SPOON,
-        isTownGame = true
+        isTownGame = true,
+        isInlineSceneGame = true
     ),
     MOON_LAB_CONTRAPTIONS(
         title = "Moon Lab Contraptions",
